@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const expenseSchema = defineSchema({
   identity: { name: 'expense', namePlural: 'Expenses', slug: 'modules/finance/expenses', icon: 'Receipt', description: 'Expense tracking and reimbursements' },
@@ -34,6 +35,7 @@ export const expenseSchema = defineSchema({
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/finance/expenses/${r.id}` } },
       { key: 'submit', label: 'Submit', variant: 'primary', handler: { type: 'api', endpoint: '/api/expenses/{id}/submit', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending' },
       { key: 'approve', label: 'Approve', variant: 'primary', handler: { type: 'api', endpoint: '/api/expenses/{id}/approve', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'submitted' },
+      generateReportAction('expense'),
     ],
     bulk: [],
     global: [{ key: 'create', label: 'New Expense', variant: 'primary', handler: { type: 'function', fn: () => {} } }],

@@ -18,11 +18,9 @@ CREATE TABLE IF NOT EXISTS availability_submissions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_availability_org ON availability_submissions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_availability_user ON availability_submissions(user_id);
 CREATE INDEX IF NOT EXISTS idx_availability_dates ON availability_submissions(start_date, end_date);
-
 CREATE TABLE IF NOT EXISTS blackout_dates (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -33,10 +31,8 @@ CREATE TABLE IF NOT EXISTS blackout_dates (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, user_id, blackout_date)
 );
-
 CREATE INDEX IF NOT EXISTS idx_blackout_org ON blackout_dates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_blackout_user ON blackout_dates(user_id);
-
 -- ============================================================================
 -- WORKFORCE - TRAVEL MANAGEMENT
 -- ============================================================================
@@ -63,11 +59,9 @@ CREATE TABLE IF NOT EXISTS travel_requests (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, request_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_travel_requests_org ON travel_requests(organization_id);
 CREATE INDEX IF NOT EXISTS idx_travel_requests_traveler ON travel_requests(traveler_id);
 CREATE INDEX IF NOT EXISTS idx_travel_requests_status ON travel_requests(status);
-
 CREATE TABLE IF NOT EXISTS flights (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -89,10 +83,8 @@ CREATE TABLE IF NOT EXISTS flights (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_flights_org ON flights(organization_id);
 CREATE INDEX IF NOT EXISTS idx_flights_traveler ON flights(traveler_id);
-
 CREATE TABLE IF NOT EXISTS hotels (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -112,10 +104,8 @@ CREATE TABLE IF NOT EXISTS hotels (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_hotels_org ON hotels(organization_id);
 CREATE INDEX IF NOT EXISTS idx_hotels_guest ON hotels(guest_id);
-
 CREATE TABLE IF NOT EXISTS ground_transport (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -134,9 +124,7 @@ CREATE TABLE IF NOT EXISTS ground_transport (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_ground_transport_org ON ground_transport(organization_id);
-
 CREATE TABLE IF NOT EXISTS per_diems (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -152,9 +140,7 @@ CREATE TABLE IF NOT EXISTS per_diems (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_per_diems_org ON per_diems(organization_id);
-
 -- ============================================================================
 -- WORKFORCE - RECRUITMENT
 -- ============================================================================
@@ -187,10 +173,8 @@ CREATE TABLE IF NOT EXISTS job_requisitions (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, requisition_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_job_requisitions_org ON job_requisitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_job_requisitions_status ON job_requisitions(status);
-
 CREATE TABLE IF NOT EXISTS candidates (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -212,11 +196,9 @@ CREATE TABLE IF NOT EXISTS candidates (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_candidates_org ON candidates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_candidates_requisition ON candidates(requisition_id);
 CREATE INDEX IF NOT EXISTS idx_candidates_status ON candidates(status);
-
 CREATE TABLE IF NOT EXISTS candidate_interviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -237,10 +219,8 @@ CREATE TABLE IF NOT EXISTS candidate_interviews (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_candidate_interviews_org ON candidate_interviews(organization_id);
 CREATE INDEX IF NOT EXISTS idx_candidate_interviews_candidate ON candidate_interviews(candidate_id);
-
 CREATE TABLE IF NOT EXISTS job_offers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -263,10 +243,8 @@ CREATE TABLE IF NOT EXISTS job_offers (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_job_offers_org ON job_offers(organization_id);
 CREATE INDEX IF NOT EXISTS idx_job_offers_candidate ON job_offers(candidate_id);
-
 -- ============================================================================
 -- WORKFORCE - PERFORMANCE
 -- ============================================================================
@@ -292,11 +270,9 @@ CREATE TABLE IF NOT EXISTS goals (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_goals_org ON goals(organization_id);
 CREATE INDEX IF NOT EXISTS idx_goals_user ON goals(user_id);
 CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status);
-
 CREATE TABLE IF NOT EXISTS peer_feedback (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -310,10 +286,8 @@ CREATE TABLE IF NOT EXISTS peer_feedback (
     review_id UUID REFERENCES performance_reviews(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_peer_feedback_org ON peer_feedback(organization_id);
 CREATE INDEX IF NOT EXISTS idx_peer_feedback_to ON peer_feedback(to_user_id);
-
 CREATE TABLE IF NOT EXISTS pips (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -334,10 +308,8 @@ CREATE TABLE IF NOT EXISTS pips (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_pips_org ON pips(organization_id);
 CREATE INDEX IF NOT EXISTS idx_pips_employee ON pips(employee_id);
-
 -- ============================================================================
 -- WORKFORCE - SAFETY
 -- ============================================================================
@@ -363,10 +335,8 @@ CREATE TABLE IF NOT EXISTS near_misses (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, report_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_near_misses_org ON near_misses(organization_id);
 CREATE INDEX IF NOT EXISTS idx_near_misses_date ON near_misses(incident_date);
-
 CREATE TABLE IF NOT EXISTS safety_observations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -385,9 +355,7 @@ CREATE TABLE IF NOT EXISTS safety_observations (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_safety_observations_org ON safety_observations(organization_id);
-
 CREATE TABLE IF NOT EXISTS workers_comp_claims (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -413,10 +381,8 @@ CREATE TABLE IF NOT EXISTS workers_comp_claims (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, claim_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_workers_comp_org ON workers_comp_claims(organization_id);
 CREATE INDEX IF NOT EXISTS idx_workers_comp_employee ON workers_comp_claims(employee_id);
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -438,7 +404,6 @@ ALTER TABLE pips ENABLE ROW LEVEL SECURITY;
 ALTER TABLE near_misses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE safety_observations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workers_comp_claims ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "availability_org_access" ON availability_submissions;
 CREATE POLICY "availability_org_access" ON availability_submissions FOR ALL USING (is_organization_member(organization_id));
 DROP POLICY IF EXISTS "blackout_org_access" ON blackout_dates;

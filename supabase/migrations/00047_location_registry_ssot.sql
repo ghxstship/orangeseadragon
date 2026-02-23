@@ -75,7 +75,6 @@ CREATE TABLE IF NOT EXISTS location_registry (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_location_registry_organization ON location_registry(organization_id);
 CREATE INDEX IF NOT EXISTS idx_location_registry_type ON location_registry(location_type);
@@ -88,7 +87,6 @@ CREATE INDEX IF NOT EXISTS idx_location_registry_active ON location_registry(is_
 CREATE INDEX IF NOT EXISTS idx_location_registry_search ON location_registry USING GIN(
     to_tsvector('english', name || ' ' || COALESCE(city, '') || ' ' || COALESCE(address, ''))
 );
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert location registry entry
 -- ============================================================================
@@ -220,7 +218,6 @@ BEGIN
     RETURN v_location_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete location registry entries for entity
 -- ============================================================================
@@ -235,7 +232,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Venues → location_registry
 -- ============================================================================
@@ -284,12 +280,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_venue_to_registry ON venues;
 CREATE TRIGGER trg_sync_venue_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON venues
     FOR EACH ROW EXECUTE FUNCTION sync_venue_to_registry();
-
 -- ============================================================================
 -- TRIGGER: Locations → location_registry
 -- ============================================================================
@@ -334,12 +328,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_location_to_registry ON locations;
 CREATE TRIGGER trg_sync_location_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON locations
     FOR EACH ROW EXECUTE FUNCTION sync_location_to_registry();
-
 -- ============================================================================
 -- TRIGGER: Venue Spaces → location_registry
 -- ============================================================================
@@ -399,25 +391,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_venue_space_to_registry ON venue_spaces;
 CREATE TRIGGER trg_sync_venue_space_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON venue_spaces
     FOR EACH ROW EXECUTE FUNCTION sync_venue_space_to_registry();
-
 -- ============================================================================
 -- RLS POLICIES FOR LOCATION_REGISTRY
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE location_registry ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS location_registry_select_policy ON location_registry;
 DROP POLICY IF EXISTS location_registry_insert_policy ON location_registry;
 DROP POLICY IF EXISTS location_registry_update_policy ON location_registry;
 DROP POLICY IF EXISTS location_registry_delete_policy ON location_registry;
-
 -- SELECT: Users can see locations based on organization membership
 CREATE POLICY location_registry_select_policy ON location_registry
 FOR SELECT USING (
@@ -430,7 +418,6 @@ FOR SELECT USING (
         OR visibility = 'team'
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY location_registry_insert_policy ON location_registry
 FOR INSERT WITH CHECK (
@@ -438,7 +425,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY location_registry_update_policy ON location_registry
 FOR UPDATE USING (
@@ -446,7 +432,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY location_registry_delete_policy ON location_registry
 FOR DELETE USING (
@@ -454,7 +439,6 @@ FOR DELETE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing venues
 -- ============================================================================
@@ -499,7 +483,6 @@ SELECT
 FROM venues v
 WHERE v.is_active = TRUE
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill locations
 INSERT INTO location_registry (
     organization_id, location_type, location_category, entity_type, entity_id,
@@ -536,7 +519,6 @@ SELECT
 FROM locations l
 WHERE l.is_active = TRUE
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill venue spaces
 INSERT INTO location_registry (
     organization_id, location_type, location_category, entity_type, entity_id,
@@ -570,7 +552,6 @@ JOIN venues v ON v.id = vs.venue_id
 LEFT JOIN location_registry lr ON lr.entity_type = 'venue' AND lr.entity_id = vs.venue_id
 WHERE vs.is_active = TRUE
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

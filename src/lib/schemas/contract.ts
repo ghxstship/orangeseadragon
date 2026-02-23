@@ -1,4 +1,6 @@
 import { defineSchema } from '../schema-engine/defineSchema';
+import { generateDocumentAction } from '@/lib/document-templates/schema-action-binding';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const contractSchema = defineSchema({
   identity: { name: 'contract', namePlural: 'Contracts', slug: 'modules/business/contracts', icon: 'FileCheck', description: 'Business contracts and agreements' },
@@ -27,7 +29,7 @@ export const contractSchema = defineSchema({
     { field: 'startDate', format: { type: 'date' } },
     { field: 'endDate', format: { type: 'date' } },
   ] } },
-  actions: { row: [{ key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/business/contracts/${r.id}` } }], bulk: [], global: [{ key: 'create', label: 'New Contract', variant: 'primary', handler: { type: 'function', fn: () => {} } }] },
+  actions: { row: [{ key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/business/contracts/${r.id}` } }, generateDocumentAction('contract'), generateReportAction('contract')], bulk: [], global: [{ key: 'create', label: 'New Contract', variant: 'primary', handler: { type: 'function', fn: () => {} } }] },
   relationships: {
     belongsTo: [
       { entity: 'company', foreignKey: 'companyId', label: 'Company' },

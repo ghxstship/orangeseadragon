@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const supportTicketSchema = defineSchema({
   identity: {
@@ -244,6 +245,7 @@ export const supportTicketSchema = defineSchema({
       { key: 'assign', label: 'Assign', handler: { type: 'api', endpoint: '/api/support-tickets/{id}/assign', method: 'POST' } },
       { key: 'resolve', label: 'Resolve', variant: 'primary', handler: { type: 'api', endpoint: '/api/support-tickets/{id}/resolve', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status !== 'resolved' && r.status !== 'closed' },
       { key: 'close', label: 'Close', handler: { type: 'api', endpoint: '/api/support-tickets/{id}/close', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'resolved' },
+      generateReportAction('support_ticket'),
     ],
     bulk: [
       { key: 'bulk_assign', label: 'Assign Selected', handler: { type: 'modal', component: 'BulkAssignModal' } },

@@ -92,7 +92,6 @@ BEGIN
     RETURN v_calendar_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete calendar events for entity
 -- ============================================================================
@@ -107,7 +106,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- Add unique constraint for upsert (if not exists)
 -- ============================================================================
@@ -123,7 +121,6 @@ BEGIN
         WHERE external_id IS NOT NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- TRIGGER: Events → calendar_events
 -- ============================================================================
@@ -169,12 +166,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_event_to_calendar ON events;
 CREATE TRIGGER trg_sync_event_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON events
     FOR EACH ROW EXECUTE FUNCTION sync_event_to_calendar();
-
 -- ============================================================================
 -- TRIGGER: Productions → calendar_events (multiple entries per production)
 -- ============================================================================
@@ -248,12 +243,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_production_to_calendar ON productions;
 CREATE TRIGGER trg_sync_production_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON productions
     FOR EACH ROW EXECUTE FUNCTION sync_production_to_calendar();
-
 -- ============================================================================
 -- TRIGGER: Tasks → calendar_events
 -- ============================================================================
@@ -288,12 +281,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_task_to_calendar ON tasks;
 CREATE TRIGGER trg_sync_task_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON tasks
     FOR EACH ROW EXECUTE FUNCTION sync_task_to_calendar();
-
 -- ============================================================================
 -- TRIGGER: Contracts → calendar_events
 -- ============================================================================
@@ -342,12 +333,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_contract_to_calendar ON contracts;
 CREATE TRIGGER trg_sync_contract_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON contracts
     FOR EACH ROW EXECUTE FUNCTION sync_contract_to_calendar();
-
 -- ============================================================================
 -- TRIGGER: Activations → calendar_events
 -- ============================================================================
@@ -421,12 +410,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_activation_to_calendar ON activations;
 CREATE TRIGGER trg_sync_activation_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON activations
     FOR EACH ROW EXECUTE FUNCTION sync_activation_to_calendar();
-
 -- ============================================================================
 -- TRIGGER: Shifts → calendar_events
 -- ============================================================================
@@ -464,12 +451,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_shift_to_calendar ON shifts;
 CREATE TRIGGER trg_sync_shift_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON shifts
     FOR EACH ROW EXECUTE FUNCTION sync_shift_to_calendar();
-
 -- ============================================================================
 -- TRIGGER: Asset Maintenance → calendar_events
 -- ============================================================================
@@ -508,25 +493,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_maintenance_to_calendar ON asset_maintenance;
 CREATE TRIGGER trg_sync_maintenance_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON asset_maintenance
     FOR EACH ROW EXECUTE FUNCTION sync_maintenance_to_calendar();
-
 -- ============================================================================
 -- RLS POLICIES FOR CALENDAR_EVENTS
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE calendar_events ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS calendar_events_select_policy ON calendar_events;
 DROP POLICY IF EXISTS calendar_events_insert_policy ON calendar_events;
 DROP POLICY IF EXISTS calendar_events_update_policy ON calendar_events;
 DROP POLICY IF EXISTS calendar_events_delete_policy ON calendar_events;
-
 -- SELECT: Users can see calendar events based on visibility and organization membership
 CREATE POLICY calendar_events_select_policy ON calendar_events
 FOR SELECT USING (
@@ -547,7 +528,6 @@ FOR SELECT USING (
         OR created_by = auth.uid()
     )
 );
-
 -- INSERT: Users can create calendar events in their organization
 CREATE POLICY calendar_events_insert_policy ON calendar_events
 FOR INSERT WITH CHECK (
@@ -555,7 +535,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Users can update their own events or events they have permission to
 CREATE POLICY calendar_events_update_policy ON calendar_events
 FOR UPDATE USING (
@@ -568,7 +547,6 @@ FOR UPDATE USING (
         OR visibility IN ('public', 'organization', 'team')
     )
 );
-
 -- DELETE: Users can delete their own events
 CREATE POLICY calendar_events_delete_policy ON calendar_events
 FOR DELETE USING (
@@ -580,7 +558,6 @@ FOR DELETE USING (
         OR created_by = auth.uid()
     )
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing data to calendar_events
 -- ============================================================================
@@ -610,7 +587,6 @@ FROM events e
 LEFT JOIN venues v ON v.id = e.venue_id
 WHERE e.deleted_at IS NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- Backfill productions (main event)
 INSERT INTO calendar_events (
     organization_id, entity_type, entity_id, title, description,
@@ -636,7 +612,6 @@ FROM productions p
 LEFT JOIN venues v ON v.id = p.venue_id
 WHERE p.event_start IS NOT NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- Backfill productions (load-in)
 INSERT INTO calendar_events (
     organization_id, entity_type, entity_id, title, description,
@@ -662,7 +637,6 @@ FROM productions p
 LEFT JOIN venues v ON v.id = p.venue_id
 WHERE p.load_in_date IS NOT NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- Backfill productions (strike)
 INSERT INTO calendar_events (
     organization_id, entity_type, entity_id, title, description,
@@ -688,7 +662,6 @@ FROM productions p
 LEFT JOIN venues v ON v.id = p.venue_id
 WHERE p.strike_date IS NOT NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- Backfill tasks
 INSERT INTO calendar_events (
     organization_id, entity_type, entity_id, title, description,
@@ -713,7 +686,6 @@ SELECT
 FROM tasks t
 WHERE t.deleted_at IS NULL AND t.due_date IS NOT NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- Backfill contracts (start)
 INSERT INTO calendar_events (
     organization_id, entity_type, entity_id, title, description,
@@ -737,7 +709,6 @@ SELECT
 FROM contracts c
 WHERE c.start_date IS NOT NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- Backfill contracts (end)
 INSERT INTO calendar_events (
     organization_id, entity_type, entity_id, title, description,
@@ -761,7 +732,6 @@ SELECT
 FROM contracts c
 WHERE c.end_date IS NOT NULL
 ON CONFLICT (organization_id, external_id) WHERE external_id IS NOT NULL DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

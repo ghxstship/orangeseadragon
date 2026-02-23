@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
 
     const { data: sourceEntries, error: fetchError } = await supabase
       .from('time_entries')
-      .select('project_id, task_id, description, hours, date, org_id, billable')
+      .select('project_id, task_id, description, hours, date, organization_id, billable')
       .eq('user_id', user.id)
       .gte('date', sourceWeekStart)
       .lt('date', sourceEnd.toISOString().split('T')[0]);
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       entryDate.setDate(entryDate.getDate() + dayOffset);
       return {
         user_id: user.id,
-        org_id: entry.org_id,
+        organization_id: entry.organization_id,
         project_id: entry.project_id,
         task_id: entry.task_id,
         description: entry.description || '',

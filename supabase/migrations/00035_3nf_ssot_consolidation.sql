@@ -34,7 +34,6 @@ SELECT
     created_by
 FROM companies
 WHERE company_type = 'vendor';
-
 -- ============================================================================
 -- PHASE 2: ADD MISSING FOREIGN KEY CONSTRAINTS
 -- ============================================================================
@@ -54,7 +53,6 @@ BEGIN
         FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for invoices.contact_id
 DO $$
 BEGIN
@@ -70,7 +68,6 @@ BEGIN
         FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for stages.venue_id
 DO $$
 BEGIN
@@ -86,7 +83,6 @@ BEGIN
         FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for events.venue_id
 DO $$
 BEGIN
@@ -102,7 +98,6 @@ BEGIN
         FOREIGN KEY (venue_id) REFERENCES venues(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for purchase_orders.vendor_id (references companies)
 DO $$
 BEGIN
@@ -118,7 +113,6 @@ BEGIN
         FOREIGN KEY (vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for assets.vendor_id (references companies)
 DO $$
 BEGIN
@@ -134,7 +128,6 @@ BEGIN
         FOREIGN KEY (vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for asset_maintenance.vendor_id (references companies)
 DO $$
 BEGIN
@@ -150,7 +143,6 @@ BEGIN
         FOREIGN KEY (vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add FK for purchase_requisition_items.preferred_vendor_id (references companies)
 DO $$
 BEGIN
@@ -166,7 +158,6 @@ BEGIN
         FOREIGN KEY (preferred_vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- PHASE 3: CATALOG ITEMS TABLE (Missing SSOT for product catalog)
 -- ============================================================================
@@ -196,11 +187,9 @@ CREATE TABLE IF NOT EXISTS catalog_items (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, sku)
 );
-
 CREATE INDEX IF NOT EXISTS idx_catalog_items_organization ON catalog_items(organization_id);
 CREATE INDEX IF NOT EXISTS idx_catalog_items_category ON catalog_items(category_id);
 CREATE INDEX IF NOT EXISTS idx_catalog_items_sku ON catalog_items(sku);
-
 -- Add catalog_item_id to assets if not exists
 DO $$
 BEGIN
@@ -212,7 +201,6 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_assets_catalog_item ON assets(catalog_item_id);
     END IF;
 END $$;
-
 -- ============================================================================
 -- PHASE 4: EMPLOYEE PROFILES TABLE (HR-specific data extending users)
 -- ============================================================================
@@ -246,13 +234,11 @@ CREATE TABLE IF NOT EXISTS employee_profiles (
     UNIQUE(organization_id, user_id),
     UNIQUE(organization_id, employee_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_employee_profiles_organization ON employee_profiles(organization_id);
 CREATE INDEX IF NOT EXISTS idx_employee_profiles_user ON employee_profiles(user_id);
 CREATE INDEX IF NOT EXISTS idx_employee_profiles_department ON employee_profiles(department_id);
 CREATE INDEX IF NOT EXISTS idx_employee_profiles_manager ON employee_profiles(manager_id);
 CREATE INDEX IF NOT EXISTS idx_employee_profiles_status ON employee_profiles(employment_status);
-
 -- ============================================================================
 -- PHASE 5: TRAINING TABLES (Missing from workforce domain)
 -- ============================================================================
@@ -279,10 +265,8 @@ CREATE TABLE IF NOT EXISTS training_programs (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_training_programs_organization ON training_programs(organization_id);
 CREATE INDEX IF NOT EXISTS idx_training_programs_type ON training_programs(program_type);
-
 -- Training Assignments (user enrolled in program)
 CREATE TABLE IF NOT EXISTS training_assignments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -303,13 +287,11 @@ CREATE TABLE IF NOT EXISTS training_assignments (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(program_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_training_assignments_organization ON training_assignments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_training_assignments_program ON training_assignments(program_id);
 CREATE INDEX IF NOT EXISTS idx_training_assignments_user ON training_assignments(user_id);
 CREATE INDEX IF NOT EXISTS idx_training_assignments_status ON training_assignments(status);
 CREATE INDEX IF NOT EXISTS idx_training_assignments_due ON training_assignments(due_date);
-
 -- Training Sessions (scheduled training events)
 CREATE TABLE IF NOT EXISTS training_sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -332,12 +314,10 @@ CREATE TABLE IF NOT EXISTS training_sessions (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_training_sessions_organization ON training_sessions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_training_sessions_program ON training_sessions(program_id);
 CREATE INDEX IF NOT EXISTS idx_training_sessions_date ON training_sessions(scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_training_sessions_instructor ON training_sessions(instructor_id);
-
 -- Training Session Attendees
 CREATE TABLE IF NOT EXISTS training_session_attendees (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -351,10 +331,8 @@ CREATE TABLE IF NOT EXISTS training_session_attendees (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(session_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_training_session_attendees_session ON training_session_attendees(session_id);
 CREATE INDEX IF NOT EXISTS idx_training_session_attendees_user ON training_session_attendees(user_id);
-
 -- ============================================================================
 -- PHASE 6: PERFORMANCE REVIEWS TABLE (Missing from workforce domain)
 -- ============================================================================
@@ -384,7 +362,6 @@ CREATE TABLE IF NOT EXISTS performance_reviews (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Handle both org_id and organization_id column names
 DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'performance_reviews' AND column_name = 'org_id') THEN
@@ -402,7 +379,6 @@ DO $$ BEGIN
     END IF;
 END $$;
 CREATE INDEX IF NOT EXISTS idx_performance_reviews_status ON performance_reviews(status);
-
 -- Performance Review Competencies (rating breakdown)
 CREATE TABLE IF NOT EXISTS performance_review_competencies (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -417,9 +393,7 @@ CREATE TABLE IF NOT EXISTS performance_review_competencies (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_performance_review_competencies_review ON performance_review_competencies(review_id);
-
 -- ============================================================================
 -- PHASE 7: RLS POLICIES FOR NEW TABLES
 -- ============================================================================
@@ -433,37 +407,31 @@ ALTER TABLE training_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE training_session_attendees ENABLE ROW LEVEL SECURITY;
 ALTER TABLE performance_reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE performance_review_competencies ENABLE ROW LEVEL SECURITY;
-
 -- Catalog Items RLS
 CREATE POLICY catalog_items_org_isolation ON catalog_items
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- Employee Profiles RLS
 CREATE POLICY employee_profiles_org_isolation ON employee_profiles
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- Training Programs RLS
 CREATE POLICY training_programs_org_isolation ON training_programs
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- Training Assignments RLS
 CREATE POLICY training_assignments_org_isolation ON training_assignments
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- Training Sessions RLS
 CREATE POLICY training_sessions_org_isolation ON training_sessions
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- Training Session Attendees RLS (via session)
 CREATE POLICY training_session_attendees_org_isolation ON training_session_attendees
     FOR ALL USING (session_id IN (
@@ -471,7 +439,6 @@ CREATE POLICY training_session_attendees_org_isolation ON training_session_atten
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 -- Performance Reviews RLS - handle both org_id and organization_id
 DO $$ 
 DECLARE
@@ -486,7 +453,6 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS performance_reviews_org_isolation ON performance_reviews');
     EXECUTE format('CREATE POLICY performance_reviews_org_isolation ON performance_reviews FOR ALL USING (is_organization_member(%I))', org_col);
 END $$;
-
 -- Performance Review Competencies RLS (via review) - handle both org_id and organization_id
 DO $$ 
 DECLARE
@@ -501,7 +467,6 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS performance_review_competencies_org_isolation ON performance_review_competencies');
     EXECUTE format('CREATE POLICY performance_review_competencies_org_isolation ON performance_review_competencies FOR ALL USING (review_id IN (SELECT id FROM performance_reviews WHERE is_organization_member(%I)))', org_col);
 END $$;
-
 -- ============================================================================
 -- PHASE 8: TRIGGERS FOR updated_at
 -- ============================================================================
@@ -511,37 +476,31 @@ CREATE TRIGGER update_catalog_items_updated_at
     BEFORE UPDATE ON catalog_items
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS update_employee_profiles_updated_at ON employee_profiles;
 CREATE TRIGGER update_employee_profiles_updated_at
     BEFORE UPDATE ON employee_profiles
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS update_training_programs_updated_at ON training_programs;
 CREATE TRIGGER update_training_programs_updated_at
     BEFORE UPDATE ON training_programs
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS update_training_assignments_updated_at ON training_assignments;
 CREATE TRIGGER update_training_assignments_updated_at
     BEFORE UPDATE ON training_assignments
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS update_training_sessions_updated_at ON training_sessions;
 CREATE TRIGGER update_training_sessions_updated_at
     BEFORE UPDATE ON training_sessions
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS update_performance_reviews_updated_at ON performance_reviews;
 CREATE TRIGGER update_performance_reviews_updated_at
     BEFORE UPDATE ON performance_reviews
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS update_performance_review_competencies_updated_at ON performance_review_competencies;
 CREATE TRIGGER update_performance_review_competencies_updated_at
     BEFORE UPDATE ON performance_review_competencies

@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const companySchema = defineSchema({
   identity: { name: 'company', namePlural: 'Companies', slug: 'modules/business/companies', icon: 'Building2', description: 'Companies and organizations' },
@@ -76,7 +77,7 @@ export const companySchema = defineSchema({
     'phone',
     { field: 'contactCount', format: { type: 'number' } },
   ] } },
-  actions: { row: [{ key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/business/companies/${r.id}` } }], bulk: [], global: [{ key: 'create', label: 'New Company', variant: 'primary', handler: { type: 'function', fn: () => {} } }] },
+  actions: { row: [{ key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/business/companies/${r.id}` } }, generateReportAction('company')], bulk: [], global: [{ key: 'create', label: 'New Company', variant: 'primary', handler: { type: 'function', fn: () => {} } }] },
   relationships: {
     hasMany: [
       { entity: 'contact', foreignKey: 'company_id', label: 'Contacts', cascade: 'nullify' },

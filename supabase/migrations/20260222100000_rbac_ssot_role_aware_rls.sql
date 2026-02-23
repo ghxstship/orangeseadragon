@@ -32,13 +32,11 @@ CREATE TABLE IF NOT EXISTS canonical_role_hierarchy (
     self_scope_only BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Remove old slugs that no longer exist in the taxonomy
 DELETE FROM canonical_role_hierarchy WHERE slug IN (
     'finance_manager', 'security_auditor', 'compliance_officer',
     'member', 'crew_lead', 'crew_member', 'client_viewer'
 );
-
 INSERT INTO canonical_role_hierarchy (slug, label, level, scope, description, self_scope_only) VALUES
     -- Internal roles
     ('owner',        'Owner',        1000, 'internal', 'Account holder with full platform access and billing control', FALSE),
@@ -68,14 +66,11 @@ ON CONFLICT (slug) DO UPDATE SET
     scope = EXCLUDED.scope,
     description = EXCLUDED.description,
     self_scope_only = EXCLUDED.self_scope_only;
-
 ALTER TABLE canonical_role_hierarchy ENABLE ROW LEVEL SECURITY;
 ALTER TABLE canonical_role_hierarchy FORCE ROW LEVEL SECURITY;
-
 CREATE POLICY "canonical_role_hierarchy_read_all"
     ON canonical_role_hierarchy FOR SELECT
     USING (TRUE);
-
 -- ============================================================================
 -- 2. ALIGN user_roles SEED DATA
 -- ============================================================================
@@ -106,13 +101,11 @@ ON CONFLICT (table_name, key) DO UPDATE SET
     value = EXCLUDED.value,
     metadata = EXCLUDED.metadata,
     position = EXCLUDED.position;
-
 -- Remove old slugs from lookup_tables
 DELETE FROM lookup_tables WHERE table_name = 'user_roles' AND key IN (
     'finance_manager', 'security_auditor', 'compliance_officer',
     'member', 'crew_lead', 'crew_member', 'client_viewer'
 );
-
 -- ============================================================================
 -- 2b. PROJECT MEMBERS — add project_role_slug and is_active columns
 -- ============================================================================
@@ -120,11 +113,9 @@ DELETE FROM lookup_tables WHERE table_name = 'user_roles' AND key IN (
 ALTER TABLE project_members
     ADD COLUMN IF NOT EXISTS project_role_slug VARCHAR(50) DEFAULT 'project_member',
     ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
-
 CREATE INDEX IF NOT EXISTS idx_project_members_role_active
     ON project_members (user_id, project_id, is_active)
     WHERE is_active = TRUE;
-
 -- ============================================================================
 -- 2c. PERMISSION OVERRIDES TABLE (feature flags)
 -- ============================================================================
@@ -145,18 +136,14 @@ CREATE TABLE IF NOT EXISTS permission_overrides (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_permission_overrides_scope
     ON permission_overrides (scope, scope_id, is_active)
     WHERE is_active = TRUE;
-
 CREATE INDEX IF NOT EXISTS idx_permission_overrides_user
     ON permission_overrides (user_id, is_active)
     WHERE is_active = TRUE;
-
 ALTER TABLE permission_overrides ENABLE ROW LEVEL SECURITY;
 ALTER TABLE permission_overrides FORCE ROW LEVEL SECURITY;
-
 -- Admin+ can manage overrides, users can read their own
 CREATE POLICY "permission_overrides_read" ON permission_overrides FOR SELECT
     USING (
@@ -169,7 +156,6 @@ CREATE POLICY "permission_overrides_read" ON permission_overrides FOR SELECT
               AND crh.level >= 900
         )
     );
-
 CREATE POLICY "permission_overrides_write" ON permission_overrides FOR INSERT
     WITH CHECK (
         EXISTS (
@@ -180,7 +166,6 @@ CREATE POLICY "permission_overrides_write" ON permission_overrides FOR INSERT
               AND crh.level >= 900
         )
     );
-
 CREATE POLICY "permission_overrides_update" ON permission_overrides FOR UPDATE
     USING (
         EXISTS (
@@ -191,7 +176,6 @@ CREATE POLICY "permission_overrides_update" ON permission_overrides FOR UPDATE
               AND crh.level >= 900
         )
     );
-
 CREATE POLICY "permission_overrides_delete" ON permission_overrides FOR DELETE
     USING (
         EXISTS (
@@ -202,7 +186,6 @@ CREATE POLICY "permission_overrides_delete" ON permission_overrides FOR DELETE
               AND crh.level >= 900
         )
     );
-
 -- ============================================================================
 -- 3. ROLE-AWARE RLS HELPER FUNCTIONS
 -- ============================================================================
@@ -225,7 +208,6 @@ BEGIN
     RETURN result;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Get the user's hierarchy level for an organization
 CREATE OR REPLACE FUNCTION get_user_role_level(org_id UUID)
 RETURNS INTEGER AS $$
@@ -244,7 +226,6 @@ BEGIN
     RETURN COALESCE(result, 0);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user has at least the specified role level in an org
 CREATE OR REPLACE FUNCTION has_min_role_level(org_id UUID, min_level INTEGER)
 RETURNS BOOLEAN AS $$
@@ -252,7 +233,6 @@ BEGIN
     RETURN get_user_role_level(org_id) >= min_level;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user has a specific role slug in an org
 CREATE OR REPLACE FUNCTION has_role_slug(org_id UUID, required_slug VARCHAR)
 RETURNS BOOLEAN AS $$
@@ -266,7 +246,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user is an active org member (via user_roles — SSOT)
 CREATE OR REPLACE FUNCTION is_org_member_via_roles(org_id UUID)
 RETURNS BOOLEAN AS $$
@@ -279,7 +258,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user's role is self-scope-only (external roles)
 CREATE OR REPLACE FUNCTION is_self_scope_only(org_id UUID)
 RETURNS BOOLEAN AS $$
@@ -298,7 +276,6 @@ BEGIN
     RETURN COALESCE(result, TRUE);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user has an active, non-expired access grant for a resource
 CREATE OR REPLACE FUNCTION has_access_grant(
     org_id UUID,
@@ -319,7 +296,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- ============================================================================
 -- 4. ROLE-AWARE RLS POLICIES FOR SENSITIVE TABLES
 -- ============================================================================
@@ -353,7 +329,6 @@ CREATE POLICY "budgets_role_delete" ON budgets FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 -- budget_line_items
 DROP POLICY IF EXISTS "Org members can view budget line items" ON budget_line_items;
@@ -391,7 +366,6 @@ CREATE POLICY "budget_line_items_role_delete" ON budget_line_items FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 -- invoices — controller+ (level >= 800) for write, team+ for read
 DROP POLICY IF EXISTS "Org members can view invoices" ON invoices;
@@ -416,7 +390,6 @@ CREATE POLICY "invoices_role_delete" ON invoices FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 -- expenses — team+ read, manager+ write
 DROP POLICY IF EXISTS "Org members can view expenses" ON expenses;
@@ -456,7 +429,6 @@ CREATE POLICY "expenses_role_delete" ON expenses FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4b. PAYROLL TABLES — require admin+ (level >= 900)
 -- ---------------------------------------------------------------------------
@@ -481,7 +453,6 @@ CREATE POLICY "payroll_batches_role_delete" ON payroll_batches FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 DROP POLICY IF EXISTS "Org members can view pay stubs" ON pay_stubs;
 DROP POLICY IF EXISTS "Org members can manage pay stubs" ON pay_stubs;
@@ -512,7 +483,6 @@ CREATE POLICY "pay_stubs_role_update" ON pay_stubs FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 DROP POLICY IF EXISTS "Org members can view pay rates" ON pay_rates;
 DROP POLICY IF EXISTS "Org members can manage pay rates" ON pay_rates;
@@ -530,7 +500,6 @@ CREATE POLICY "pay_rates_role_update" ON pay_rates FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 DROP POLICY IF EXISTS "Org members can view deductions" ON deductions;
 DROP POLICY IF EXISTS "Org members can manage deductions" ON deductions;
@@ -548,7 +517,6 @@ CREATE POLICY "deductions_role_update" ON deductions FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4c. RATE CARDS — require manager+ (level >= 600)
 -- ---------------------------------------------------------------------------
@@ -570,7 +538,6 @@ CREATE POLICY "rate_cards_role_update" ON rate_cards FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 DROP POLICY IF EXISTS "Org members can view crew rate cards" ON crew_rate_cards;
 DROP POLICY IF EXISTS "Org members can manage crew rate cards" ON crew_rate_cards;
@@ -588,7 +555,6 @@ CREATE POLICY "crew_rate_cards_role_update" ON crew_rate_cards FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4d. DEALS / PIPELINE — require team+ (level >= 400), block external roles
 -- ---------------------------------------------------------------------------
@@ -613,7 +579,6 @@ CREATE POLICY "deals_role_delete" ON deals FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 DROP POLICY IF EXISTS "Org members can view proposals" ON proposals;
 DROP POLICY IF EXISTS "Org members can manage proposals" ON proposals;
@@ -631,7 +596,6 @@ CREATE POLICY "proposals_role_update" ON proposals FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4e. EMPLOYEE PROFILES — require team+ (level >= 400) for read, manager+ for write
 -- ---------------------------------------------------------------------------
@@ -659,7 +623,6 @@ CREATE POLICY "employee_profiles_role_update" ON employee_profiles FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4f. TIME ENTRIES — team+ read all, self-scope for external roles
 -- ---------------------------------------------------------------------------
@@ -690,7 +653,6 @@ CREATE POLICY "time_entries_role_update" ON time_entries FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4g. REVENUE / FISCAL — require controller+ (level >= 800)
 -- ---------------------------------------------------------------------------
@@ -711,7 +673,6 @@ CREATE POLICY "revenue_recognitions_role_update" ON revenue_recognitions FOR UPD
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
 DROP POLICY IF EXISTS "Org members can view fiscal periods" ON fiscal_periods;
 DROP POLICY IF EXISTS "fiscal_periods_org_read" ON fiscal_periods;
@@ -728,7 +689,6 @@ CREATE POLICY "fiscal_periods_role_update" ON fiscal_periods FOR UPDATE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4h. ACCESS GRANTS — admin+ manage, self read
 -- ---------------------------------------------------------------------------
@@ -758,7 +718,6 @@ CREATE POLICY "access_grants_role_delete" ON access_grants FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ---------------------------------------------------------------------------
 -- 4i. USER ROLES — admin+ manage, self read
 -- ---------------------------------------------------------------------------
@@ -786,7 +745,6 @@ CREATE POLICY "user_roles_role_delete" ON user_roles FOR DELETE
 
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 -- ============================================================================
 -- 5. ENSURE RLS IS ENABLED ON ALL SENSITIVE TABLES
 -- ============================================================================
@@ -819,7 +777,6 @@ BEGIN
         END IF;
     END LOOP;
 END $$;
-
 -- ============================================================================
 -- 6. INDEX FOR PERFORMANCE
 -- ============================================================================
@@ -827,11 +784,9 @@ END $$;
 CREATE INDEX IF NOT EXISTS idx_user_roles_active_lookup
     ON user_roles (user_id, organization_id, is_active)
     WHERE is_active = TRUE;
-
 CREATE INDEX IF NOT EXISTS idx_user_roles_slug_lookup
     ON user_roles (organization_id, role_slug, is_active)
     WHERE is_active = TRUE;
-
 CREATE INDEX IF NOT EXISTS idx_access_grants_active_lookup
     ON access_grants (user_id, organization_id, resource_type, is_active)
     WHERE is_active = TRUE;

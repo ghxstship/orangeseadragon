@@ -21,11 +21,9 @@ CREATE TABLE IF NOT EXISTS advance_categories (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 COMMENT ON TABLE advance_categories IS 'Hierarchical categories for advance items: technical, logistics, hospitality, staffing, safety, marketing';
 COMMENT ON COLUMN advance_categories.organization_id IS 'NULL for system-wide default categories';
 COMMENT ON COLUMN advance_categories.code IS 'Machine-readable identifier, e.g., technical.audio, logistics.transportation';
-
 -- ============================================================================
 -- PRODUCTION ADVANCES (Primary Entity)
 -- Master record for event advance coordination
@@ -57,11 +55,9 @@ CREATE TABLE IF NOT EXISTS production_advances (
     deleted_at TIMESTAMPTZ,
     UNIQUE(organization_id, advance_code)
 );
-
 COMMENT ON TABLE production_advances IS 'Master advance records coordinating all items for an event phase';
 COMMENT ON COLUMN production_advances.advance_type IS 'Phase of event: pre_event, load_in, show_day, strike, post_event';
 COMMENT ON COLUMN production_advances.metadata IS 'Flexible storage for custom fields and integration data';
-
 -- ============================================================================
 -- ADVANCE ITEMS (Line Items)
 -- Individual items within a production advance
@@ -112,13 +108,11 @@ CREATE TABLE IF NOT EXISTS advance_items (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 COMMENT ON TABLE advance_items IS 'Individual line items within a production advance';
 COMMENT ON COLUMN advance_items.specifications IS 'Technical specifications as JSON: {power: "20A", dimensions: "10x10", weight: "500lbs"}';
 COMMENT ON COLUMN advance_items.dependencies IS 'Array of advance_item IDs that must complete before this item';
 COMMENT ON COLUMN advance_items.checklist IS 'JSON array of checklist items: [{task: "Confirm delivery", done: false}]';
 COMMENT ON COLUMN advance_items.attachments IS 'JSON array of document references: [{document_id: uuid, type: "spec_sheet"}]';
-
 -- ============================================================================
 -- ADVANCE ITEM FULFILLMENT (Stage Tracking)
 -- Tracks progression through fulfillment stages
@@ -143,10 +137,8 @@ CREATE TABLE IF NOT EXISTS advance_item_fulfillment (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(advance_item_id, fulfillment_stage)
 );
-
 COMMENT ON TABLE advance_item_fulfillment IS 'Stage-by-stage tracking of advance item fulfillment';
 COMMENT ON COLUMN advance_item_fulfillment.evidence IS 'Proof of completion: {photos: [], signatures: [], gps: {}}';
-
 -- ============================================================================
 -- VENDOR RATINGS (Performance Tracking)
 -- Post-event vendor performance metrics
@@ -177,9 +169,7 @@ CREATE TABLE IF NOT EXISTS vendor_ratings (
     rated_at TIMESTAMPTZ DEFAULT NOW(),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 COMMENT ON TABLE vendor_ratings IS 'Post-event vendor performance ratings and feedback';
-
 -- ============================================================================
 -- INDEXES
 -- ============================================================================
@@ -188,7 +178,6 @@ COMMENT ON TABLE vendor_ratings IS 'Post-event vendor performance ratings and fe
 CREATE INDEX IF NOT EXISTS idx_advance_categories_org ON advance_categories(organization_id);
 CREATE INDEX IF NOT EXISTS idx_advance_categories_parent ON advance_categories(parent_category_id);
 CREATE INDEX IF NOT EXISTS idx_advance_categories_code ON advance_categories(code);
-
 -- Production Advances
 CREATE INDEX IF NOT EXISTS idx_production_advances_org ON production_advances(organization_id);
 CREATE INDEX IF NOT EXISTS idx_production_advances_event ON production_advances(event_id);
@@ -196,7 +185,6 @@ CREATE INDEX IF NOT EXISTS idx_production_advances_status ON production_advances
 CREATE INDEX IF NOT EXISTS idx_production_advances_type ON production_advances(advance_type);
 CREATE INDEX IF NOT EXISTS idx_production_advances_due ON production_advances(due_date);
 CREATE INDEX IF NOT EXISTS idx_production_advances_assigned ON production_advances(assigned_to);
-
 -- Advance Items
 CREATE INDEX IF NOT EXISTS idx_advance_items_org ON advance_items(organization_id);
 CREATE INDEX IF NOT EXISTS idx_advance_items_advance ON advance_items(production_advance_id);
@@ -206,18 +194,15 @@ CREATE INDEX IF NOT EXISTS idx_advance_items_status ON advance_items(status);
 CREATE INDEX IF NOT EXISTS idx_advance_items_critical ON advance_items(is_critical_path) WHERE is_critical_path = TRUE;
 CREATE INDEX IF NOT EXISTS idx_advance_items_delivery ON advance_items(scheduled_delivery);
 CREATE INDEX IF NOT EXISTS idx_advance_items_assigned ON advance_items(assigned_to);
-
 -- Fulfillment
 CREATE INDEX IF NOT EXISTS idx_fulfillment_item ON advance_item_fulfillment(advance_item_id);
 CREATE INDEX IF NOT EXISTS idx_fulfillment_stage ON advance_item_fulfillment(fulfillment_stage);
 CREATE INDEX IF NOT EXISTS idx_fulfillment_org ON advance_item_fulfillment(organization_id);
-
 -- Vendor Ratings
 CREATE INDEX IF NOT EXISTS idx_vendor_ratings_vendor ON vendor_ratings(vendor_id);
 CREATE INDEX IF NOT EXISTS idx_vendor_ratings_event ON vendor_ratings(event_id);
 CREATE INDEX IF NOT EXISTS idx_vendor_ratings_org ON vendor_ratings(organization_id);
 CREATE INDEX IF NOT EXISTS idx_vendor_ratings_item ON vendor_ratings(advance_item_id);
-
 -- ============================================================================
 -- UPDATED_AT TRIGGERS
 -- ============================================================================
@@ -229,27 +214,22 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_advance_categories_updated_at ON advance_categories;
 CREATE TRIGGER trg_advance_categories_updated_at
     BEFORE UPDATE ON advance_categories
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_production_advances_updated_at ON production_advances;
 CREATE TRIGGER trg_production_advances_updated_at
     BEFORE UPDATE ON production_advances
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_advance_items_updated_at ON advance_items;
 CREATE TRIGGER trg_advance_items_updated_at
     BEFORE UPDATE ON advance_items
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_advance_item_fulfillment_updated_at ON advance_item_fulfillment;
 CREATE TRIGGER trg_advance_item_fulfillment_updated_at
     BEFORE UPDATE ON advance_item_fulfillment
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 -- ============================================================================
 -- COMPUTED VIEWS
 -- ============================================================================
@@ -275,7 +255,6 @@ LEFT JOIN advance_categories ac ON ac.id = ai.category_id
 LEFT JOIN companies c ON c.id = ai.vendor_id
 LEFT JOIN production_advances pa ON pa.id = ai.production_advance_id
 LEFT JOIN events e ON e.id = pa.event_id;
-
 -- View for advance dashboard metrics
 CREATE OR REPLACE VIEW advance_dashboard_metrics AS
 SELECT 
@@ -298,7 +277,6 @@ FROM production_advances pa
 LEFT JOIN advance_items ai ON ai.production_advance_id = pa.id
 WHERE pa.deleted_at IS NULL
 GROUP BY pa.id;
-
 -- View for vendor performance aggregates
 CREATE OR REPLACE VIEW vendor_performance_summary AS
 SELECT 

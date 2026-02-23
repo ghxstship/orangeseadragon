@@ -12,17 +12,14 @@ ALTER TABLE workflows ADD COLUMN IF NOT EXISTS steps JSONB DEFAULT '[]';
 ALTER TABLE workflows ADD COLUMN IF NOT EXISTS max_retries INTEGER DEFAULT 3;
 ALTER TABLE workflows ADD COLUMN IF NOT EXISTS retry_delay_minutes INTEGER DEFAULT 5;
 ALTER TABLE workflows ADD COLUMN IF NOT EXISTS version INTEGER DEFAULT 1;
-
 COMMENT ON TABLE workflows IS 'Workflow automation definitions';
 COMMENT ON COLUMN workflows.trigger_config IS 'Trigger configuration: {event: "advance_item.status_changed", conditions: [...]}';
 COMMENT ON COLUMN workflows.steps IS 'Array of steps: [{type: "action", action: "send_notification", config: {...}}, ...]';
-
 CREATE INDEX IF NOT EXISTS idx_workflows_org ON workflows(organization_id);
 CREATE INDEX IF NOT EXISTS idx_workflows_type ON workflows(workflow_type);
 CREATE INDEX IF NOT EXISTS idx_workflows_trigger ON workflows(trigger_type);
 CREATE INDEX IF NOT EXISTS idx_workflows_entity ON workflows(entity_type);
 CREATE INDEX IF NOT EXISTS idx_workflows_active ON workflows(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- 2. WORKFLOW EXECUTIONS
 -- ============================================================================
@@ -62,17 +59,14 @@ CREATE TABLE IF NOT EXISTS workflow_executions (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     initiated_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 COMMENT ON TABLE workflow_executions IS 'Individual workflow execution instances';
 COMMENT ON COLUMN workflow_executions.step_results IS 'Results from each step: [{step: 0, status: "completed", output: {...}, completed_at: "..."}]';
-
 CREATE INDEX IF NOT EXISTS idx_executions_org ON workflow_executions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_executions_workflow ON workflow_executions(workflow_id);
 CREATE INDEX IF NOT EXISTS idx_executions_entity ON workflow_executions(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_executions_status ON workflow_executions(status);
 CREATE INDEX IF NOT EXISTS idx_executions_pending ON workflow_executions(status, next_retry_at) 
     WHERE status IN ('pending', 'waiting');
-
 -- ============================================================================
 -- 3. WORKFLOW TEMPLATES (Pre-built workflows)
 -- ============================================================================
@@ -82,9 +76,7 @@ ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS trigger_config_template 
 ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS steps_template JSONB DEFAULT '[]';
 ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS required_variables JSONB DEFAULT '[]';
 ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS icon VARCHAR(50);
-
 COMMENT ON TABLE workflow_templates IS 'Pre-built workflow templates for common automation patterns';
-
 -- ============================================================================
 -- 4. APPROVAL REQUESTS
 -- ============================================================================
@@ -97,16 +89,13 @@ ALTER TABLE approval_requests ADD COLUMN IF NOT EXISTS approvers JSONB DEFAULT '
 ALTER TABLE approval_requests ADD COLUMN IF NOT EXISTS approval_rule VARCHAR(20) DEFAULT 'any' CHECK (approval_rule IN ('any', 'all', 'majority'));
 ALTER TABLE approval_requests ADD COLUMN IF NOT EXISTS responses JSONB DEFAULT '[]';
 ALTER TABLE approval_requests ADD COLUMN IF NOT EXISTS responded_at TIMESTAMPTZ;
-
 COMMENT ON TABLE approval_requests IS 'Approval workflow requests';
 COMMENT ON COLUMN approval_requests.approvers IS 'Array of approver configs: [{user_id: "...", role: "manager"}, {team_id: "..."}]';
 COMMENT ON COLUMN approval_requests.responses IS 'Array of responses: [{user_id: "...", decision: "approved", comment: "...", responded_at: "..."}]';
-
 CREATE INDEX IF NOT EXISTS idx_approvals_org ON approval_requests(organization_id);
 CREATE INDEX IF NOT EXISTS idx_approvals_entity ON approval_requests(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_approvals_status ON approval_requests(status);
 CREATE INDEX IF NOT EXISTS idx_approvals_requester ON approval_requests(requested_by);
-
 -- ============================================================================
 -- 5. SCHEDULED TASKS
 -- ============================================================================
@@ -140,14 +129,11 @@ CREATE TABLE IF NOT EXISTS scheduled_tasks (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 COMMENT ON TABLE scheduled_tasks IS 'Scheduled task definitions';
 COMMENT ON COLUMN scheduled_tasks.schedule_config IS 'Schedule config: {cron: "0 9 * * 1", timezone: "America/New_York"} or {run_at: "2026-02-15T09:00:00Z"}';
-
 CREATE INDEX IF NOT EXISTS idx_scheduled_org ON scheduled_tasks(organization_id);
 CREATE INDEX IF NOT EXISTS idx_scheduled_next_run ON scheduled_tasks(next_run_at) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_scheduled_workflow ON scheduled_tasks(workflow_id);
-
 -- ============================================================================
 -- 6. TRIGGERS FOR UPDATED_AT
 -- ============================================================================
@@ -155,22 +141,18 @@ DROP TRIGGER IF EXISTS trg_workflows_updated_at ON workflows;
 CREATE TRIGGER trg_workflows_updated_at
     BEFORE UPDATE ON workflows
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_workflow_executions_updated_at ON workflow_executions;
 CREATE TRIGGER trg_workflow_executions_updated_at
     BEFORE UPDATE ON workflow_executions
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_approval_requests_updated_at ON approval_requests;
 CREATE TRIGGER trg_approval_requests_updated_at
     BEFORE UPDATE ON approval_requests
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_scheduled_tasks_updated_at ON scheduled_tasks;
 CREATE TRIGGER trg_scheduled_tasks_updated_at
     BEFORE UPDATE ON scheduled_tasks
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 -- ============================================================================
 -- 7. SEED WORKFLOW TEMPLATES
 -- ============================================================================
@@ -261,7 +243,6 @@ VALUES
     'users'
 )
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- 8. RLS POLICIES
 -- ============================================================================
@@ -269,56 +250,48 @@ ALTER TABLE workflows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workflow_executions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE approval_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scheduled_tasks ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view workflows in their organization" ON workflows;
 CREATE POLICY "Users can view workflows in their organization"
     ON workflows FOR SELECT
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can manage workflows in their organization" ON workflows;
 CREATE POLICY "Users can manage workflows in their organization"
     ON workflows FOR ALL
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can view executions in their organization" ON workflow_executions;
 CREATE POLICY "Users can view executions in their organization"
     ON workflow_executions FOR SELECT
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can create executions in their organization" ON workflow_executions;
 CREATE POLICY "Users can create executions in their organization"
     ON workflow_executions FOR INSERT
     WITH CHECK (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can view approvals in their organization" ON approval_requests;
 CREATE POLICY "Users can view approvals in their organization"
     ON approval_requests FOR SELECT
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can manage approvals in their organization" ON approval_requests;
 CREATE POLICY "Users can manage approvals in their organization"
     ON approval_requests FOR ALL
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can view scheduled tasks in their organization" ON scheduled_tasks;
 CREATE POLICY "Users can view scheduled tasks in their organization"
     ON scheduled_tasks FOR SELECT
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can manage scheduled tasks in their organization" ON scheduled_tasks;
 CREATE POLICY "Users can manage scheduled tasks in their organization"
     ON scheduled_tasks FOR ALL

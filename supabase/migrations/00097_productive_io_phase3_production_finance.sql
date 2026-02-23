@@ -62,7 +62,6 @@ BEGIN
     RETURN v_call_sheet_id;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 2: WRAP / FINAL COST REPORT FUNCTION
 -- ============================================================================
@@ -164,7 +163,6 @@ BEGIN
     WHERE p.id = p_project_id AND p.organization_id = p_organization_id;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 3: BUDGET VARIANCE ANALYSIS FUNCTION
 -- ============================================================================
@@ -216,7 +214,6 @@ BEGIN
     ORDER BY p.name, bli.category;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 4: HIERARCHICAL BUDGET ROLL-UPS
 -- ============================================================================
@@ -290,7 +287,6 @@ BEGIN
     ORDER BY pb.depth, pb.project_name;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 5: PO-TO-INVOICE MATCHING
 -- ============================================================================
@@ -315,12 +311,10 @@ CREATE TABLE IF NOT EXISTS po_invoice_matches (
 
     CONSTRAINT uq_po_invoice_match UNIQUE (purchase_order_id, invoice_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_po_invoice_matches_org ON po_invoice_matches(organization_id);
 CREATE INDEX IF NOT EXISTS idx_po_invoice_matches_po ON po_invoice_matches(purchase_order_id);
 CREATE INDEX IF NOT EXISTS idx_po_invoice_matches_invoice ON po_invoice_matches(invoice_id);
 CREATE INDEX IF NOT EXISTS idx_po_invoice_matches_status ON po_invoice_matches(match_status);
-
 -- Auto-match function
 CREATE OR REPLACE FUNCTION auto_match_po_invoices(
     p_organization_id UUID
@@ -380,7 +374,6 @@ BEGIN
     RETURN v_matched;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 6: EQUIPMENT ROI TRACKING
 -- ============================================================================
@@ -459,7 +452,6 @@ BEGIN
     ORDER BY roi_pct DESC NULLS LAST;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 7: VENUE PERFORMANCE METRICS
 -- ============================================================================
@@ -514,7 +506,6 @@ BEGIN
     ORDER BY total_events DESC;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 8: YEAR-OVER-YEAR COMPARISON FUNCTION
 -- ============================================================================
@@ -595,13 +586,11 @@ BEGIN
     END IF;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 9: RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE po_invoice_matches ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY po_invoice_matches_org_isolation ON po_invoice_matches
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

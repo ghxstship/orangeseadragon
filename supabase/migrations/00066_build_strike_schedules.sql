@@ -23,7 +23,6 @@ BEGIN
         );
     END IF;
 END $$;
-
 CREATE TABLE IF NOT EXISTS build_strike_schedules (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -80,7 +79,6 @@ CREATE TABLE IF NOT EXISTS build_strike_schedules (
     CONSTRAINT valid_schedule_times CHECK (scheduled_end > scheduled_start),
     CONSTRAINT valid_actual_times CHECK (actual_end IS NULL OR actual_start IS NULL OR actual_end >= actual_start)
 );
-
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_build_strike_org ON build_strike_schedules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_build_strike_production ON build_strike_schedules(production_id);
@@ -91,7 +89,6 @@ CREATE INDEX IF NOT EXISTS idx_build_strike_status ON build_strike_schedules(sta
 CREATE INDEX IF NOT EXISTS idx_build_strike_dates ON build_strike_schedules(scheduled_start, scheduled_end);
 CREATE INDEX IF NOT EXISTS idx_build_strike_crew_call ON build_strike_schedules(crew_call_id);
 CREATE INDEX IF NOT EXISTS idx_build_strike_depends ON build_strike_schedules(depends_on_id);
-
 -- ============================================================================
 -- CALENDAR SYNC TRIGGER
 -- Uses same pattern as 00038_calendar_ssot_triggers.sql
@@ -153,13 +150,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Create trigger
 DROP TRIGGER IF EXISTS trg_sync_build_strike_to_calendar ON build_strike_schedules;
 CREATE TRIGGER trg_sync_build_strike_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON build_strike_schedules
     FOR EACH ROW EXECUTE FUNCTION sync_build_strike_to_calendar();
-
 -- ============================================================================
 -- RUN OF SHOW CALENDAR SYNC TRIGGER (if not exists)
 -- ============================================================================
@@ -213,19 +208,16 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Create trigger for run_of_show
 DROP TRIGGER IF EXISTS trg_sync_run_of_show_to_calendar ON run_of_show;
 CREATE TRIGGER trg_sync_run_of_show_to_calendar
     AFTER INSERT OR UPDATE OR DELETE ON run_of_show
     FOR EACH ROW EXECUTE FUNCTION sync_run_of_show_to_calendar();
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE build_strike_schedules ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "build_strike_org_read" ON build_strike_schedules;
 CREATE POLICY "build_strike_org_read" ON build_strike_schedules 
     FOR SELECT USING (is_organization_member(organization_id));
@@ -238,7 +230,6 @@ CREATE POLICY "build_strike_org_update" ON build_strike_schedules
 DROP POLICY IF EXISTS "build_strike_org_delete" ON build_strike_schedules;
 CREATE POLICY "build_strike_org_delete" ON build_strike_schedules 
     FOR DELETE USING (is_organization_member(organization_id));
-
 -- ============================================================================
 -- UPDATED_AT TRIGGER
 -- ============================================================================
@@ -247,7 +238,6 @@ DROP TRIGGER IF EXISTS trg_build_strike_updated_at ON build_strike_schedules;
 CREATE TRIGGER trg_build_strike_updated_at
     BEFORE UPDATE ON build_strike_schedules
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

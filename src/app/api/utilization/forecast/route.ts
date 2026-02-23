@@ -91,7 +91,7 @@ export async function GET(_request: NextRequest) {
       .gte('date', rangeStartISO)
       .lte('date', nowISO);
 
-    timeQuery = timeQuery.eq('org_id', membership.organization_id);
+    timeQuery = timeQuery.eq('organization_id', membership.organization_id);
 
     const { data: timeEntries, error: timeError } = await timeQuery;
     if (timeError) {

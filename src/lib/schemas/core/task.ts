@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * TASK ENTITY SCHEMA (SSOT)
@@ -40,10 +41,10 @@ export const taskSchema = defineSchema({
         inTable: true,
         inForm: true,
         options: [
-          { label: 'To Do', value: 'todo' },
-          { label: 'In Progress', value: 'in_progress' },
-          { label: 'In Review', value: 'in_review' },
-          { label: 'Done', value: 'done' },
+          { label: 'To Do', value: 'todo', color: 'gray', icon: 'Circle' },
+          { label: 'In Progress', value: 'in_progress', color: 'blue', icon: 'Timer' },
+          { label: 'In Review', value: 'in_review', color: 'yellow', icon: 'Clock' },
+          { label: 'Done', value: 'done', color: 'green', icon: 'CheckSquare' },
         ],
       },
       priority: {
@@ -52,10 +53,10 @@ export const taskSchema = defineSchema({
         inTable: true,
         inForm: true,
         options: [
-          { label: 'Low', value: 'low' },
-          { label: 'Medium', value: 'medium' },
-          { label: 'High', value: 'high' },
-          { label: 'Urgent', value: 'urgent' },
+          { label: 'Low', value: 'low', color: 'gray' },
+          { label: 'Medium', value: 'medium', color: 'blue' },
+          { label: 'High', value: 'high', color: 'yellow' },
+          { label: 'Urgent', value: 'urgent', color: 'red' },
         ],
       },
       start_date: {
@@ -312,6 +313,7 @@ export const taskSchema = defineSchema({
     row: [
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (record) => `/core/tasks/${record.id}` } },
       { key: 'edit', label: 'Edit', handler: { type: 'navigate', path: (record) => `/core/tasks/${record.id}/edit` } },
+      generateReportAction('task'),
     ],
     bulk: [
       { key: 'complete', label: 'Mark Complete', handler: { type: 'function', fn: () => { } } },

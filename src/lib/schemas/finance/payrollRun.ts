@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const payrollRunSchema = defineSchema({
   identity: {
@@ -199,6 +200,7 @@ export const payrollRunSchema = defineSchema({
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/people/payroll/${r.id}` } },
       { key: 'approve', label: 'Approve', variant: 'primary', handler: { type: 'api', endpoint: '/api/payroll-runs/{id}/approve', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending_approval' },
       { key: 'process', label: 'Process', handler: { type: 'api', endpoint: '/api/payroll-runs/{id}/process', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'approved' },
+      generateReportAction('payroll_run'),
     ],
     bulk: [],
     global: [

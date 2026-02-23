@@ -21,14 +21,11 @@ CREATE TABLE IF NOT EXISTS entity_comments (
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS idx_entity_comments_org ON entity_comments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_entity_comments_entity ON entity_comments(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_entity_comments_author ON entity_comments(author_id);
 CREATE INDEX IF NOT EXISTS idx_entity_comments_parent ON entity_comments(parent_id);
-
 ALTER TABLE entity_comments ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "entity_comments_org_access" ON entity_comments;
 CREATE POLICY "entity_comments_org_access" ON entity_comments
   FOR ALL USING (
@@ -36,5 +33,4 @@ CREATE POLICY "entity_comments_org_access" ON entity_comments
       SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
   );
-
 COMMENT ON TABLE entity_comments IS 'Polymorphic comments system - attachable to any entity via entity_type + entity_id';

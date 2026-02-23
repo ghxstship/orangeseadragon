@@ -48,7 +48,7 @@ export default function PerformancePage() {
       const { data } = await supabase
         .from('performance_reviews')
         .select('id, employee_id, status, overall_rating, due_date, completed_at, review_period')
-        .eq('org_id', orgId)
+        .eq('organization_id', orgId)
         .order('due_date', { ascending: false })
         .limit(50);
 

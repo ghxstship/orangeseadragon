@@ -22,7 +22,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 -- Milestone Workflows
 ('00000000-0000-0000-0001-000000000010', NULL, 'Milestone Approaching', 'milestone-approaching', 'Notify when milestone is approaching', 'schedule', '{"cron": "0 9 * * 1", "check_field": "due_date", "days_before": 14}', true, true, 'project_management', 1),
 ('00000000-0000-0000-0001-000000000011', NULL, 'Milestone Completed', 'milestone-completed', 'Celebrate and notify when milestone is completed', 'status_changed', '{"entity_type": "milestones", "new_status": "completed"}', true, true, 'project_management', 1);
-
 -- ============================================================================
 -- EVENT & PRODUCTION WORKFLOWS
 -- ============================================================================
@@ -36,7 +35,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0002-000000000006', NULL, 'Cue Sheet Finalized', 'cue-sheet-finalized', 'Lock and distribute cue sheet when finalized', 'status_changed', '{"entity_type": "cue_sheets", "new_status": "finalized"}', true, true, 'production', 1),
 ('00000000-0000-0000-0002-000000000007', NULL, 'Incident Report Created', 'incident-report-created', 'Alert management when incident is reported', 'entity_created', '{"entity_type": "incident_reports"}', true, true, 'production', 1),
 ('00000000-0000-0000-0002-000000000008', NULL, 'Production Note Added', 'production-note-added', 'Notify relevant parties of new production notes', 'entity_created', '{"entity_type": "production_notes"}', true, true, 'production', 1);
-
 -- ============================================================================
 -- WORKFORCE MANAGEMENT WORKFLOWS
 -- ============================================================================
@@ -50,7 +48,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0003-000000000006', NULL, 'Certification Expiring', 'certification-expiring', 'Alert when certification is about to expire', 'schedule', '{"cron": "0 9 * * 1", "days_before": 30}', true, true, 'workforce', 1),
 ('00000000-0000-0000-0003-000000000007', NULL, 'Availability Conflict', 'availability-conflict', 'Alert when scheduling conflict detected', 'entity_created', '{"entity_type": "crew_assignments", "check_conflicts": true}', true, true, 'workforce', 1),
 ('00000000-0000-0000-0003-000000000008', NULL, 'Overtime Alert', 'overtime-alert', 'Alert when user approaches overtime threshold', 'field_changed', '{"entity_type": "timesheet_entries", "threshold_hours": 40}', true, true, 'workforce', 1);
-
 -- ============================================================================
 -- ASSET MANAGEMENT WORKFLOWS
 -- ============================================================================
@@ -64,7 +61,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0004-000000000006', NULL, 'Low Inventory Alert', 'low-inventory-alert', 'Alert when inventory falls below threshold', 'field_changed', '{"entity_type": "inventory_items", "field": "quantity", "below_minimum": true}', true, true, 'asset_management', 1),
 ('00000000-0000-0000-0004-000000000007', NULL, 'Reservation Confirmation', 'reservation-confirmation', 'Confirm asset reservation and send details', 'entity_created', '{"entity_type": "asset_reservations"}', true, true, 'asset_management', 1),
 ('00000000-0000-0000-0004-000000000008', NULL, 'Reservation Reminder', 'reservation-reminder', 'Remind about upcoming asset reservation', 'schedule', '{"cron": "0 9 * * *", "days_before": 1}', true, true, 'asset_management', 1);
-
 -- ============================================================================
 -- FINANCE WORKFLOWS
 -- ============================================================================
@@ -78,7 +74,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0005-000000000006', NULL, 'Budget Threshold Alert', 'budget-threshold-alert', 'Alert when budget usage exceeds threshold', 'field_changed', '{"entity_type": "budgets", "threshold_percent": 80}', true, true, 'finance', 1),
 ('00000000-0000-0000-0005-000000000007', NULL, 'Purchase Order Approval', 'purchase-order-approval', 'Route PO for approval based on amount', 'entity_created', '{"entity_type": "purchase_orders"}', true, true, 'finance', 1),
 ('00000000-0000-0000-0005-000000000008', NULL, 'Contract Expiring', 'contract-expiring', 'Alert when contract is about to expire', 'schedule', '{"cron": "0 9 * * 1", "days_before": 60}', true, true, 'finance', 1);
-
 -- ============================================================================
 -- CRM WORKFLOWS
 -- ============================================================================
@@ -92,7 +87,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0006-000000000006', NULL, 'Proposal Sent', 'proposal-sent', 'Track and follow up on sent proposals', 'status_changed', '{"entity_type": "proposals", "new_status": "sent"}', true, true, 'crm', 1),
 ('00000000-0000-0000-0006-000000000007', NULL, 'Proposal Accepted', 'proposal-accepted', 'Process accepted proposal and create contract', 'status_changed', '{"entity_type": "proposals", "new_status": "accepted"}', true, true, 'crm', 1),
 ('00000000-0000-0000-0006-000000000008', NULL, 'Activity Logged', 'activity-logged', 'Update deal and contact records when activity logged', 'entity_created', '{"entity_type": "activities"}', true, true, 'crm', 1);
-
 -- ============================================================================
 -- CONTENT & TALENT WORKFLOWS
 -- ============================================================================
@@ -105,7 +99,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0007-000000000005', NULL, 'Talent Booking Confirmed', 'talent-booking-confirmed', 'Process confirmed talent booking', 'status_changed', '{"entity_type": "talent_bookings", "new_status": "confirmed"}', true, true, 'talent', 1),
 ('00000000-0000-0000-0007-000000000006', NULL, 'Rider Requirements', 'rider-requirements', 'Process and assign rider requirements', 'entity_created', '{"entity_type": "riders"}', true, true, 'talent', 1),
 ('00000000-0000-0000-0007-000000000007', NULL, 'Talent Payment Due', 'talent-payment-due', 'Process talent payment when due', 'schedule', '{"cron": "0 9 * * *", "check_field": "payment_due_date"}', true, true, 'talent', 1);
-
 -- ============================================================================
 -- EXPERIENCE WORKFLOWS
 -- ============================================================================
@@ -118,7 +111,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0008-000000000005', NULL, 'Accommodation Booked', 'accommodation-booked', 'Confirm accommodation booking', 'status_changed', '{"entity_type": "accommodations", "new_status": "booked"}', true, true, 'hospitality', 1),
 ('00000000-0000-0000-0008-000000000006', NULL, 'Transportation Scheduled', 'transportation-scheduled', 'Confirm transportation schedule', 'entity_created', '{"entity_type": "transportation"}', true, true, 'hospitality', 1),
 ('00000000-0000-0000-0008-000000000007', NULL, 'Catering Order Placed', 'catering-order-placed', 'Process catering order', 'entity_created', '{"entity_type": "catering_orders"}', true, true, 'hospitality', 1);
-
 -- ============================================================================
 -- DOCUMENT & APPROVAL WORKFLOWS
 -- ============================================================================
@@ -130,7 +122,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-0009-000000000004', NULL, 'Approval Request Created', 'approval-request-created', 'Route approval request to approvers', 'entity_created', '{"entity_type": "approval_requests"}', true, true, 'approvals', 1),
 ('00000000-0000-0000-0009-000000000005', NULL, 'Approval Decision Made', 'approval-decision-made', 'Process approval decision', 'entity_created', '{"entity_type": "approval_decisions"}', true, true, 'approvals', 1),
 ('00000000-0000-0000-0009-000000000006', NULL, 'Approval Reminder', 'approval-reminder', 'Remind approvers of pending approvals', 'schedule', '{"cron": "0 9 * * *", "pending_hours": 24}', true, true, 'approvals', 1);
-
 -- ============================================================================
 -- SYSTEM & NOTIFICATION WORKFLOWS
 -- ============================================================================
@@ -142,7 +133,6 @@ INSERT INTO workflow_templates (id, organization_id, name, slug, description, tr
 ('00000000-0000-0000-000a-000000000004', NULL, 'Weekly Summary', 'weekly-summary', 'Send weekly summary report', 'schedule', '{"cron": "0 9 * * 1"}', true, true, 'system', 1),
 ('00000000-0000-0000-000a-000000000005', NULL, 'Mention Notification', 'mention-notification', 'Notify user when mentioned', 'entity_created', '{"check_mentions": true}', true, true, 'system', 1),
 ('00000000-0000-0000-000a-000000000006', NULL, 'Comment Added', 'comment-added', 'Notify when comment is added to entity', 'entity_created', '{"entity_types": ["task_comments", "document_comments"]}', true, true, 'system', 1);
-
 -- ============================================================================
 -- WORKFLOW STEPS FOR KEY WORKFLOWS
 -- ============================================================================
@@ -152,27 +142,23 @@ INSERT INTO workflow_steps (id, workflow_template_id, name, step_type, position,
 ('00000000-0000-0000-0001-000000000101', '00000000-0000-0000-0001-000000000005', 'Get Assignee Details', 'action', 1, '{"action_type": "fetch_user", "user_field": "user_id"}'),
 ('00000000-0000-0000-0001-000000000102', '00000000-0000-0000-0001-000000000005', 'Get Task Details', 'action', 2, '{"action_type": "fetch_entity", "entity_type": "tasks", "id_field": "task_id"}'),
 ('00000000-0000-0000-0001-000000000103', '00000000-0000-0000-0001-000000000005', 'Send Notification', 'action', 3, '{"action_type": "send_notification", "template": "task_assigned", "channels": ["in_app", "email"]}');
-
 -- Steps for Invoice Created workflow
 INSERT INTO workflow_steps (id, workflow_template_id, name, step_type, position, config) VALUES
 ('00000000-0000-0000-0005-000000000101', '00000000-0000-0000-0005-000000000001', 'Generate Invoice PDF', 'action', 1, '{"action_type": "generate_pdf", "template": "invoice"}'),
 ('00000000-0000-0000-0005-000000000102', '00000000-0000-0000-0005-000000000001', 'Get Client Details', 'action', 2, '{"action_type": "fetch_entity", "entity_type": "contacts", "id_field": "contact_id"}'),
 ('00000000-0000-0000-0005-000000000103', '00000000-0000-0000-0005-000000000001', 'Send Invoice Email', 'action', 3, '{"action_type": "send_email", "template": "invoice_created", "attach_pdf": true}'),
 ('00000000-0000-0000-0005-000000000104', '00000000-0000-0000-0005-000000000001', 'Log Activity', 'action', 4, '{"action_type": "log_audit", "message": "Invoice sent to client"}');
-
 -- Steps for Expense Approval workflow
 INSERT INTO workflow_steps (id, workflow_template_id, name, step_type, position, config) VALUES
 ('00000000-0000-0000-0005-000000000401', '00000000-0000-0000-0005-000000000004', 'Check Amount Threshold', 'condition', 1, '{"condition_type": "field_greater_than", "field": "amount", "value": 500}'),
 ('00000000-0000-0000-0005-000000000402', '00000000-0000-0000-0005-000000000004', 'Route to Manager', 'action', 2, '{"action_type": "create_approval_request", "approver_type": "manager"}'),
 ('00000000-0000-0000-0005-000000000403', '00000000-0000-0000-0005-000000000004', 'Notify Submitter', 'action', 3, '{"action_type": "send_notification", "template": "expense_pending_approval"}');
-
 -- Steps for Deal Won workflow
 INSERT INTO workflow_steps (id, workflow_template_id, name, step_type, position, config) VALUES
 ('00000000-0000-0000-0006-000000000301', '00000000-0000-0000-0006-000000000003', 'Update Deal Record', 'action', 1, '{"action_type": "update_field", "field": "closed_at", "value": "{{now}}"}'),
 ('00000000-0000-0000-0006-000000000302', '00000000-0000-0000-0006-000000000003', 'Create Project', 'action', 2, '{"action_type": "create_entity", "entity_type": "projects", "copy_fields": ["name", "company_id"]}'),
 ('00000000-0000-0000-0006-000000000303', '00000000-0000-0000-0006-000000000003', 'Notify Sales Team', 'action', 3, '{"action_type": "send_notification", "template": "deal_won", "channels": ["in_app", "slack"]}'),
 ('00000000-0000-0000-0006-000000000304', '00000000-0000-0000-0006-000000000003', 'Update Company Status', 'action', 4, '{"action_type": "update_field", "entity_type": "companies", "field": "company_type", "value": "client"}');
-
 -- Steps for Event Countdown workflow
 INSERT INTO workflow_steps (id, workflow_template_id, name, step_type, position, config) VALUES
 ('00000000-0000-0000-0002-000000000301', '00000000-0000-0000-0002-000000000003', 'Check Days Until Event', 'condition', 1, '{"condition_type": "days_until", "field": "start_date", "values": [30, 14, 7, 3, 1]}'),

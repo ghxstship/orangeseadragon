@@ -29,11 +29,9 @@ BEGIN
     );
   END LOOP;
 END $$;
-
 -- Explicitly harden compliance_policies (visible advisor finding)
 ALTER TABLE IF EXISTS public.compliance_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.compliance_policies FORCE ROW LEVEL SECURITY;
-
 DO $$
 DECLARE
   org_col TEXT;
@@ -78,7 +76,6 @@ BEGIN
     org_col
   );
 END $$;
-
 -- ----------------------------------------------------------------------------
 -- 2) Remove auth.users exposure through public views
 -- ----------------------------------------------------------------------------
@@ -97,9 +94,7 @@ JOIN public.users u ON mb.host_id = u.id
 WHERE mb.status IN ('pending', 'confirmed')
   AND mb.starts_at > NOW()
 ORDER BY mb.starts_at;
-
 COMMENT ON VIEW public.upcoming_meetings IS 'Upcoming confirmed meetings with type and host details';
-
 -- ----------------------------------------------------------------------------
 -- 3) Convert public views from definer to invoker mode
 -- ----------------------------------------------------------------------------

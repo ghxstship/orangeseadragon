@@ -35,13 +35,11 @@ CREATE TABLE IF NOT EXISTS venue_zones (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(venue_id, code)
 );
-
 CREATE INDEX IF NOT EXISTS idx_venue_zones_org ON venue_zones(organization_id);
 CREATE INDEX IF NOT EXISTS idx_venue_zones_venue ON venue_zones(venue_id);
 CREATE INDEX IF NOT EXISTS idx_venue_zones_floor_plan ON venue_zones(floor_plan_id);
 CREATE INDEX IF NOT EXISTS idx_venue_zones_type ON venue_zones(zone_type);
 CREATE INDEX IF NOT EXISTS idx_venue_zones_access ON venue_zones(access_level);
-
 -- ============================================================================
 -- PUNCH LISTS
 -- Navigation: /operations/incidents/punch-lists
@@ -71,14 +69,12 @@ CREATE TABLE IF NOT EXISTS punch_lists (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, punch_list_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_punch_lists_org ON punch_lists(organization_id);
 CREATE INDEX IF NOT EXISTS idx_punch_lists_event ON punch_lists(event_id);
 CREATE INDEX IF NOT EXISTS idx_punch_lists_venue ON punch_lists(venue_id);
 CREATE INDEX IF NOT EXISTS idx_punch_lists_status ON punch_lists(status);
 CREATE INDEX IF NOT EXISTS idx_punch_lists_assigned ON punch_lists(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_punch_lists_due ON punch_lists(due_date) WHERE status NOT IN ('completed', 'cancelled');
-
 CREATE TABLE IF NOT EXISTS punch_list_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     punch_list_id UUID NOT NULL REFERENCES punch_lists(id) ON DELETE CASCADE,
@@ -98,11 +94,9 @@ CREATE TABLE IF NOT EXISTS punch_list_items (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(punch_list_id, item_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_punch_list_items_list ON punch_list_items(punch_list_id);
 CREATE INDEX IF NOT EXISTS idx_punch_list_items_status ON punch_list_items(status);
 CREATE INDEX IF NOT EXISTS idx_punch_list_items_assigned ON punch_list_items(assigned_to);
-
 -- ============================================================================
 -- WORK ORDERS
 -- Navigation: /operations/work-orders
@@ -117,7 +111,6 @@ BEGIN
         );
     END IF;
 END $$;
-
 -- work_orders table already exists from 00032_clickup_ssot_logistics.sql
 -- Add missing columns to existing table
 ALTER TABLE work_orders 
@@ -140,10 +133,8 @@ ALTER TABLE work_orders
     ADD COLUMN IF NOT EXISTS signature_url TEXT,
     ADD COLUMN IF NOT EXISTS approved_by UUID REFERENCES users(id) ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
-
 -- Update title from name if title is null
 UPDATE work_orders SET title = name WHERE title IS NULL AND name IS NOT NULL;
-
 CREATE INDEX IF NOT EXISTS idx_work_orders_org ON work_orders(organization_id);
 CREATE INDEX IF NOT EXISTS idx_work_orders_event ON work_orders(event_id);
 CREATE INDEX IF NOT EXISTS idx_work_orders_venue ON work_orders(venue_id);
@@ -151,7 +142,6 @@ CREATE INDEX IF NOT EXISTS idx_work_orders_asset ON work_orders(asset_id);
 CREATE INDEX IF NOT EXISTS idx_work_orders_status ON work_orders(status);
 CREATE INDEX IF NOT EXISTS idx_work_orders_assigned ON work_orders(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_work_orders_scheduled ON work_orders(scheduled_start);
-
 -- ============================================================================
 -- WEATHER REPORTS
 -- Navigation: /operations/comms/weather
@@ -201,13 +191,11 @@ CREATE TABLE IF NOT EXISTS weather_reports (
     reported_by UUID REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_weather_reports_org ON weather_reports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_weather_reports_event ON weather_reports(event_id);
 CREATE INDEX IF NOT EXISTS idx_weather_reports_venue ON weather_reports(venue_id);
 CREATE INDEX IF NOT EXISTS idx_weather_reports_datetime ON weather_reports(report_datetime);
 CREATE INDEX IF NOT EXISTS idx_weather_reports_type ON weather_reports(report_type);
-
 -- ============================================================================
 -- DAILY REPORTS
 -- Navigation: /operations/comms/daily-reports
@@ -276,13 +264,11 @@ CREATE TABLE IF NOT EXISTS daily_reports (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, report_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_daily_reports_org ON daily_reports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_daily_reports_event ON daily_reports(event_id);
 CREATE INDEX IF NOT EXISTS idx_daily_reports_date ON daily_reports(report_date);
 CREATE INDEX IF NOT EXISTS idx_daily_reports_type ON daily_reports(report_type);
 CREATE INDEX IF NOT EXISTS idx_daily_reports_status ON daily_reports(status);
-
 -- Daily report sections for detailed breakdowns
 CREATE TABLE IF NOT EXISTS daily_report_sections (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -299,9 +285,7 @@ CREATE TABLE IF NOT EXISTS daily_report_sections (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_daily_report_sections_report ON daily_report_sections(daily_report_id);
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -313,17 +297,14 @@ ALTER TABLE work_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE weather_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE daily_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE daily_report_sections ENABLE ROW LEVEL SECURITY;
-
 -- Venue Zones
 DROP POLICY IF EXISTS "venue_zones_org_access" ON venue_zones;
 CREATE POLICY "venue_zones_org_access" ON venue_zones 
     FOR ALL USING (is_organization_member(organization_id));
-
 -- Punch Lists
 DROP POLICY IF EXISTS "punch_lists_org_access" ON punch_lists;
 CREATE POLICY "punch_lists_org_access" ON punch_lists 
     FOR ALL USING (is_organization_member(organization_id));
-
 DROP POLICY IF EXISTS "punch_list_items_org_access" ON punch_list_items;
 CREATE POLICY "punch_list_items_org_access" ON punch_list_items 
     FOR ALL USING (
@@ -333,22 +314,18 @@ CREATE POLICY "punch_list_items_org_access" ON punch_list_items
             AND is_organization_member(pl.organization_id)
         )
     );
-
 -- Work Orders
 DROP POLICY IF EXISTS "work_orders_org_access" ON work_orders;
 CREATE POLICY "work_orders_org_access" ON work_orders 
     FOR ALL USING (is_organization_member(organization_id));
-
 -- Weather Reports
 DROP POLICY IF EXISTS "weather_reports_org_access" ON weather_reports;
 CREATE POLICY "weather_reports_org_access" ON weather_reports 
     FOR ALL USING (is_organization_member(organization_id));
-
 -- Daily Reports
 DROP POLICY IF EXISTS "daily_reports_org_access" ON daily_reports;
 CREATE POLICY "daily_reports_org_access" ON daily_reports 
     FOR ALL USING (is_organization_member(organization_id));
-
 DROP POLICY IF EXISTS "daily_report_sections_org_access" ON daily_report_sections;
 CREATE POLICY "daily_report_sections_org_access" ON daily_report_sections 
     FOR ALL USING (
@@ -358,7 +335,6 @@ CREATE POLICY "daily_report_sections_org_access" ON daily_report_sections
             AND is_organization_member(dr.organization_id)
         )
     );
-
 -- ============================================================================
 -- UPDATED_AT TRIGGERS
 -- ============================================================================
@@ -367,32 +343,26 @@ DROP TRIGGER IF EXISTS trg_venue_zones_updated_at ON venue_zones;
 CREATE TRIGGER trg_venue_zones_updated_at
     BEFORE UPDATE ON venue_zones
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS trg_punch_lists_updated_at ON punch_lists;
 CREATE TRIGGER trg_punch_lists_updated_at
     BEFORE UPDATE ON punch_lists
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS trg_punch_list_items_updated_at ON punch_list_items;
 CREATE TRIGGER trg_punch_list_items_updated_at
     BEFORE UPDATE ON punch_list_items
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS trg_work_orders_updated_at ON work_orders;
 CREATE TRIGGER trg_work_orders_updated_at
     BEFORE UPDATE ON work_orders
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS trg_daily_reports_updated_at ON daily_reports;
 CREATE TRIGGER trg_daily_reports_updated_at
     BEFORE UPDATE ON daily_reports
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS trg_daily_report_sections_updated_at ON daily_report_sections;
 CREATE TRIGGER trg_daily_report_sections_updated_at
     BEFORE UPDATE ON daily_report_sections
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 -- ============================================================================
 -- VIEWS FOR DASHBOARDS
 -- ============================================================================
@@ -415,7 +385,6 @@ SELECT
 FROM work_orders wo
 WHERE wo.status NOT IN ('completed', 'cancelled')
 GROUP BY wo.organization_id, wo.event_id, wo.venue_id;
-
 -- Punch list completion summary
 CREATE OR REPLACE VIEW punch_lists_completion_summary AS
 SELECT 
@@ -434,7 +403,6 @@ SELECT
 FROM punch_lists pl
 LEFT JOIN punch_list_items pli ON pli.punch_list_id = pl.id
 GROUP BY pl.id;
-
 COMMENT ON TABLE venue_zones IS 'Physical zones within venues for access control and floor plan mapping';
 COMMENT ON TABLE punch_lists IS 'Punch lists for tracking completion items during events';
 COMMENT ON TABLE work_orders IS 'Work orders for on-site repairs and maintenance requests';

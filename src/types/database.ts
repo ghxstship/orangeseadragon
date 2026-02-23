@@ -40795,6 +40795,223 @@ export type Database = {
           },
         ]
       }
+      report_template_definitions: {
+        Row: {
+          id: string
+          template_id: string
+          catalog_number: number
+          slug: string
+          name: string
+          description: string
+          long_description: string | null
+          department: string
+          team: string
+          category: string
+          subcategory: string | null
+          tags: string[]
+          icon: string
+          readiness_status: string
+          chart_type: string
+          data_source: string
+          metrics: Json
+          dimensions: Json
+          filters: Json | null
+          targets: Json | null
+          default_period: string
+          output_formats: string[]
+          schedule_config: Json | null
+          entity_bindings: string[]
+          industry_relevance: string[]
+          compliance_relevance: string[]
+          estimated_complexity: string
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          template_id: string
+          catalog_number: number
+          slug: string
+          name: string
+          description: string
+          long_description?: string | null
+          department: string
+          team: string
+          category: string
+          subcategory?: string | null
+          tags?: string[]
+          icon?: string
+          readiness_status?: string
+          chart_type?: string
+          data_source: string
+          metrics?: Json
+          dimensions?: Json
+          filters?: Json | null
+          targets?: Json | null
+          default_period?: string
+          output_formats?: string[]
+          schedule_config?: Json | null
+          entity_bindings?: string[]
+          industry_relevance?: string[]
+          compliance_relevance?: string[]
+          estimated_complexity?: string
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          template_id?: string
+          catalog_number?: number
+          slug?: string
+          name?: string
+          description?: string
+          long_description?: string | null
+          department?: string
+          team?: string
+          category?: string
+          subcategory?: string | null
+          tags?: string[]
+          icon?: string
+          readiness_status?: string
+          chart_type?: string
+          data_source?: string
+          metrics?: Json
+          dimensions?: Json
+          filters?: Json | null
+          targets?: Json | null
+          default_period?: string
+          output_formats?: string[]
+          schedule_config?: Json | null
+          entity_bindings?: string[]
+          industry_relevance?: string[]
+          compliance_relevance?: string[]
+          estimated_complexity?: string
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      report_template_instances: {
+        Row: {
+          id: string
+          template_id: string
+          organization_id: string
+          scope: string
+          scope_target_id: string
+          overrides: Json
+          locked_fields: Json
+          created_by: string
+          created_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          template_id: string
+          organization_id: string
+          scope: string
+          scope_target_id?: string
+          overrides?: Json
+          locked_fields?: Json
+          created_by: string
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          template_id?: string
+          organization_id?: string
+          scope?: string
+          scope_target_id?: string
+          overrides?: Json
+          locked_fields?: Json
+          created_by?: string
+          created_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_template_instances_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_template_instances_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_template_outputs: {
+        Row: {
+          id: string
+          template_id: string
+          instance_id: string | null
+          organization_id: string
+          generated_by: string
+          generated_at: string | null
+          format: string
+          status: string
+          result_data: Json | null
+          file_url: string | null
+          metadata: Json | null
+          created_at: string | null
+        }
+        Insert: {
+          id?: string
+          template_id: string
+          instance_id?: string | null
+          organization_id: string
+          generated_by: string
+          generated_at?: string | null
+          format?: string
+          status?: string
+          result_data?: Json | null
+          file_url?: string | null
+          metadata?: Json | null
+          created_at?: string | null
+        }
+        Update: {
+          id?: string
+          template_id?: string
+          instance_id?: string | null
+          organization_id?: string
+          generated_by?: string
+          generated_at?: string | null
+          format?: string
+          status?: string
+          result_data?: Json | null
+          file_url?: string | null
+          metadata?: Json | null
+          created_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_template_outputs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_template_outputs_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "report_template_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_template_outputs_generated_by_fkey"
+            columns: ["generated_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resource_bookings: {
         Row: {
           allocation_percent: number | null
@@ -52921,6 +53138,7 @@ export type Database = {
           last_name: string | null
           locale: string | null
           onboarding_completed_at: string | null
+          organization_id: string | null
           phone: string | null
           profile_completed_at: string | null
           timezone: string | null
@@ -52944,6 +53162,7 @@ export type Database = {
           last_name?: string | null
           locale?: string | null
           onboarding_completed_at?: string | null
+          organization_id?: string | null
           phone?: string | null
           profile_completed_at?: string | null
           timezone?: string | null
@@ -52967,6 +53186,7 @@ export type Database = {
           last_name?: string | null
           locale?: string | null
           onboarding_completed_at?: string | null
+          organization_id?: string | null
           phone?: string | null
           profile_completed_at?: string | null
           timezone?: string | null

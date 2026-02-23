@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requirePolicy } from '@/lib/api/guard';
 import { apiSuccess, badRequest, notFound, serverError, supabaseError } from '@/lib/api/response';
 import { createUntypedClient } from '@/lib/supabase/server';
-import { getReportTemplate } from '@/lib/reports/report-templates';
+import { getReportTemplate } from '@/lib/report-templates/catalog';
 import { captureError, extractRequestContext } from '@/lib/observability';
 
 type QueryRow = Record<string, unknown>;

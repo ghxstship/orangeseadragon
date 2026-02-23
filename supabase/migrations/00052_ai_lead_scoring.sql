@@ -42,10 +42,8 @@ CREATE TABLE IF NOT EXISTS scoring_models (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_scoring_models_organization ON scoring_models(organization_id);
 CREATE INDEX IF NOT EXISTS idx_scoring_models_active ON scoring_models(is_active, is_default);
-
 -- ============================================================================
 -- LEAD SCORES (Calculated scores for contacts)
 -- ============================================================================
@@ -88,14 +86,12 @@ CREATE TABLE IF NOT EXISTS lead_scores (
     
     UNIQUE(contact_id, scoring_model_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_lead_scores_organization ON lead_scores(organization_id);
 CREATE INDEX IF NOT EXISTS idx_lead_scores_contact ON lead_scores(contact_id);
 CREATE INDEX IF NOT EXISTS idx_lead_scores_score ON lead_scores(score DESC);
 CREATE INDEX IF NOT EXISTS idx_lead_scores_label ON lead_scores(score_label);
 CREATE INDEX IF NOT EXISTS idx_lead_scores_hot ON lead_scores(organization_id, score_label) 
     WHERE score_label = 'hot';
-
 -- ============================================================================
 -- SCORING EVENTS (Trackable events that affect score)
 -- ============================================================================
@@ -118,11 +114,9 @@ CREATE TABLE IF NOT EXISTS scoring_events (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_scoring_events_contact ON scoring_events(contact_id);
 CREATE INDEX IF NOT EXISTS idx_scoring_events_type ON scoring_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_scoring_events_occurred ON scoring_events(occurred_at DESC);
-
 -- ============================================================================
 -- FUNCTION: Calculate lead score
 -- ============================================================================
@@ -224,7 +218,6 @@ BEGIN
     RETURN LEAST(100, v_score);
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Update lead score for contact
 -- ============================================================================
@@ -314,7 +307,6 @@ BEGIN
     RETURN v_score_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Update score on activity
 -- ============================================================================
@@ -328,13 +320,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_score_on_activity ON activities;
 CREATE TRIGGER trigger_score_on_activity
     AFTER INSERT ON activities
     FOR EACH ROW
     EXECUTE FUNCTION trigger_update_score_on_activity();
-
 -- ============================================================================
 -- TRIGGER: Update score on email tracking
 -- ============================================================================
@@ -353,14 +343,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_score_on_email_event ON email_tracking_events;
 CREATE TRIGGER trigger_score_on_email_event
     AFTER INSERT ON email_tracking_events
     FOR EACH ROW
     WHEN (NEW.event_type IN ('opened', 'clicked'))
     EXECUTE FUNCTION trigger_update_score_on_email_event();
-
 -- ============================================================================
 -- VIEW: Hot leads
 -- ============================================================================
@@ -378,9 +366,7 @@ JOIN contacts c ON ls.contact_id = c.id
 LEFT JOIN companies co ON c.company_id = co.id
 WHERE ls.score_label = 'hot'
 ORDER BY ls.score DESC, ls.calculated_at DESC;
-
 COMMENT ON VIEW hot_leads IS 'Contacts with hot lead scores';
-
 -- ============================================================================
 -- VIEW: Score leaderboard
 -- ============================================================================
@@ -396,9 +382,7 @@ SELECT
     COUNT(*) FILTER (WHERE trend_direction = 'down') as trending_down
 FROM lead_scores
 GROUP BY organization_id, score_label;
-
 COMMENT ON VIEW lead_score_summary IS 'Summary of lead scores by label';
-
 -- ============================================================================
 -- SEED: Default scoring model
 -- ============================================================================
@@ -432,7 +416,6 @@ WHERE NOT EXISTS (
     SELECT 1 FROM scoring_models sm WHERE sm.organization_id = o.id
 )
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -440,7 +423,6 @@ ON CONFLICT DO NOTHING;
 ALTER TABLE scoring_models ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lead_scores ENABLE ROW LEVEL SECURITY;
 ALTER TABLE scoring_events ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS scoring_models_org_isolation ON scoring_models;
 CREATE POLICY scoring_models_org_isolation ON scoring_models
     FOR ALL
@@ -448,7 +430,6 @@ CREATE POLICY scoring_models_org_isolation ON scoring_models
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS lead_scores_org_isolation ON lead_scores;
 CREATE POLICY lead_scores_org_isolation ON lead_scores
     FOR ALL
@@ -456,7 +437,6 @@ CREATE POLICY lead_scores_org_isolation ON lead_scores
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS scoring_events_org_isolation ON scoring_events;
 CREATE POLICY scoring_events_org_isolation ON scoring_events
     FOR ALL

@@ -40,7 +40,6 @@ INSERT INTO organizations (
     'enterprise',
     'active'
 );
-
 -- ============================================================================
 -- DEMO ROLES
 -- ============================================================================
@@ -53,7 +52,6 @@ INSERT INTO roles (id, organization_id, name, slug, description, level, tier, is
 ('00000000-0000-0000-0000-000000000105', '00000000-0000-0000-0000-000000000001', 'Member', 'member', 'Standard team member', 50, 'core', true, '{"view_projects": true, "edit_tasks": true}'),
 ('00000000-0000-0000-0000-000000000106', '00000000-0000-0000-0000-000000000001', 'Contractor', 'contractor', 'External contractor access', 30, 'core', true, '{"view_assigned": true, "submit_timesheets": true}'),
 ('00000000-0000-0000-0000-000000000107', '00000000-0000-0000-0000-000000000001', 'Guest', 'guest', 'Limited view access', 10, 'core', true, '{"view_public": true}');
-
 -- ============================================================================
 -- DEMO DEPARTMENTS
 -- ============================================================================
@@ -66,7 +64,6 @@ INSERT INTO departments (id, organization_id, name, slug, description, color) VA
 ('00000000-0000-0000-0000-000000000205', '00000000-0000-0000-0000-000000000001', 'Marketing', 'marketing', 'Marketing and communications', '#EC4899'),
 ('00000000-0000-0000-0000-000000000206', '00000000-0000-0000-0000-000000000001', 'Talent', 'talent', 'Artist relations and booking', '#F97316'),
 ('00000000-0000-0000-0000-000000000207', '00000000-0000-0000-0000-000000000001', 'Experience', 'experience', 'Guest experience and hospitality', '#06B6D4');
-
 -- ============================================================================
 -- DEMO POSITIONS
 -- ============================================================================
@@ -85,7 +82,6 @@ INSERT INTO positions (id, organization_id, department_id, name, slug, level) VA
 ('00000000-0000-0000-0000-000000000311', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000205', 'Marketing Manager', 'marketing-manager', 80),
 ('00000000-0000-0000-0000-000000000312', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000206', 'Talent Manager', 'talent-manager', 80),
 ('00000000-0000-0000-0000-000000000313', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000207', 'Experience Manager', 'experience-manager', 80);
-
 -- ============================================================================
 -- DEMO WORKSPACES
 -- ============================================================================
@@ -94,7 +90,6 @@ INSERT INTO workspaces (id, organization_id, name, slug, description, is_default
 ('00000000-0000-0000-0000-000000000401', '00000000-0000-0000-0000-000000000001', 'Main Workspace', 'main', 'Primary workspace for all projects', true),
 ('00000000-0000-0000-0000-000000000402', '00000000-0000-0000-0000-000000000001', 'Festivals', 'festivals', 'Festival production projects', false),
 ('00000000-0000-0000-0000-000000000403', '00000000-0000-0000-0000-000000000001', 'Corporate', 'corporate', 'Corporate event projects', false);
-
 -- ============================================================================
 -- DEMO PROJECTS
 -- ============================================================================
@@ -104,7 +99,6 @@ INSERT INTO projects (id, organization_id, workspace_id, name, slug, description
 ('00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000403', 'Corporate Gala 2024', 'corporate-gala-2024', 'Annual corporate awards ceremony and networking event', 'planning', 'medium', '2024-03-20', '2024-03-20', 150000),
 ('00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000401', 'Q4 Planning', 'q4-planning', 'Strategic planning and budgeting for Q4 operations', 'active', 'high', '2024-01-01', '2024-01-31', 50000),
 ('00000000-0000-0000-0000-000000000504', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000401', 'New Venue Onboarding', 'new-venue-onboarding', 'Onboarding and setup for new partner venue', 'planning', 'low', '2024-02-01', '2024-02-28', 25000);
-
 -- ============================================================================
 -- DEMO EVENTS
 -- ============================================================================
@@ -112,7 +106,6 @@ INSERT INTO projects (id, organization_id, workspace_id, name, slug, description
 INSERT INTO events (id, organization_id, project_id, name, slug, description, event_type, phase, start_date, end_date, capacity, expected_attendance) VALUES
 ('00000000-0000-0000-0000-000000000601', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000501', 'Summer Festival 2024', 'summer-festival-2024', 'Three-day outdoor music festival featuring top artists', 'festival', 'pre_production', '2024-06-15', '2024-06-17', 50000, 45000),
 ('00000000-0000-0000-0000-000000000602', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', 'Corporate Gala 2024', 'corporate-gala-2024', 'Annual awards ceremony and networking event', 'corporate', 'planning', '2024-03-20', '2024-03-20', 500, 450);
-
 -- ============================================================================
 -- DEMO ASSET CATEGORIES
 -- ============================================================================
@@ -124,7 +117,6 @@ INSERT INTO asset_categories (id, organization_id, name, slug, description, depr
 ('00000000-0000-0000-0000-000000000704', '00000000-0000-0000-0000-000000000001', 'Staging', 'staging', 'Stage decks, risers, and platforms', 'straight_line', 120),
 ('00000000-0000-0000-0000-000000000705', '00000000-0000-0000-0000-000000000001', 'Rigging', 'rigging', 'Truss, motors, and rigging hardware', 'straight_line', 120),
 ('00000000-0000-0000-0000-000000000706', '00000000-0000-0000-0000-000000000001', 'Power', 'power', 'Generators, distribution, and cabling', 'straight_line', 84);
-
 -- ============================================================================
 -- DEMO LOCATIONS
 -- ============================================================================
@@ -134,7 +126,6 @@ INSERT INTO locations (id, organization_id, name, slug, location_type, address, 
 ('00000000-0000-0000-0000-000000000802', '00000000-0000-0000-0000-000000000001', 'Warehouse B', 'warehouse-b', 'warehouse', '502 Industrial Blvd', 'Los Angeles', 'California', 'United States'),
 ('00000000-0000-0000-0000-000000000803', '00000000-0000-0000-0000-000000000001', 'Service Center', 'service-center', 'warehouse', '510 Industrial Blvd', 'Los Angeles', 'California', 'United States'),
 ('00000000-0000-0000-0000-000000000804', '00000000-0000-0000-0000-000000000001', 'Main Office', 'main-office', 'office', '123 Production Way', 'Los Angeles', 'California', 'United States');
-
 -- ============================================================================
 -- DEMO PIPELINE STAGES
 -- ============================================================================
@@ -146,7 +137,6 @@ INSERT INTO pipeline_stages (id, organization_id, name, slug, position, probabil
 ('00000000-0000-0000-0000-000000000904', '00000000-0000-0000-0000-000000000001', 'Negotiation', 'negotiation', 4, 75, false, false, '#8B5CF6'),
 ('00000000-0000-0000-0000-000000000905', '00000000-0000-0000-0000-000000000001', 'Won', 'won', 5, 100, true, false, '#10B981'),
 ('00000000-0000-0000-0000-000000000906', '00000000-0000-0000-0000-000000000001', 'Lost', 'lost', 6, 0, false, true, '#EF4444');
-
 -- ============================================================================
 -- DEMO BUDGET CATEGORIES
 -- ============================================================================
@@ -161,7 +151,6 @@ INSERT INTO budget_categories (id, organization_id, name, slug, category_type, c
 ('00000000-0000-0000-0000-000000001007', '00000000-0000-0000-0000-000000000001', 'Marketing', 'marketing-expense', 'expense', 'EXP-004'),
 ('00000000-0000-0000-0000-000000001008', '00000000-0000-0000-0000-000000000001', 'Staffing', 'staffing-expense', 'expense', 'EXP-005'),
 ('00000000-0000-0000-0000-000000001009', '00000000-0000-0000-0000-000000000001', 'Equipment', 'equipment-capital', 'capital', 'CAP-001');
-
 -- ============================================================================
 -- DEMO CERTIFICATION TYPES
 -- ============================================================================
@@ -173,7 +162,6 @@ INSERT INTO certification_types (id, organization_id, name, slug, description, i
 ('00000000-0000-0000-0000-000000001104', '00000000-0000-0000-0000-000000000001', 'First Aid/CPR', 'first-aid-cpr', 'First aid and CPR certification', 'Red Cross', 24),
 ('00000000-0000-0000-0000-000000001105', '00000000-0000-0000-0000-000000000001', 'Forklift Operator', 'forklift-operator', 'Forklift operation certification', 'OSHA', 36),
 ('00000000-0000-0000-0000-000000001106', '00000000-0000-0000-0000-000000000001', 'Aerial Lift', 'aerial-lift', 'Aerial lift operation certification', 'OSHA', 36);
-
 -- ============================================================================
 -- DEMO SKILLS
 -- ============================================================================
@@ -187,7 +175,6 @@ INSERT INTO skills (id, organization_id, name, slug, category) VALUES
 ('00000000-0000-0000-0000-000000001206', '00000000-0000-0000-0000-000000000001', 'Rigging', 'rigging-skill', 'Technical'),
 ('00000000-0000-0000-0000-000000001207', '00000000-0000-0000-0000-000000000001', 'CAD Design', 'cad-design', 'Design'),
 ('00000000-0000-0000-0000-000000001208', '00000000-0000-0000-0000-000000000001', 'Budget Management', 'budget-management', 'Management');
-
 -- ============================================================================
 -- DEMO TAGS
 -- ============================================================================

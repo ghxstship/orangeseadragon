@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requirePolicy } from '@/lib/api/guard';
 import { apiSuccess, badRequest, notFound, serverError, supabaseError } from '@/lib/api/response';
 import { captureError, extractRequestContext } from '@/lib/observability';
-import { getReportTemplate } from '@/lib/reports/report-templates';
+import { getReportTemplate } from '@/lib/report-templates/catalog';
 
 const exportReportSchema = z.object({
   reportId: z.string().uuid('reportId must be a valid UUID'),
@@ -118,11 +118,9 @@ export async function POST(request: NextRequest) {
     let reportData: Record<string, unknown>[] = [];
 
     const orgFilterField =
-      dataSource === 'time_entries'
-        ? 'org_id'
-        : dataSource === 'notifications'
-          ? 'user_id'
-          : 'organization_id';
+      dataSource === 'notifications'
+        ? 'user_id'
+        : 'organization_id';
 
     let dataQuery = supabase
       .from(dataSource)

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const shipmentSchema = defineSchema({
   identity: {
@@ -299,6 +300,7 @@ export const shipmentSchema = defineSchema({
   actions: {
     row: [
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (record: any) => `/assets/logistics/${record.id}` } },
+      generateReportAction('shipment'),
     ],
     bulk: [],
     global: [

@@ -31,7 +31,6 @@ INSERT INTO talent_profiles (id, organization_id, name, slug, talent_type, bio, 
 ('10000000-0000-0000-0040-000000000024', '10000000-0000-0000-0000-000000000001', 'Sam Divine', 'sam-divine', 'dj', 'British DJ, Defected Records.', 'British DJ', ARRAY['House'], 'available', 'https://samdivine.com', 35000, 'USD', true),
 ('10000000-0000-0000-0040-000000000025', '10000000-0000-0000-0000-000000000001', 'Mark Knight', 'mark-knight', 'dj', 'British DJ and producer, Toolroom founder.', 'British DJ', ARRAY['House'], 'available', 'https://toolroomrecords.com', 50000, 'USD', true)
 ON CONFLICT (id) DO NOTHING;
-
 -- Talent Bookings
 INSERT INTO talent_bookings (id, organization_id, talent_id, event_id, status, performance_type, performance_date, set_time, set_duration_minutes, fee_amount, fee_currency, deposit_amount, notes) VALUES
 ('10000000-0000-0000-0050-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0040-000000000001', '10000000-0000-0000-0020-000000000001', 'confirmed', 'headliner', '2026-03-27', '22:00:00', 90, 750000, 'USD', 375000, 'Closing set Main Stage Day 1'),

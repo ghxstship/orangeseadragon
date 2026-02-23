@@ -17,18 +17,16 @@ CREATE TABLE IF NOT EXISTS consent_records (
     recorded_at timestamptz NOT NULL DEFAULT now(),
     created_at timestamptz NOT NULL DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS idx_consent_records_user_id ON consent_records(user_id);
 CREATE INDEX IF NOT EXISTS idx_consent_records_user_category ON consent_records(user_id, category);
-
 ALTER TABLE consent_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE consent_records FORCE ROW LEVEL SECURITY;
-
+DROP POLICY IF EXISTS "consent_records_self_read" ON consent_records;
 CREATE POLICY "consent_records_self_read" ON consent_records FOR SELECT
     USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "consent_records_self_write" ON consent_records;
 CREATE POLICY "consent_records_self_write" ON consent_records FOR INSERT
     WITH CHECK (user_id = auth.uid());
-
 -- ---------------------------------------------------------------------------
 -- 2. dashboard_layouts — user-customizable dashboard widget layouts
 -- ---------------------------------------------------------------------------
@@ -46,13 +44,11 @@ CREATE TABLE IF NOT EXISTS dashboard_layouts (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS idx_dashboard_layouts_user_id ON dashboard_layouts(user_id);
 CREATE INDEX IF NOT EXISTS idx_dashboard_layouts_org_id ON dashboard_layouts(organization_id);
-
 ALTER TABLE dashboard_layouts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE dashboard_layouts FORCE ROW LEVEL SECURITY;
-
+DROP POLICY IF EXISTS "dashboard_layouts_owner_read" ON dashboard_layouts;
 CREATE POLICY "dashboard_layouts_owner_read" ON dashboard_layouts FOR SELECT
     USING (
         user_id = auth.uid()
@@ -60,13 +56,15 @@ CREATE POLICY "dashboard_layouts_owner_read" ON dashboard_layouts FOR SELECT
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         ))
     );
+DROP POLICY IF EXISTS "dashboard_layouts_owner_write" ON dashboard_layouts;
 CREATE POLICY "dashboard_layouts_owner_write" ON dashboard_layouts FOR INSERT
     WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "dashboard_layouts_owner_update" ON dashboard_layouts;
 CREATE POLICY "dashboard_layouts_owner_update" ON dashboard_layouts FOR UPDATE
     USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "dashboard_layouts_owner_delete" ON dashboard_layouts;
 CREATE POLICY "dashboard_layouts_owner_delete" ON dashboard_layouts FOR DELETE
     USING (user_id = auth.uid());
-
 -- ---------------------------------------------------------------------------
 -- 3. data_deletion_requests — GDPR Article 17 right to erasure
 -- ---------------------------------------------------------------------------
@@ -84,14 +82,13 @@ CREATE TABLE IF NOT EXISTS data_deletion_requests (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS idx_data_deletion_requests_user_id ON data_deletion_requests(user_id);
 CREATE INDEX IF NOT EXISTS idx_data_deletion_requests_status ON data_deletion_requests(status);
-
 ALTER TABLE data_deletion_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE data_deletion_requests FORCE ROW LEVEL SECURITY;
-
+DROP POLICY IF EXISTS "data_deletion_requests_self_read" ON data_deletion_requests;
 CREATE POLICY "data_deletion_requests_self_read" ON data_deletion_requests FOR SELECT
     USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "data_deletion_requests_self_write" ON data_deletion_requests;
 CREATE POLICY "data_deletion_requests_self_write" ON data_deletion_requests FOR INSERT
     WITH CHECK (user_id = auth.uid());

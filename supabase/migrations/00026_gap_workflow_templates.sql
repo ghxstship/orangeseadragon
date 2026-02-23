@@ -23,7 +23,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -42,7 +41,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -61,7 +59,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -79,7 +76,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- TICKETING WORKFLOWS
 -- ============================================================================
@@ -102,7 +98,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -121,7 +116,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- TALENT WORKFLOWS
 -- ============================================================================
@@ -141,7 +135,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -162,7 +155,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -178,7 +170,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- PARTNER WORKFLOWS
 -- ============================================================================
@@ -201,7 +192,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -222,7 +212,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -243,7 +232,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- CREDENTIAL WORKFLOWS
 -- ============================================================================
@@ -263,7 +251,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -284,7 +271,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -303,7 +289,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- FINANCE WORKFLOWS
 -- ============================================================================
@@ -326,7 +311,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -343,7 +327,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- LEAD SCORING WORKFLOWS
 -- ============================================================================
@@ -366,7 +349,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -383,7 +365,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- CAMPAIGN WORKFLOWS
 -- ============================================================================
@@ -406,7 +387,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -425,7 +405,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- ONBOARDING WORKFLOWS
 -- ============================================================================
@@ -445,7 +424,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -466,7 +444,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -485,7 +462,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- LEAVE MANAGEMENT WORKFLOWS
 -- ============================================================================
@@ -505,7 +481,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -524,7 +499,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -543,7 +517,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- PROCUREMENT WORKFLOWS
 -- ============================================================================
@@ -566,7 +539,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -585,7 +557,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -601,7 +572,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- SUPPORT TICKET WORKFLOWS
 -- ============================================================================
@@ -621,7 +591,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -640,7 +609,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -657,7 +625,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,
@@ -676,7 +643,6 @@ SELECT
     NULL
 FROM organizations o
 ON CONFLICT DO NOTHING;
-
 INSERT INTO workflow_templates (organization_id, name, slug, description, category, trigger_type, trigger_config, is_active, created_by)
 SELECT 
     o.id,

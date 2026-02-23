@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS expense_approval_policies (
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   created_by UUID REFERENCES auth.users(id)
 );
-
 -- Create expense approval levels table
 CREATE TABLE IF NOT EXISTS expense_approval_levels (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -36,7 +35,6 @@ CREATE TABLE IF NOT EXISTS expense_approval_levels (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(policy_id, level_order)
 );
-
 -- Create expense approval requests table
 CREATE TABLE IF NOT EXISTS expense_approval_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -52,7 +50,6 @@ CREATE TABLE IF NOT EXISTS expense_approval_requests (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create expense approval actions table (audit trail)
 CREATE TABLE IF NOT EXISTS expense_approval_actions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -65,7 +62,6 @@ CREATE TABLE IF NOT EXISTS expense_approval_actions (
   comments TEXT,
   metadata JSONB DEFAULT '{}'
 );
-
 -- Add approval fields to expenses table
 ALTER TABLE expenses
 ADD COLUMN IF NOT EXISTS approval_status VARCHAR(50) DEFAULT 'draft',
@@ -73,7 +69,6 @@ ADD COLUMN IF NOT EXISTS submitted_for_approval_at TIMESTAMPTZ,
 ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ,
 ADD COLUMN IF NOT EXISTS approved_by UUID REFERENCES auth.users(id),
 ADD COLUMN IF NOT EXISTS rejection_reason TEXT;
-
 -- Create indexes
 CREATE INDEX IF NOT EXISTS idx_expense_approval_policies_tenant ON expense_approval_policies(organization_id);
 CREATE INDEX IF NOT EXISTS idx_expense_approval_levels_policy ON expense_approval_levels(policy_id);
@@ -81,33 +76,27 @@ CREATE INDEX IF NOT EXISTS idx_expense_approval_requests_expense ON expense_appr
 CREATE INDEX IF NOT EXISTS idx_expense_approval_requests_status ON expense_approval_requests(status);
 CREATE INDEX IF NOT EXISTS idx_expense_approval_actions_request ON expense_approval_actions(request_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_approval_status ON expenses(approval_status);
-
 -- RLS policies
 ALTER TABLE expense_approval_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE expense_approval_levels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE expense_approval_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE expense_approval_actions ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view approval policies for their tenant" ON expense_approval_policies;
 CREATE POLICY "Users can view approval policies for their tenant"
   ON expense_approval_policies FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Admins can manage approval policies" ON expense_approval_policies;
 CREATE POLICY "Admins can manage approval policies"
   ON expense_approval_policies FOR ALL
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view approval levels for their tenant" ON expense_approval_levels;
 CREATE POLICY "Users can view approval levels for their tenant"
   ON expense_approval_levels FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Admins can manage approval levels" ON expense_approval_levels;
 CREATE POLICY "Admins can manage approval levels"
   ON expense_approval_levels FOR ALL
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view their own approval requests" ON expense_approval_requests;
 CREATE POLICY "Users can view their own approval requests"
   ON expense_approval_requests FOR SELECT
@@ -126,27 +115,22 @@ CREATE POLICY "Users can view their own approval requests"
       )
     )
   );
-
 DROP POLICY IF EXISTS "Users can create approval requests" ON expense_approval_requests;
 CREATE POLICY "Users can create approval requests"
   ON expense_approval_requests FOR INSERT
   WITH CHECK (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Approvers can update approval requests" ON expense_approval_requests;
 CREATE POLICY "Approvers can update approval requests"
   ON expense_approval_requests FOR UPDATE
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view approval actions" ON expense_approval_actions;
 CREATE POLICY "Users can view approval actions"
   ON expense_approval_actions FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Approvers can create approval actions" ON expense_approval_actions;
 CREATE POLICY "Approvers can create approval actions"
   ON expense_approval_actions FOR INSERT
   WITH CHECK (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 -- Function to get applicable approval policy for an expense
 CREATE OR REPLACE FUNCTION get_expense_approval_policy(
   p_organization_id UUID,
@@ -170,7 +154,6 @@ BEGIN
   RETURN v_policy_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to submit expense for approval
 CREATE OR REPLACE FUNCTION submit_expense_for_approval(
   p_expense_id UUID,
@@ -247,7 +230,6 @@ BEGIN
   RETURN v_request_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to approve/reject expense
 CREATE OR REPLACE FUNCTION process_expense_approval(
   p_request_id UUID,
@@ -346,7 +328,6 @@ BEGIN
   END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Insert default approval policy
 INSERT INTO expense_approval_policies (organization_id, name, description, min_amount, auto_approve_below, approval_levels, is_active)
 SELECT 
@@ -359,7 +340,6 @@ SELECT
   TRUE
 FROM organizations
 ON CONFLICT DO NOTHING;
-
 COMMENT ON TABLE expense_approval_policies IS 'Defines approval rules based on amount thresholds and categories';
 COMMENT ON TABLE expense_approval_levels IS 'Defines the approval chain for each policy';
 COMMENT ON TABLE expense_approval_requests IS 'Tracks individual expense approval requests';

@@ -36,7 +36,6 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
-
 -- Also make all CREATE POLICY statements idempotent
 -- (DROP IF EXISTS before CREATE to handle re-runs)
 
@@ -60,12 +59,10 @@ CREATE TABLE IF NOT EXISTS public.asset_transfers (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.asset_transfers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.asset_transfers;
 CREATE POLICY "org_isolation" ON public.asset_transfers
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.automation_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -86,12 +83,10 @@ CREATE TABLE IF NOT EXISTS public.automation_rules (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.automation_rules ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.automation_rules;
 CREATE POLICY "org_isolation" ON public.automation_rules
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.bank_connections (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -109,12 +104,10 @@ CREATE TABLE IF NOT EXISTS public.bank_connections (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.bank_connections ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.bank_connections;
 CREATE POLICY "org_isolation" ON public.bank_connections
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.budget_phases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -133,12 +126,10 @@ CREATE TABLE IF NOT EXISTS public.budget_phases (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.budget_phases ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.budget_phases;
 CREATE POLICY "org_isolation" ON public.budget_phases
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.budget_templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -153,12 +144,10 @@ CREATE TABLE IF NOT EXISTS public.budget_templates (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.budget_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.budget_templates;
 CREATE POLICY "org_isolation" ON public.budget_templates
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.challenge_participants (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -177,12 +166,10 @@ CREATE TABLE IF NOT EXISTS public.challenge_participants (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.challenge_participants ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.challenge_participants;
 CREATE POLICY "org_isolation" ON public.challenge_participants
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.client_portal_access (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -206,12 +193,10 @@ CREATE TABLE IF NOT EXISTS public.client_portal_access (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.client_portal_access ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.client_portal_access;
 CREATE POLICY "org_isolation" ON public.client_portal_access
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.clock_entries (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -236,12 +221,10 @@ CREATE TABLE IF NOT EXISTS public.clock_entries (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.clock_entries ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.clock_entries;
 CREATE POLICY "org_isolation" ON public.clock_entries
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.conversations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -258,12 +241,10 @@ CREATE TABLE IF NOT EXISTS public.conversations (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.conversations;
 CREATE POLICY "org_isolation" ON public.conversations
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.credit_notes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -281,12 +262,10 @@ CREATE TABLE IF NOT EXISTS public.credit_notes (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.credit_notes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.credit_notes;
 CREATE POLICY "org_isolation" ON public.credit_notes
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.crew_checkins (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -316,12 +295,10 @@ CREATE TABLE IF NOT EXISTS public.crew_checkins (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.crew_checkins ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.crew_checkins;
 CREATE POLICY "org_isolation" ON public.crew_checkins
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.crew_gig_ratings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -344,12 +321,10 @@ CREATE TABLE IF NOT EXISTS public.crew_gig_ratings (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.crew_gig_ratings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.crew_gig_ratings;
 CREATE POLICY "org_isolation" ON public.crew_gig_ratings
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.document_templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -364,12 +339,10 @@ CREATE TABLE IF NOT EXISTS public.document_templates (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.document_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.document_templates;
 CREATE POLICY "org_isolation" ON public.document_templates
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.equipment_tracking (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -398,12 +371,10 @@ CREATE TABLE IF NOT EXISTS public.equipment_tracking (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.equipment_tracking ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.equipment_tracking;
 CREATE POLICY "org_isolation" ON public.equipment_tracking
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.escalation_chains (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -423,12 +394,10 @@ CREATE TABLE IF NOT EXISTS public.escalation_chains (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.escalation_chains ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.escalation_chains;
 CREATE POLICY "org_isolation" ON public.escalation_chains
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.expense_approval_policies (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -445,12 +414,10 @@ CREATE TABLE IF NOT EXISTS public.expense_approval_policies (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.expense_approval_policies ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.expense_approval_policies;
 CREATE POLICY "org_isolation" ON public.expense_approval_policies
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.inbox (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -471,12 +438,10 @@ CREATE TABLE IF NOT EXISTS public.inbox (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.inbox ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.inbox;
 CREATE POLICY "org_isolation" ON public.inbox
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.labor_rule_sets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -512,12 +477,10 @@ CREATE TABLE IF NOT EXISTS public.labor_rule_sets (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.labor_rule_sets ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.labor_rule_sets;
 CREATE POLICY "org_isolation" ON public.labor_rule_sets
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.meeting_types (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -539,12 +502,10 @@ CREATE TABLE IF NOT EXISTS public.meeting_types (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.meeting_types ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.meeting_types;
 CREATE POLICY "org_isolation" ON public.meeting_types
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.meetings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -567,12 +528,10 @@ CREATE TABLE IF NOT EXISTS public.meetings (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.meetings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.meetings;
 CREATE POLICY "org_isolation" ON public.meetings
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.packing_lists (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -592,12 +551,10 @@ CREATE TABLE IF NOT EXISTS public.packing_lists (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.packing_lists ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.packing_lists;
 CREATE POLICY "org_isolation" ON public.packing_lists
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.pay_stubs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -616,12 +573,10 @@ CREATE TABLE IF NOT EXISTS public.pay_stubs (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.pay_stubs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.pay_stubs;
 CREATE POLICY "org_isolation" ON public.pay_stubs
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.payment_milestones (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -643,12 +598,10 @@ CREATE TABLE IF NOT EXISTS public.payment_milestones (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.payment_milestones ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.payment_milestones;
 CREATE POLICY "org_isolation" ON public.payment_milestones
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.payroll_deductions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -666,12 +619,10 @@ CREATE TABLE IF NOT EXISTS public.payroll_deductions (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.payroll_deductions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.payroll_deductions;
 CREATE POLICY "org_isolation" ON public.payroll_deductions
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.payroll_rates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -690,12 +641,10 @@ CREATE TABLE IF NOT EXISTS public.payroll_rates (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.payroll_rates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.payroll_rates;
 CREATE POLICY "org_isolation" ON public.payroll_rates
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.price_lists (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -711,12 +660,10 @@ CREATE TABLE IF NOT EXISTS public.price_lists (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.price_lists ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.price_lists;
 CREATE POLICY "org_isolation" ON public.price_lists
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.products (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -737,12 +684,10 @@ CREATE TABLE IF NOT EXISTS public.products (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.products;
 CREATE POLICY "org_isolation" ON public.products
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.project_post_mortems (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -767,12 +712,10 @@ CREATE TABLE IF NOT EXISTS public.project_post_mortems (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.project_post_mortems ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.project_post_mortems;
 CREATE POLICY "org_isolation" ON public.project_post_mortems
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.project_templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -794,12 +737,10 @@ CREATE TABLE IF NOT EXISTS public.project_templates (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.project_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.project_templates;
 CREATE POLICY "org_isolation" ON public.project_templates
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.punch_lists (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -820,12 +761,10 @@ CREATE TABLE IF NOT EXISTS public.punch_lists (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.punch_lists ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.punch_lists;
 CREATE POLICY "org_isolation" ON public.punch_lists
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.quotes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -859,12 +798,10 @@ CREATE TABLE IF NOT EXISTS public.quotes (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.quotes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.quotes;
 CREATE POLICY "org_isolation" ON public.quotes
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.reactions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -877,12 +814,10 @@ CREATE TABLE IF NOT EXISTS public.reactions (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.reactions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.reactions;
 CREATE POLICY "org_isolation" ON public.reactions
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.receipt_scans (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -903,12 +838,10 @@ CREATE TABLE IF NOT EXISTS public.receipt_scans (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.receipt_scans ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.receipt_scans;
 CREATE POLICY "org_isolation" ON public.receipt_scans
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.reminder_templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -924,12 +857,10 @@ CREATE TABLE IF NOT EXISTS public.reminder_templates (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.reminder_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.reminder_templates;
 CREATE POLICY "org_isolation" ON public.reminder_templates
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.rfp_responses (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -955,12 +886,10 @@ CREATE TABLE IF NOT EXISTS public.rfp_responses (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.rfp_responses ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.rfp_responses;
 CREATE POLICY "org_isolation" ON public.rfp_responses
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.shift_swap_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -980,12 +909,10 @@ CREATE TABLE IF NOT EXISTS public.shift_swap_requests (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.shift_swap_requests ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.shift_swap_requests;
 CREATE POLICY "org_isolation" ON public.shift_swap_requests
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.storage_bins (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1005,12 +932,10 @@ CREATE TABLE IF NOT EXISTS public.storage_bins (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.storage_bins ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.storage_bins;
 CREATE POLICY "org_isolation" ON public.storage_bins
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.time_punches (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1030,12 +955,10 @@ CREATE TABLE IF NOT EXISTS public.time_punches (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.time_punches ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.time_punches;
 CREATE POLICY "org_isolation" ON public.time_punches
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.timer_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1055,12 +978,10 @@ CREATE TABLE IF NOT EXISTS public.timer_sessions (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.timer_sessions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.timer_sessions;
 CREATE POLICY "org_isolation" ON public.timer_sessions
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.user_follows (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1073,12 +994,10 @@ CREATE TABLE IF NOT EXISTS public.user_follows (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.user_follows ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.user_follows;
 CREATE POLICY "org_isolation" ON public.user_follows
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.user_points (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1092,12 +1011,10 @@ CREATE TABLE IF NOT EXISTS public.user_points (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.user_points ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.user_points;
 CREATE POLICY "org_isolation" ON public.user_points
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.vendor_portal_access (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1122,12 +1039,10 @@ CREATE TABLE IF NOT EXISTS public.vendor_portal_access (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.vendor_portal_access ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.vendor_portal_access;
 CREATE POLICY "org_isolation" ON public.vendor_portal_access
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.warehouse_locations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1151,12 +1066,10 @@ CREATE TABLE IF NOT EXISTS public.warehouse_locations (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.warehouse_locations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.warehouse_locations;
 CREATE POLICY "org_isolation" ON public.warehouse_locations
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.weather_alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1176,12 +1089,10 @@ CREATE TABLE IF NOT EXISTS public.weather_alerts (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.weather_alerts ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.weather_alerts;
 CREATE POLICY "org_isolation" ON public.weather_alerts
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-
 CREATE TABLE IF NOT EXISTS public.workflow_triggers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
@@ -1197,9 +1108,7 @@ CREATE TABLE IF NOT EXISTS public.workflow_triggers (
   deleted_at timestamptz,
   created_by uuid REFERENCES auth.users(id)
 );
-
 ALTER TABLE public.workflow_triggers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "org_isolation" ON public.workflow_triggers;
 CREATE POLICY "org_isolation" ON public.workflow_triggers
   FOR ALL USING (organization_id = (SELECT organization_id FROM public.organization_members WHERE user_id = auth.uid() LIMIT 1));
-

@@ -67,7 +67,6 @@ CREATE TABLE IF NOT EXISTS document_registry (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_document_registry_organization ON document_registry(organization_id);
 CREATE INDEX IF NOT EXISTS idx_document_registry_type ON document_registry(document_type);
@@ -80,7 +79,6 @@ CREATE INDEX IF NOT EXISTS idx_document_registry_event ON document_registry(even
 CREATE INDEX IF NOT EXISTS idx_document_registry_company ON document_registry(company_id) WHERE company_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_document_registry_tags ON document_registry USING GIN(tags);
 CREATE INDEX IF NOT EXISTS idx_document_registry_search ON document_registry USING GIN(to_tsvector('english', title || ' ' || COALESCE(description, '')));
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert document registry entry
 -- ============================================================================
@@ -203,7 +201,6 @@ BEGIN
     RETURN v_doc_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete document registry entries for entity
 -- ============================================================================
@@ -218,7 +215,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Documents → document_registry
 -- ============================================================================
@@ -257,12 +253,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_document_to_registry ON documents;
 CREATE TRIGGER trg_sync_document_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON documents
     FOR EACH ROW EXECUTE FUNCTION sync_document_to_registry();
-
 -- ============================================================================
 -- TRIGGER: Contracts → document_registry
 -- ============================================================================
@@ -307,12 +301,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_contract_to_registry ON contracts;
 CREATE TRIGGER trg_sync_contract_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON contracts
     FOR EACH ROW EXECUTE FUNCTION sync_contract_to_registry();
-
 -- ============================================================================
 -- TRIGGER: Riders → document_registry
 -- ============================================================================
@@ -362,12 +354,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_rider_to_registry ON riders;
 CREATE TRIGGER trg_sync_rider_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON riders
     FOR EACH ROW EXECUTE FUNCTION sync_rider_to_registry();
-
 -- ============================================================================
 -- TRIGGER: Proposals → document_registry
 -- ============================================================================
@@ -409,12 +399,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_proposal_to_registry ON proposals;
 CREATE TRIGGER trg_sync_proposal_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON proposals
     FOR EACH ROW EXECUTE FUNCTION sync_proposal_to_registry();
-
 -- ============================================================================
 -- TRIGGER: Invoices → document_registry
 -- ============================================================================
@@ -458,25 +446,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_invoice_to_registry ON invoices;
 CREATE TRIGGER trg_sync_invoice_to_registry
     AFTER INSERT OR UPDATE OR DELETE ON invoices
     FOR EACH ROW EXECUTE FUNCTION sync_invoice_to_registry();
-
 -- ============================================================================
 -- RLS POLICIES FOR DOCUMENT_REGISTRY
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE document_registry ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS document_registry_select_policy ON document_registry;
 DROP POLICY IF EXISTS document_registry_insert_policy ON document_registry;
 DROP POLICY IF EXISTS document_registry_update_policy ON document_registry;
 DROP POLICY IF EXISTS document_registry_delete_policy ON document_registry;
-
 -- SELECT: Users can see documents based on visibility and organization membership
 CREATE POLICY document_registry_select_policy ON document_registry
 FOR SELECT USING (
@@ -490,7 +474,6 @@ FOR SELECT USING (
         OR (visibility = 'private' AND uploaded_by = auth.uid())
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY document_registry_insert_policy ON document_registry
 FOR INSERT WITH CHECK (
@@ -498,7 +481,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to uploaders and admins
 CREATE POLICY document_registry_update_policy ON document_registry
 FOR UPDATE USING (
@@ -507,7 +489,6 @@ FOR UPDATE USING (
     )
     AND (uploaded_by = auth.uid() OR visibility IN ('public', 'organization', 'team'))
 );
-
 -- DELETE: Limited to uploaders
 CREATE POLICY document_registry_delete_policy ON document_registry
 FOR DELETE USING (
@@ -516,7 +497,6 @@ FOR DELETE USING (
     )
     AND uploaded_by = auth.uid()
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing documents
 -- ============================================================================
@@ -549,7 +529,6 @@ SELECT
 FROM documents d
 WHERE d.archived_at IS NULL
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill contracts with documents
 INSERT INTO document_registry (
     organization_id, document_type, document_category, entity_type, entity_id,
@@ -581,7 +560,6 @@ SELECT
 FROM contracts c
 WHERE c.document_url IS NOT NULL
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill proposals
 INSERT INTO document_registry (
     organization_id, document_type, document_category, entity_type, entity_id,
@@ -610,7 +588,6 @@ SELECT
     NOW()
 FROM proposals p
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

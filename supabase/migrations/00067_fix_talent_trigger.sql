@@ -43,7 +43,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Fix talent trigger: use correct column names
 CREATE OR REPLACE FUNCTION sync_talent_to_directory()
 RETURNS TRIGGER AS $$

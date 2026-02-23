@@ -29,6 +29,14 @@ import {
   Plane,
   Shield,
   Receipt,
+  User,
+  CreditCard,
+  History,
+  BookOpen,
+  Cpu,
+  LifeBuoy,
+  Globe,
+  Timer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -113,6 +121,7 @@ export const sidebarNavigation: NavSection[] = [
         subpages: [
           { title: "Folders", path: "/core/documents/folders" },
           { title: "Templates", path: "/core/documents/templates" },
+          { title: "Template Library", path: "/core/documents/templates/catalog" },
         ],
       },
       {
@@ -641,4 +650,21 @@ export const mobileBottomNav: NavItem[] = [
   { title: "Calendar", path: "/core/calendar", icon: Calendar },
   { title: "Tasks", path: "/core/tasks", icon: CheckSquare },
   { title: "Productions", path: "/productions", icon: Clapperboard },
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ACCOUNT SETTINGS NAVIGATION (SSOT)
+// Used by: account/layout.tsx sidebar
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const accountNavItems: NavItem[] = [
+  { title: "Profile", path: "/account/profile", icon: User },
+  { title: "Organization", path: "/account/organization", icon: Building2 },
+  { title: "Billing", path: "/account/billing", icon: CreditCard },
+  { title: "History", path: "/account/history", icon: History },
+  { title: "Resources", path: "/account/resources", icon: BookOpen },
+  { title: "Platform", path: "/account/platform", icon: Cpu },
+  { title: "Client Portal", path: "/account/settings/client-portal", icon: Globe },
+  { title: "Desktop Timer", path: "/account/settings/desktop-timer", icon: Timer },
+  { title: "Support", path: "/account/support", icon: LifeBuoy },
 ];

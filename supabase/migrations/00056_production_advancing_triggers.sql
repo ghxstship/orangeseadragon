@@ -160,14 +160,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_advance_item_calendar_sync ON advance_items;
 CREATE TRIGGER trg_advance_item_calendar_sync
     AFTER INSERT OR UPDATE OF scheduled_delivery, load_in_time, strike_time, item_name, location
     ON advance_items
     FOR EACH ROW
     EXECUTE FUNCTION sync_advance_item_to_calendar();
-
 -- Delete calendar events when advance item is deleted
 CREATE OR REPLACE FUNCTION delete_advance_item_calendar_events()
 RETURNS TRIGGER AS $$
@@ -178,13 +176,11 @@ BEGIN
     RETURN OLD;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_advance_item_calendar_delete ON advance_items;
 CREATE TRIGGER trg_advance_item_calendar_delete
     BEFORE DELETE ON advance_items
     FOR EACH ROW
     EXECUTE FUNCTION delete_advance_item_calendar_events();
-
 -- ============================================================================
 -- ACTIVITY FEED SYNC
 -- Sync advance item status changes to activity_feed SSOT
@@ -258,14 +254,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_advance_item_activity_feed ON advance_items;
 CREATE TRIGGER trg_advance_item_activity_feed
     AFTER INSERT OR UPDATE OF status, assigned_to
     ON advance_items
     FOR EACH ROW
     EXECUTE FUNCTION sync_advance_item_to_activity_feed();
-
 -- ============================================================================
 -- FULFILLMENT STAGE ACTIVITY SYNC
 -- Sync fulfillment stage changes to activity_feed
@@ -317,13 +311,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_fulfillment_activity_feed ON advance_item_fulfillment;
 CREATE TRIGGER trg_fulfillment_activity_feed
     AFTER INSERT ON advance_item_fulfillment
     FOR EACH ROW
     EXECUTE FUNCTION sync_fulfillment_to_activity_feed();
-
 -- ============================================================================
 -- PRODUCTION ADVANCE STATUS SYNC
 -- Sync production advance status changes to activity_feed
@@ -381,14 +373,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_production_advance_activity_feed ON production_advances;
 CREATE TRIGGER trg_production_advance_activity_feed
     AFTER INSERT OR UPDATE OF status
     ON production_advances
     FOR EACH ROW
     EXECUTE FUNCTION sync_production_advance_to_activity_feed();
-
 -- ============================================================================
 -- VENDOR RATING AGGREGATION
 -- Update vendor metadata with performance metrics
@@ -425,13 +415,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_vendor_rating_aggregation ON vendor_ratings;
 CREATE TRIGGER trg_vendor_rating_aggregation
     AFTER INSERT ON vendor_ratings
     FOR EACH ROW
     EXECUTE FUNCTION update_vendor_performance_metadata();
-
 -- ============================================================================
 -- AUTO-UPDATE ADVANCE ITEM STATUS FROM FULFILLMENT
 -- When fulfillment reaches certain stages, update item status
@@ -472,7 +460,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_fulfillment_auto_status ON advance_item_fulfillment;
 CREATE TRIGGER trg_fulfillment_auto_status
     AFTER INSERT ON advance_item_fulfillment

@@ -59,7 +59,6 @@ CREATE TABLE IF NOT EXISTS activity_feed (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_activity_feed_organization ON activity_feed(organization_id);
 CREATE INDEX IF NOT EXISTS idx_activity_feed_type ON activity_feed(activity_type);
@@ -70,7 +69,6 @@ CREATE INDEX IF NOT EXISTS idx_activity_feed_project ON activity_feed(project_id
 CREATE INDEX IF NOT EXISTS idx_activity_feed_event ON activity_feed(event_id) WHERE event_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_activity_feed_company ON activity_feed(company_id) WHERE company_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_activity_feed_deal ON activity_feed(deal_id) WHERE deal_id IS NOT NULL;
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert activity feed entry
 -- ============================================================================
@@ -173,7 +171,6 @@ BEGIN
     RETURN v_activity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete activity feed entries for entity
 -- ============================================================================
@@ -188,7 +185,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: CRM Activities → activity_feed
 -- ============================================================================
@@ -251,12 +247,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_crm_activity_to_feed ON activities;
 CREATE TRIGGER trg_sync_crm_activity_to_feed
     AFTER INSERT OR UPDATE OR DELETE ON activities
     FOR EACH ROW EXECUTE FUNCTION sync_crm_activity_to_feed();
-
 -- ============================================================================
 -- TRIGGER: Task Comments → activity_feed
 -- ============================================================================
@@ -296,12 +290,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_task_comment_to_feed ON task_comments;
 CREATE TRIGGER trg_sync_task_comment_to_feed
     AFTER INSERT OR UPDATE OR DELETE ON task_comments
     FOR EACH ROW EXECUTE FUNCTION sync_task_comment_to_feed();
-
 -- ============================================================================
 -- TRIGGER: Document Comments → activity_feed
 -- ============================================================================
@@ -341,12 +333,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_document_comment_to_feed ON document_comments;
 CREATE TRIGGER trg_sync_document_comment_to_feed
     AFTER INSERT OR UPDATE OR DELETE ON document_comments
     FOR EACH ROW EXECUTE FUNCTION sync_document_comment_to_feed();
-
 -- ============================================================================
 -- TRIGGER: Ticket Comments → activity_feed
 -- ============================================================================
@@ -384,12 +374,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_ticket_comment_to_feed ON ticket_comments;
 CREATE TRIGGER trg_sync_ticket_comment_to_feed
     AFTER INSERT OR UPDATE OR DELETE ON ticket_comments
     FOR EACH ROW EXECUTE FUNCTION sync_ticket_comment_to_feed();
-
 -- ============================================================================
 -- TRIGGER: Approval Decisions → activity_feed
 -- ============================================================================
@@ -434,25 +422,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_approval_decision_to_feed ON approval_decisions;
 CREATE TRIGGER trg_sync_approval_decision_to_feed
     AFTER INSERT OR UPDATE OR DELETE ON approval_decisions
     FOR EACH ROW EXECUTE FUNCTION sync_approval_decision_to_feed();
-
 -- ============================================================================
 -- RLS POLICIES FOR ACTIVITY_FEED
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE activity_feed ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS activity_feed_select_policy ON activity_feed;
 DROP POLICY IF EXISTS activity_feed_insert_policy ON activity_feed;
 DROP POLICY IF EXISTS activity_feed_update_policy ON activity_feed;
 DROP POLICY IF EXISTS activity_feed_delete_policy ON activity_feed;
-
 -- SELECT: Users can see activity based on visibility and organization membership
 CREATE POLICY activity_feed_select_policy ON activity_feed
 FOR SELECT USING (
@@ -466,7 +450,6 @@ FOR SELECT USING (
         OR (visibility = 'private' AND actor_id = auth.uid())
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY activity_feed_insert_policy ON activity_feed
 FOR INSERT WITH CHECK (
@@ -474,7 +457,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY activity_feed_update_policy ON activity_feed
 FOR UPDATE USING (
@@ -482,7 +464,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY activity_feed_delete_policy ON activity_feed
 FOR DELETE USING (
@@ -491,7 +472,6 @@ FOR DELETE USING (
     )
     AND actor_id = auth.uid()
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing CRM activities
 -- ============================================================================
@@ -530,7 +510,6 @@ SELECT
     NOW()
 FROM activities a
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill task comments
 INSERT INTO activity_feed (
     organization_id, activity_type, activity_category, entity_type, entity_id,
@@ -556,7 +535,6 @@ SELECT
 FROM task_comments tc
 JOIN tasks t ON t.id = tc.task_id
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

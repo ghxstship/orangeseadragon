@@ -27,11 +27,9 @@ ALTER TABLE approval_requests
     ADD COLUMN IF NOT EXISTS escalation_reason TEXT,
     ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}';
-
 -- Create index for decided_by if column was added
 CREATE INDEX IF NOT EXISTS idx_approval_requests_decided_by ON approval_requests(decided_by) 
     WHERE decided_by IS NOT NULL;
-
 -- Approval history table (enhances approval_decisions from 00009)
 -- Note: approval_decisions already exists, we create approval_history as additional tracking
 CREATE TABLE IF NOT EXISTS approval_history (
@@ -50,10 +48,8 @@ CREATE TABLE IF NOT EXISTS approval_history (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_approval_history_request ON approval_history(approval_request_id);
 CREATE INDEX IF NOT EXISTS idx_approval_history_action_by ON approval_history(action_by);
-
 -- ============================================================================
 -- PHASE 2: COMPREHENSIVE AUDIT LOGGING
 -- ============================================================================
@@ -82,7 +78,6 @@ BEGIN
         ALTER TABLE audit_logs ADD COLUMN IF NOT EXISTS changes JSONB;
     END IF;
 END $$;
-
 -- Generic audit trigger function
 CREATE OR REPLACE FUNCTION audit_trigger_func()
 RETURNS TRIGGER AS $$
@@ -143,7 +138,6 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Apply audit triggers to critical tables
 DO $$
 DECLARE
@@ -167,7 +161,6 @@ BEGIN
         );
     END LOOP;
 END $$;
-
 -- ============================================================================
 -- PHASE 3: SOFT DELETE STANDARDIZATION
 -- ============================================================================
@@ -200,7 +193,6 @@ BEGIN
         END IF;
     END LOOP;
 END $$;
-
 -- Soft delete function
 CREATE OR REPLACE FUNCTION soft_delete()
 RETURNS TRIGGER AS $$
@@ -211,7 +203,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 -- View helper to filter soft-deleted records
 CREATE OR REPLACE FUNCTION create_active_view(table_name TEXT)
 RETURNS VOID AS $$
@@ -222,7 +213,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql;
-
 -- Create active views for major entities
 DO $$
 DECLARE
@@ -243,7 +233,6 @@ BEGIN
         END IF;
     END LOOP;
 END $$;
-
 -- ============================================================================
 -- PHASE 4: STATUS TRACKING STANDARDIZATION
 -- ============================================================================
@@ -255,7 +244,6 @@ ALTER TABLE statuses
     ADD COLUMN IF NOT EXISTS requires_approval BOOLEAN DEFAULT FALSE,
     ADD COLUMN IF NOT EXISTS auto_transition_to VARCHAR(50),
     ADD COLUMN IF NOT EXISTS auto_transition_after INTERVAL;
-
 -- Seed standard statuses for common domains
 INSERT INTO statuses (organization_id, domain, code, name, color, is_default, is_terminal, sort_order)
 SELECT 
@@ -306,7 +294,6 @@ WHERE NOT EXISTS (
     AND st.code = s.code
 )
 ON CONFLICT (organization_id, domain, code) DO NOTHING;
-
 -- ============================================================================
 -- PHASE 5: NUMBER SEQUENCE GENERATION
 -- ============================================================================
@@ -326,9 +313,7 @@ CREATE TABLE IF NOT EXISTS number_sequences (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, sequence_type)
 );
-
 CREATE INDEX IF NOT EXISTS idx_number_sequences_org ON number_sequences(organization_id);
-
 -- Function to get next number in sequence
 CREATE OR REPLACE FUNCTION get_next_sequence_number(
     p_organization_id UUID,
@@ -395,7 +380,6 @@ BEGIN
     RETURN v_result;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- PHASE 6: NOTIFICATION TRIGGERS
 -- ============================================================================
@@ -435,14 +419,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_notify_approval_request ON approval_requests;
 CREATE TRIGGER trg_notify_approval_request
     AFTER INSERT ON approval_requests
     FOR EACH ROW
     WHEN (NEW.status = 'pending')
     EXECUTE FUNCTION notify_approval_request();
-
 -- Function to notify requester of approval decision
 CREATE OR REPLACE FUNCTION notify_approval_decision()
 RETURNS TRIGGER AS $$
@@ -473,13 +455,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_notify_approval_decision ON approval_requests;
 CREATE TRIGGER trg_notify_approval_decision
     AFTER UPDATE ON approval_requests
     FOR EACH ROW
     EXECUTE FUNCTION notify_approval_decision();
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -487,11 +467,9 @@ CREATE TRIGGER trg_notify_approval_decision
 ALTER TABLE approval_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE approval_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE number_sequences ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "approval_requests_org_access" ON approval_requests;
 CREATE POLICY "approval_requests_org_access" ON approval_requests 
     FOR ALL USING (is_organization_member(organization_id));
-
 DROP POLICY IF EXISTS "approval_history_org_access" ON approval_history;
 CREATE POLICY "approval_history_org_access" ON approval_history 
     FOR ALL USING (
@@ -499,11 +477,9 @@ CREATE POLICY "approval_history_org_access" ON approval_history
                 WHERE ar.id = approval_history.approval_request_id 
                 AND is_organization_member(ar.organization_id))
     );
-
 DROP POLICY IF EXISTS "number_sequences_org_access" ON number_sequences;
 CREATE POLICY "number_sequences_org_access" ON number_sequences 
     FOR ALL USING (is_organization_member(organization_id));
-
 -- ============================================================================
 -- UPDATED_AT TRIGGERS
 -- ============================================================================
@@ -512,12 +488,10 @@ DROP TRIGGER IF EXISTS trg_approval_requests_updated_at ON approval_requests;
 CREATE TRIGGER trg_approval_requests_updated_at
     BEFORE UPDATE ON approval_requests
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 DROP TRIGGER IF EXISTS trg_number_sequences_updated_at ON number_sequences;
 CREATE TRIGGER trg_number_sequences_updated_at
     BEFORE UPDATE ON number_sequences
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 COMMENT ON TABLE approval_requests IS 'Standardized approval workflow for all entity types';
 COMMENT ON TABLE approval_history IS 'History of approval actions for audit trail';
 COMMENT ON TABLE number_sequences IS 'Auto-incrementing number sequences for document numbering';

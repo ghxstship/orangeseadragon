@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const timeEntrySchema = defineSchema({
   identity: {
@@ -180,6 +181,7 @@ export const timeEntrySchema = defineSchema({
     row: [
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/productions/time/${r.id}` } },
       { key: 'approve', label: 'Approve', variant: 'primary', handler: { type: 'api', endpoint: '/api/time_entries/{id}/approve', method: 'PATCH' }, condition: (r: Record<string, unknown>) => r.status === 'submitted' },
+      generateReportAction('time_entry'),
     ],
     bulk: [
       { key: 'approve', label: 'Approve Selected', handler: { type: 'api', endpoint: '/api/time_entries/bulk-approve', method: 'POST' } },

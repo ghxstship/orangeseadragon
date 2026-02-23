@@ -13,12 +13,9 @@ CREATE TABLE IF NOT EXISTS show_call_logs (
   timestamp TIMESTAMPTZ DEFAULT now(),
   created_at TIMESTAMPTZ DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS idx_show_call_logs_runsheet ON show_call_logs(runsheet_id);
 CREATE INDEX IF NOT EXISTS idx_show_call_logs_item ON show_call_logs(runsheet_item_id);
-
 ALTER TABLE show_call_logs ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "show_call_logs_org_access" ON show_call_logs;
 CREATE POLICY "show_call_logs_org_access" ON show_call_logs
   FOR ALL USING (
@@ -28,7 +25,6 @@ CREATE POLICY "show_call_logs_org_access" ON show_call_logs
       WHERE om.user_id = auth.uid()
     )
   );
-
 -- Notification rules for configurable alert routing
 CREATE TABLE IF NOT EXISTS notification_rules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -40,12 +36,9 @@ CREATE TABLE IF NOT EXISTS notification_rules (
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
-
 CREATE INDEX IF NOT EXISTS idx_notification_rules_org ON notification_rules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_notification_rules_entity ON notification_rules(entity_type, trigger_type);
-
 ALTER TABLE notification_rules ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "notification_rules_org_access" ON notification_rules;
 CREATE POLICY "notification_rules_org_access" ON notification_rules
   FOR ALL USING (
@@ -53,6 +46,5 @@ CREATE POLICY "notification_rules_org_access" ON notification_rules
       SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
   );
-
 COMMENT ON TABLE show_call_logs IS 'Logs of show-calling actions during live production runsheets';
 COMMENT ON TABLE notification_rules IS 'Configurable notification routing rules per entity type and trigger';

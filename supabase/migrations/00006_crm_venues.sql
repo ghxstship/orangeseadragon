@@ -33,12 +33,10 @@ CREATE TABLE companies (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_companies_organization ON companies(organization_id);
 CREATE INDEX IF NOT EXISTS idx_companies_type ON companies(company_type);
 CREATE INDEX IF NOT EXISTS idx_companies_name ON companies(name);
 CREATE INDEX IF NOT EXISTS idx_companies_tags ON companies USING GIN(tags);
-
 -- Contacts
 CREATE TABLE contacts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -69,13 +67,11 @@ CREATE TABLE contacts (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_contacts_organization ON contacts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_contacts_company ON contacts(company_id);
 CREATE INDEX IF NOT EXISTS idx_contacts_email ON contacts(email);
 CREATE INDEX IF NOT EXISTS idx_contacts_name ON contacts(full_name);
 CREATE INDEX IF NOT EXISTS idx_contacts_tags ON contacts USING GIN(tags);
-
 -- Deals
 CREATE TABLE deals (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -105,7 +101,6 @@ CREATE TABLE deals (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_deals_organization ON deals(organization_id);
 CREATE INDEX IF NOT EXISTS idx_deals_company ON deals(company_id);
 CREATE INDEX IF NOT EXISTS idx_deals_contact ON deals(contact_id);
@@ -113,7 +108,6 @@ CREATE INDEX IF NOT EXISTS idx_deals_stage ON deals(stage);
 CREATE INDEX IF NOT EXISTS idx_deals_owner ON deals(owner_id);
 CREATE INDEX IF NOT EXISTS idx_deals_close_date ON deals(expected_close_date);
 CREATE INDEX IF NOT EXISTS idx_deals_tags ON deals USING GIN(tags);
-
 -- Pipeline Stages
 CREATE TABLE pipeline_stages (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -130,10 +124,8 @@ CREATE TABLE pipeline_stages (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_pipeline_stages_organization ON pipeline_stages(organization_id);
 CREATE INDEX IF NOT EXISTS idx_pipeline_stages_position ON pipeline_stages(organization_id, position);
-
 -- Activities
 CREATE TABLE activities (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -156,7 +148,6 @@ CREATE TABLE activities (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_activities_organization ON activities(organization_id);
 CREATE INDEX IF NOT EXISTS idx_activities_type ON activities(activity_type);
 CREATE INDEX IF NOT EXISTS idx_activities_company ON activities(company_id);
@@ -165,7 +156,6 @@ CREATE INDEX IF NOT EXISTS idx_activities_deal ON activities(deal_id);
 CREATE INDEX IF NOT EXISTS idx_activities_assigned ON activities(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_activities_due ON activities(due_date);
 CREATE INDEX IF NOT EXISTS idx_activities_incomplete ON activities(organization_id, is_completed) WHERE is_completed = FALSE;
-
 -- Proposals
 CREATE TABLE proposals (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -196,12 +186,10 @@ CREATE TABLE proposals (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, proposal_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_proposals_organization ON proposals(organization_id);
 CREATE INDEX IF NOT EXISTS idx_proposals_deal ON proposals(deal_id);
 CREATE INDEX IF NOT EXISTS idx_proposals_company ON proposals(company_id);
 CREATE INDEX IF NOT EXISTS idx_proposals_status ON proposals(status);
-
 -- Proposal Items
 CREATE TABLE proposal_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -217,9 +205,7 @@ CREATE TABLE proposal_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_proposal_items_proposal ON proposal_items(proposal_id);
-
 -- ============================================================================
 -- VENUE TABLES
 -- ============================================================================
@@ -261,12 +247,10 @@ CREATE TABLE venues (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_venues_organization ON venues(organization_id);
 CREATE INDEX IF NOT EXISTS idx_venues_type ON venues(venue_type);
 CREATE INDEX IF NOT EXISTS idx_venues_city ON venues(city);
 CREATE INDEX IF NOT EXISTS idx_venues_location ON venues(latitude, longitude);
-
 -- Venue Spaces
 CREATE TABLE venue_spaces (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -291,10 +275,8 @@ CREATE TABLE venue_spaces (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(venue_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_venue_spaces_venue ON venue_spaces(venue_id);
 CREATE INDEX IF NOT EXISTS idx_venue_spaces_type ON venue_spaces(space_type);
-
 -- Venue Availability
 CREATE TABLE venue_availability (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -309,12 +291,10 @@ CREATE TABLE venue_availability (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_venue_availability_venue ON venue_availability(venue_id);
 CREATE INDEX IF NOT EXISTS idx_venue_availability_space ON venue_availability(space_id);
 CREATE INDEX IF NOT EXISTS idx_venue_availability_date ON venue_availability(date);
 CREATE INDEX IF NOT EXISTS idx_venue_availability_lookup ON venue_availability(venue_id, date, is_available);
-
 -- Site Surveys
 CREATE TABLE site_surveys (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -341,7 +321,6 @@ CREATE TABLE site_surveys (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_site_surveys_organization ON site_surveys(organization_id);
 CREATE INDEX IF NOT EXISTS idx_site_surveys_venue ON site_surveys(venue_id);
 CREATE INDEX IF NOT EXISTS idx_site_surveys_event ON site_surveys(event_id);

@@ -1,7 +1,25 @@
 /**
  * ATLVS Platform - Centralized Enum Definitions
- * Single Source of Truth for all status types and enums
- * Generated from database schema ENUMs
+ *
+ * @deprecated STATUS ENUMS ARE NOW SCHEMA-DERIVED.
+ *
+ * The SINGLE SOURCE OF TRUTH for all status values, labels, and colors is
+ * the EntitySchema field options defined in `src/lib/schemas/`.
+ *
+ * Use the schema-engine utilities instead of importing from this file:
+ *
+ *   import { getStatusOptions, getStatusDisplayMap, getStatusEnum } from '@/lib/schema-engine';
+ *   import { projectSchema } from '@/lib/schemas';
+ *
+ *   const statusMap = getStatusDisplayMap(projectSchema);
+ *   const statusValues = getStatusEnum(projectSchema);
+ *
+ * This file is retained for backward compatibility only. Non-status enums
+ * (ACCOUNT_TYPE, SUBSCRIPTION_TIER, PRIORITY_LEVEL, etc.) remain valid here
+ * as they are identity/role enums not tied to a single entity schema.
+ *
+ * Migration: Replace `import { PROJECT_STATUS } from '@/lib/enums'` with
+ *            `import { getStatusEnum } from '@/lib/schema-engine'` + schema.
  */
 
 // ============================================================================

@@ -20,10 +20,8 @@ CREATE TABLE IF NOT EXISTS pipelines (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, name)
 );
-
 CREATE INDEX IF NOT EXISTS idx_pipelines_organization ON pipelines(organization_id);
 CREATE INDEX IF NOT EXISTS idx_pipelines_default ON pipelines(organization_id, is_default) WHERE is_default = TRUE;
-
 -- ============================================================================
 -- ENHANCE PIPELINE_STAGES (Add pipeline_id, rotting_days)
 -- ============================================================================
@@ -36,7 +34,6 @@ BEGIN
         ALTER TABLE pipeline_stages ADD COLUMN IF NOT EXISTS pipeline_id UUID REFERENCES pipelines(id) ON DELETE CASCADE;
     END IF;
 END $$;
-
 -- Add rotting_days to pipeline_stages
 DO $$ 
 BEGIN
@@ -45,9 +42,7 @@ BEGIN
         ALTER TABLE pipeline_stages ADD COLUMN IF NOT EXISTS rotting_days INTEGER DEFAULT 7;
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_pipeline_stages_pipeline ON pipeline_stages(pipeline_id);
-
 -- ============================================================================
 -- ENHANCE DEALS TABLE (Add last_activity_at, pipeline_id)
 -- ============================================================================
@@ -60,7 +55,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS last_activity_at TIMESTAMPTZ DEFAULT NOW();
     END IF;
 END $$;
-
 -- Add pipeline_id to deals
 DO $$ 
 BEGIN
@@ -69,7 +63,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS pipeline_id UUID REFERENCES pipelines(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add stage_id to deals (references pipeline_stages instead of text stage)
 DO $$ 
 BEGIN
@@ -78,13 +71,11 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS stage_id UUID REFERENCES pipeline_stages(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_deals_pipeline ON deals(pipeline_id);
 CREATE INDEX IF NOT EXISTS idx_deals_stage_id ON deals(stage_id);
 CREATE INDEX IF NOT EXISTS idx_deals_last_activity ON deals(last_activity_at);
 CREATE INDEX IF NOT EXISTS idx_deals_rotting ON deals(organization_id, last_activity_at) 
     WHERE stage NOT IN ('closed-won', 'closed-lost');
-
 -- ============================================================================
 -- ENHANCE ACTIVITIES TABLE (Add duration_minutes, metadata)
 -- ============================================================================
@@ -96,7 +87,6 @@ BEGIN
         ALTER TABLE activities ADD COLUMN IF NOT EXISTS duration_minutes INTEGER;
     END IF;
 END $$;
-
 DO $$ 
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns 
@@ -104,7 +94,6 @@ BEGIN
         ALTER TABLE activities ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}';
     END IF;
 END $$;
-
 -- Add occurred_at for when activity actually happened (vs created_at)
 DO $$ 
 BEGIN
@@ -113,9 +102,7 @@ BEGIN
         ALTER TABLE activities ADD COLUMN IF NOT EXISTS occurred_at TIMESTAMPTZ DEFAULT NOW();
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_activities_occurred ON activities(occurred_at DESC);
-
 -- ============================================================================
 -- TRIGGER: Auto-update deals.last_activity_at when activity is created
 -- ============================================================================
@@ -135,13 +122,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_update_deal_last_activity ON activities;
 CREATE TRIGGER trigger_update_deal_last_activity
     AFTER INSERT ON activities
     FOR EACH ROW
     EXECUTE FUNCTION update_deal_last_activity();
-
 -- ============================================================================
 -- TRIGGER: Auto-update deals.last_activity_at on deal stage change
 -- ============================================================================
@@ -182,13 +167,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_deal_stage_change_activity ON deals;
 CREATE TRIGGER trigger_deal_stage_change_activity
     BEFORE UPDATE ON deals
     FOR EACH ROW
     EXECUTE FUNCTION update_deal_activity_on_stage_change();
-
 -- ============================================================================
 -- ADD activity_type ENUM VALUE IF NOT EXISTS
 -- ============================================================================
@@ -204,7 +187,6 @@ BEGIN
         ALTER TYPE activity_type ADD VALUE IF NOT EXISTS 'stage_change';
     END IF;
 END $$;
-
 -- ============================================================================
 -- SEED DEFAULT PIPELINE FOR EXISTING ORGANIZATIONS
 -- ============================================================================
@@ -222,7 +204,6 @@ WHERE NOT EXISTS (
     SELECT 1 FROM pipelines p WHERE p.organization_id = o.id
 )
 ON CONFLICT DO NOTHING;
-
 -- Link existing pipeline_stages to the default pipeline
 UPDATE pipeline_stages ps
 SET pipeline_id = (
@@ -232,7 +213,6 @@ SET pipeline_id = (
     LIMIT 1
 )
 WHERE ps.pipeline_id IS NULL;
-
 -- Link existing deals to the default pipeline
 UPDATE deals d
 SET pipeline_id = (
@@ -242,13 +222,11 @@ SET pipeline_id = (
     LIMIT 1
 )
 WHERE d.pipeline_id IS NULL;
-
 -- ============================================================================
 -- RLS POLICIES FOR PIPELINES
 -- ============================================================================
 
 ALTER TABLE pipelines ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS pipelines_org_isolation ON pipelines;
 CREATE POLICY pipelines_org_isolation ON pipelines
     FOR ALL
@@ -256,7 +234,6 @@ CREATE POLICY pipelines_org_isolation ON pipelines
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- VIEW: Deals with rotting status
 -- ============================================================================
@@ -274,5 +251,4 @@ SELECT
     END as is_rotting
 FROM deals d
 LEFT JOIN pipeline_stages ps ON d.stage_id = ps.id OR d.stage = ps.slug;
-
 COMMENT ON VIEW deals_with_rotting IS 'Deals enriched with rotting status based on last activity';

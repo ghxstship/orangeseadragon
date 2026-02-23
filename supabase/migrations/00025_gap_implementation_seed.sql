@@ -20,7 +20,6 @@ CROSS JOIN (VALUES
     ('complimentary', 'Complimentary', 'Complimentary guest passes', '#6366F1', 9)
 ) AS t(code, name, description, color, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- TALENT TYPES
 -- ============================================================================
@@ -39,7 +38,6 @@ CROSS JOIN (VALUES
     ('panelist', 'Panelist', 'Panel discussion participants', '#6366F1', 8)
 ) AS t(code, name, description, color, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- TALENT ROLES
 -- ============================================================================
@@ -60,7 +58,6 @@ CROSS JOIN (VALUES
     ('guest', 'Special Guest', 'Special guest appearance', 10)
 ) AS t(code, name, description, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- PARTNER TYPES
 -- ============================================================================
@@ -78,7 +75,6 @@ CROSS JOIN (VALUES
     ('venue', 'Venue Partner', 'Venue and location partners', '#EF4444', 7)
 ) AS t(code, name, description, color, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- SPONSORSHIP LEVELS
 -- ============================================================================
@@ -96,7 +92,6 @@ CROSS JOIN (VALUES
     ('in_kind', 'In-Kind', 'In-kind sponsorship', '#9CA3AF', 7)
 ) AS t(code, name, description, color, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- CREDENTIAL TYPES
 -- ============================================================================
@@ -115,7 +110,6 @@ CROSS JOIN (VALUES
     ('vendor', 'Vendor', 'Vendor service areas', '#14B8A6', 30, 8)
 ) AS t(code, name, description, color, access_level, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- LEAVE TYPES
 -- ============================================================================
@@ -134,7 +128,6 @@ CROSS JOIN (VALUES
     ('comp_time', 'Comp Time', 'Compensatory time off', '#F59E0B', true, false, NULL, true, 8)
 ) AS t(code, name, description, color, requires_approval, requires_documentation, max_days_per_year, is_paid, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- TICKET CATEGORIES (Support)
 -- ============================================================================
@@ -152,7 +145,6 @@ CROSS JOIN (VALUES
     ('complaint', 'Complaint', 'Complaints and escalations', '#EC4899', 'urgent', 2, 7)
 ) AS t(code, name, description, color, default_priority, sla_hours, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- ACCOUNT TYPES (GL)
 -- ============================================================================
@@ -179,7 +171,6 @@ CROSS JOIN (VALUES
     ('other_expense', 'Other Expenses', 'expense', 'debit', 'Non-operating expenses', 16)
 ) AS t(code, name, category, normal_balance, description, sort_order)
 ON CONFLICT (organization_id, code) DO NOTHING;
-
 -- ============================================================================
 -- DEFAULT STATUSES FOR NEW DOMAINS
 -- ============================================================================
@@ -196,7 +187,6 @@ CROSS JOIN (VALUES
     ('refunded', 'Refunded', '#6B7280', false, 5)
 ) AS t(code, name, color, is_default, sort_order)
 ON CONFLICT DO NOTHING;
-
 -- Talent statuses
 INSERT INTO statuses (organization_id, domain, code, name, color, is_default, sort_order)
 SELECT o.id, 'talent', t.code, t.name, t.color, t.is_default, t.sort_order
@@ -207,7 +197,6 @@ CROSS JOIN (VALUES
     ('pending', 'Pending Approval', '#F59E0B', false, 3)
 ) AS t(code, name, color, is_default, sort_order)
 ON CONFLICT DO NOTHING;
-
 -- Partner statuses
 INSERT INTO statuses (organization_id, domain, code, name, color, is_default, sort_order)
 SELECT o.id, 'partner', t.code, t.name, t.color, t.is_default, t.sort_order
@@ -221,7 +210,6 @@ CROSS JOIN (VALUES
     ('cancelled', 'Cancelled', '#EF4444', false, 6)
 ) AS t(code, name, color, is_default, sort_order)
 ON CONFLICT DO NOTHING;
-
 -- Credential statuses
 INSERT INTO statuses (organization_id, domain, code, name, color, is_default, sort_order)
 SELECT o.id, 'credential', t.code, t.name, t.color, t.is_default, t.sort_order
@@ -234,7 +222,6 @@ CROSS JOIN (VALUES
     ('expired', 'Expired', '#9CA3AF', false, 5)
 ) AS t(code, name, color, is_default, sort_order)
 ON CONFLICT DO NOTHING;
-
 -- Session talent statuses
 INSERT INTO statuses (organization_id, domain, code, name, color, is_default, sort_order)
 SELECT o.id, 'session_talent', t.code, t.name, t.color, t.is_default, t.sort_order

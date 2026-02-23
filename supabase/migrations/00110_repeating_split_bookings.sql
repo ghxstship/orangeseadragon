@@ -17,12 +17,10 @@ ALTER TABLE resource_bookings
     ADD COLUMN IF NOT EXISTS is_split BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN IF NOT EXISTS split_from_id UUID REFERENCES resource_bookings(id) ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS split_percentage NUMERIC(5,2);
-
 -- Index for recurring booking lookups
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_parent ON resource_bookings(parent_booking_id) WHERE parent_booking_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_split ON resource_bookings(split_from_id) WHERE split_from_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_recurring ON resource_bookings(is_recurring) WHERE is_recurring = true;
-
 -- Function: Expand a recurring booking into individual instances
 CREATE OR REPLACE FUNCTION expand_recurring_booking(p_booking_id UUID)
 RETURNS INT AS $$
@@ -85,7 +83,6 @@ BEGIN
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function: Split a booking into two parts at a given date
 CREATE OR REPLACE FUNCTION split_booking(
     p_booking_id UUID,

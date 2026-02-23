@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS venue_geofences (
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   created_by UUID REFERENCES auth.users(id)
 );
-
 -- Create time punches table
 CREATE TABLE IF NOT EXISTS time_punches (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -50,7 +49,6 @@ CREATE TABLE IF NOT EXISTS time_punches (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create time punch pairs view for calculating hours
 -- Extend existing time_entries table (originally from 00029_payroll_resources_time.sql)
 ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS organization_id UUID;
@@ -70,7 +68,6 @@ ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS regular_pay DECIMAL(10,2);
 ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS overtime_pay DECIMAL(10,2);
 ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS total_pay DECIMAL(10,2);
 ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS notes TEXT;
-
 -- Create break tracking table
 CREATE TABLE IF NOT EXISTS break_records (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -86,7 +83,6 @@ CREATE TABLE IF NOT EXISTS break_records (
   compliance_notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create overtime rules table
 CREATE TABLE IF NOT EXISTS overtime_rules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -103,7 +99,6 @@ CREATE TABLE IF NOT EXISTS overtime_rules (
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create indexes
 CREATE INDEX IF NOT EXISTS idx_venue_geofences_venue ON venue_geofences(venue_id);
 CREATE INDEX IF NOT EXISTS idx_venue_geofences_active ON venue_geofences(is_active) WHERE is_active = TRUE;
@@ -116,24 +111,20 @@ CREATE INDEX IF NOT EXISTS idx_time_entries_employee ON time_entries(employee_id
 CREATE INDEX IF NOT EXISTS idx_time_entries_event ON time_entries(event_id);
 CREATE INDEX IF NOT EXISTS idx_time_entries_dates ON time_entries(clock_in_time, clock_out_time);
 CREATE INDEX IF NOT EXISTS idx_break_records_entry ON break_records(time_entry_id);
-
 -- RLS policies
 ALTER TABLE venue_geofences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE time_punches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE time_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE break_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE overtime_rules ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view geofences for their tenant" ON venue_geofences;
 CREATE POLICY "Users can view geofences for their tenant"
   ON venue_geofences FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Managers can manage geofences" ON venue_geofences;
 CREATE POLICY "Managers can manage geofences"
   ON venue_geofences FOR ALL
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view their own time punches" ON time_punches;
 CREATE POLICY "Users can view their own time punches"
   ON time_punches FOR SELECT
@@ -144,7 +135,6 @@ CREATE POLICY "Users can view their own time punches"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "Users can create their own time punches" ON time_punches;
 CREATE POLICY "Users can create their own time punches"
   ON time_punches FOR INSERT
@@ -152,12 +142,10 @@ CREATE POLICY "Users can create their own time punches"
     organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid())
     AND employee_id IN (SELECT id FROM employee_profiles WHERE user_id = auth.uid())
   );
-
 DROP POLICY IF EXISTS "Managers can update time punches" ON time_punches;
 CREATE POLICY "Managers can update time punches"
   ON time_punches FOR UPDATE
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view their own time entries" ON time_entries;
 CREATE POLICY "Users can view their own time entries"
   ON time_entries FOR SELECT
@@ -168,22 +156,18 @@ CREATE POLICY "Users can view their own time entries"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "System can manage time entries" ON time_entries;
 CREATE POLICY "System can manage time entries"
   ON time_entries FOR ALL
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view break records" ON break_records;
 CREATE POLICY "Users can view break records"
   ON break_records FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view overtime rules" ON overtime_rules;
 CREATE POLICY "Users can view overtime rules"
   ON overtime_rules FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 -- Function to check if coordinates are within a geofence
 CREATE OR REPLACE FUNCTION is_within_geofence(
   p_latitude DECIMAL(10,8),
@@ -211,7 +195,6 @@ BEGIN
   RETURN v_distance <= v_geofence.radius_meters;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to get distance from nearest geofence
 CREATE OR REPLACE FUNCTION get_nearest_geofence(
   p_organization_id UUID,
@@ -240,7 +223,6 @@ BEGIN
   LIMIT 1;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to process a clock in punch
 CREATE OR REPLACE FUNCTION process_clock_in(
   p_employee_id UUID,
@@ -314,7 +296,6 @@ BEGIN
   RETURN v_punch_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to process a clock out punch
 CREATE OR REPLACE FUNCTION process_clock_out(
   p_employee_id UUID,
@@ -394,7 +375,6 @@ BEGIN
   RETURN v_punch_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Insert default overtime rule
 INSERT INTO overtime_rules (organization_id, name, description, is_default, is_active)
 SELECT 
@@ -405,7 +385,6 @@ SELECT
   TRUE
 FROM organizations
 ON CONFLICT DO NOTHING;
-
 COMMENT ON TABLE venue_geofences IS 'Geographic boundaries for venue-based time tracking';
 COMMENT ON TABLE time_punches IS 'Individual clock in/out and break punches with location data';
 COMMENT ON TABLE time_entries IS 'Aggregated time entries pairing clock in/out punches';

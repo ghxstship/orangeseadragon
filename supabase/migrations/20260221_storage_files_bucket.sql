@@ -18,27 +18,23 @@ VALUES (
   NULL      -- all MIME types allowed (validated at API layer)
 )
 ON CONFLICT (id) DO NOTHING;
-
 -- Anyone can read files (public bucket — access control via RLS on file_attachments table)
 DROP POLICY IF EXISTS "Public file read" ON storage.objects;
 CREATE POLICY "Public file read"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'files');
-
 -- Authenticated users can upload files
 DROP POLICY IF EXISTS "Authenticated users upload files" ON storage.objects;
 CREATE POLICY "Authenticated users upload files"
   ON storage.objects FOR INSERT
   TO authenticated
   WITH CHECK (bucket_id = 'files');
-
 -- Authenticated users can update their own files
 DROP POLICY IF EXISTS "Authenticated users update files" ON storage.objects;
 CREATE POLICY "Authenticated users update files"
   ON storage.objects FOR UPDATE
   TO authenticated
   USING (bucket_id = 'files');
-
 -- Authenticated users can delete files
 DROP POLICY IF EXISTS "Authenticated users delete files" ON storage.objects;
 CREATE POLICY "Authenticated users delete files"

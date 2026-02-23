@@ -43,13 +43,11 @@ CREATE TABLE IF NOT EXISTS addresses (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_addresses_org ON addresses(organization_id);
 CREATE INDEX IF NOT EXISTS idx_addresses_type ON addresses(address_type);
 CREATE INDEX IF NOT EXISTS idx_addresses_city ON addresses(city);
 CREATE INDEX IF NOT EXISTS idx_addresses_country ON addresses(country_code);
 CREATE INDEX IF NOT EXISTS idx_addresses_geo ON addresses(latitude, longitude) WHERE latitude IS NOT NULL;
-
 -- ============================================================================
 -- STEP 2: Add address_id columns to tables with inline addresses
 -- ============================================================================
@@ -65,7 +63,6 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_companies_address ON companies(address_id);
     END IF;
 END $$;
-
 -- Contacts table
 DO $$
 BEGIN
@@ -77,7 +74,6 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_contacts_address ON contacts(address_id);
     END IF;
 END $$;
-
 -- Venues table
 DO $$
 BEGIN
@@ -89,7 +85,6 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_venues_address ON venues(address_id);
     END IF;
 END $$;
-
 -- Locations table (warehouses, etc.)
 DO $$
 BEGIN
@@ -101,7 +96,6 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_locations_address ON locations(address_id);
     END IF;
 END $$;
-
 -- Events table
 DO $$
 BEGIN
@@ -113,7 +107,6 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_events_address ON events(address_id);
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 3: Create migration function to copy inline addresses
 -- ============================================================================
@@ -198,7 +191,6 @@ BEGIN
     END LOOP;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Run the migration (comment out if you want to run manually)
 -- SELECT migrate_inline_addresses();
 
@@ -241,13 +233,11 @@ SELECT
     created_at,
     updated_at
 FROM addresses;
-
 -- ============================================================================
 -- STEP 5: RLS Policies
 -- ============================================================================
 
 ALTER TABLE addresses ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view addresses in their organization" ON addresses;
 CREATE POLICY "Users can view addresses in their organization"
     ON addresses FOR SELECT
@@ -255,7 +245,6 @@ CREATE POLICY "Users can view addresses in their organization"
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can create addresses in their organization" ON addresses;
 CREATE POLICY "Users can create addresses in their organization"
     ON addresses FOR INSERT
@@ -263,7 +252,6 @@ CREATE POLICY "Users can create addresses in their organization"
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can update addresses in their organization" ON addresses;
 CREATE POLICY "Users can update addresses in their organization"
     ON addresses FOR UPDATE
@@ -271,7 +259,6 @@ CREATE POLICY "Users can update addresses in their organization"
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS "Users can delete addresses in their organization" ON addresses;
 CREATE POLICY "Users can delete addresses in their organization"
     ON addresses FOR DELETE
@@ -279,7 +266,6 @@ CREATE POLICY "Users can delete addresses in their organization"
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- STEP 6: Trigger for updated_at
 -- ============================================================================
@@ -289,7 +275,6 @@ CREATE TRIGGER set_addresses_updated_at
     BEFORE UPDATE ON addresses
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
-
 -- ============================================================================
 -- STEP 7: Comments
 -- ============================================================================

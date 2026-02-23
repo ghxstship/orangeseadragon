@@ -7,7 +7,6 @@
 INSERT INTO organizations (id, name, slug, description, website, email, phone) VALUES
 ('10000000-0000-0000-0000-000000000001', 'MMW Productions', 'mmw-productions', 'Miami Music Week 2026 Production Company', 'https://miamimusicweek.com', 'info@mmwproductions.com', '+1 (305) 555-0000')
 ON CONFLICT (id) DO NOTHING;
-
 -- Roles
 INSERT INTO roles (id, organization_id, name, slug, description, level, permissions, is_system) VALUES
 ('10000000-0000-0000-0001-000000000001', '10000000-0000-0000-0000-000000000001', 'Executive Producer', 'executive-producer', 'Overall event oversight and decision making', 100, '{"events": ["read", "write", "delete"], "finance": ["read", "write"], "talent": ["read", "write"]}', false),
@@ -19,7 +18,6 @@ INSERT INTO roles (id, organization_id, name, slug, description, level, permissi
 ('10000000-0000-0000-0001-000000000007', '10000000-0000-0000-0000-000000000001', 'Operations Lead', 'operations-lead', 'Logistics and operations', 60, '{"operations": ["read", "write"], "assets": ["read", "write"]}', false),
 ('10000000-0000-0000-0001-000000000008', '10000000-0000-0000-0000-000000000001', 'Crew Member', 'crew-member', 'General crew access', 20, '{"schedules": ["read"], "tasks": ["read", "write"]}', false)
 ON CONFLICT (id) DO NOTHING;
-
 -- Departments (no is_active column)
 INSERT INTO departments (id, organization_id, name, slug, description) VALUES
 ('10000000-0000-0000-0002-000000000001', '10000000-0000-0000-0000-000000000001', 'Executive', 'executive', 'Executive leadership and strategy'),
@@ -31,7 +29,6 @@ INSERT INTO departments (id, organization_id, name, slug, description) VALUES
 ('10000000-0000-0000-0002-000000000007', '10000000-0000-0000-0000-000000000001', 'Hospitality', 'hospitality', 'VIP services and hospitality'),
 ('10000000-0000-0000-0002-000000000008', '10000000-0000-0000-0000-000000000001', 'Technical', 'technical', 'Audio, video, lighting, and staging')
 ON CONFLICT (id) DO NOTHING;
-
 -- Positions
 INSERT INTO positions (id, organization_id, department_id, name, slug, description, level, is_active) VALUES
 ('10000000-0000-0000-0003-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0002-000000000001', 'CEO', 'ceo', 'Chief Executive Officer', 100, true),
@@ -43,7 +40,6 @@ INSERT INTO positions (id, organization_id, department_id, name, slug, descripti
 ('10000000-0000-0000-0003-000000000007', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0002-000000000006', 'Head of Operations', 'head-operations', 'Head of Operations', 90, true),
 ('10000000-0000-0000-0003-000000000008', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0002-000000000008', 'Technical Director', 'technical-director', 'Technical Director', 90, true)
 ON CONFLICT (id) DO NOTHING;
-
 -- Workspaces
 INSERT INTO workspaces (id, organization_id, name, slug, description, is_default) VALUES
 ('10000000-0000-0000-0004-000000000001', '10000000-0000-0000-0000-000000000001', 'MMW 2026 Main', 'mmw-2026-main', 'Primary workspace for Miami Music Week 2026', true),
@@ -52,7 +48,6 @@ INSERT INTO workspaces (id, organization_id, name, slug, description, is_default
 ('10000000-0000-0000-0004-000000000004', '10000000-0000-0000-0000-000000000001', 'Club Events', 'club-events-2026', 'Nightclub and venue events', false),
 ('10000000-0000-0000-0004-000000000005', '10000000-0000-0000-0000-000000000001', 'Pool Parties', 'pool-parties-2026', 'Daytime pool party events', false)
 ON CONFLICT (id) DO NOTHING;
-
 -- Venues
 INSERT INTO venues (id, organization_id, name, slug, venue_type, description, capacity, website, phone, email, contact_name, is_active) VALUES
 ('10000000-0000-0000-0005-000000000001', '10000000-0000-0000-0000-000000000001', 'Bayfront Park', 'bayfront-park', 'outdoor', 'Home of Ultra Music Festival - Downtown Miami waterfront park', 55000, 'https://ultra.com', '+1 (305) 555-0001', 'production@ultra.com', 'Ultra Production Team', true),
@@ -72,7 +67,6 @@ INSERT INTO venues (id, organization_id, name, slug, venue_type, description, ca
 ('10000000-0000-0000-0005-000000000015', '10000000-0000-0000-0000-000000000001', 'Faena Forum', 'faena-forum', 'indoor', 'Architectural landmark event space', 1000, 'https://faena.com', '+1 (305) 555-0015', 'events@faena.com', 'Faena Events', true),
 ('10000000-0000-0000-0005-000000000016', '10000000-0000-0000-0000-000000000001', 'Soho Beach House', 'soho-beach-house', 'hybrid', 'Members club with event spaces', 500, 'https://sohohouse.com', '+1 (305) 555-0016', 'events@sohohouse.com', 'Soho House Events', true)
 ON CONFLICT (id) DO NOTHING;
-
 -- Addresses for Venues
 INSERT INTO addresses (id, organization_id, label, address_type, street_line_1, city, state_province, postal_code, country, country_code, latitude, longitude, is_verified, is_active) VALUES
 ('10000000-0000-0000-0006-000000000001', '10000000-0000-0000-0000-000000000001', 'Bayfront Park', 'venue', '301 Biscayne Blvd', 'Miami', 'FL', '33132', 'United States', 'US', 25.7743, -80.1855, true, true),

@@ -23,7 +23,6 @@ CREATE TABLE IF NOT EXISTS budget_alert_rules (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_alert_rules_org ON budget_alert_rules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_budget_alert_rules_budget ON budget_alert_rules(budget_id);
 CREATE INDEX IF NOT EXISTS idx_budget_alert_rules_enabled ON budget_alert_rules(enabled) WHERE enabled = TRUE;

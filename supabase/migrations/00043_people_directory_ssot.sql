@@ -76,7 +76,6 @@ CREATE TABLE IF NOT EXISTS people_directory (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_people_directory_organization ON people_directory(organization_id);
 CREATE INDEX IF NOT EXISTS idx_people_directory_type ON people_directory(person_type);
@@ -89,7 +88,6 @@ CREATE INDEX IF NOT EXISTS idx_people_directory_tags ON people_directory USING G
 CREATE INDEX IF NOT EXISTS idx_people_directory_search ON people_directory USING GIN(
     to_tsvector('english', full_name || ' ' || COALESCE(email, '') || ' ' || COALESCE(company_name, ''))
 );
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert people directory entry
 -- ============================================================================
@@ -226,7 +224,6 @@ BEGIN
     RETURN v_person_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete people directory entries for entity
 -- ============================================================================
@@ -241,7 +238,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Organization Members → people_directory
 -- ============================================================================
@@ -335,12 +331,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_org_member_to_directory ON organization_members;
 CREATE TRIGGER trg_sync_org_member_to_directory
     AFTER INSERT OR UPDATE OR DELETE ON organization_members
     FOR EACH ROW EXECUTE FUNCTION sync_org_member_to_directory();
-
 -- ============================================================================
 -- TRIGGER: Contacts → people_directory
 -- ============================================================================
@@ -390,12 +384,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_contact_to_directory ON contacts;
 CREATE TRIGGER trg_sync_contact_to_directory
     AFTER INSERT OR UPDATE OR DELETE ON contacts
     FOR EACH ROW EXECUTE FUNCTION sync_contact_to_directory();
-
 -- ============================================================================
 -- TRIGGER: Talent Profiles → people_directory
 -- ============================================================================
@@ -434,25 +426,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_talent_to_directory ON talent_profiles;
 CREATE TRIGGER trg_sync_talent_to_directory
     AFTER INSERT OR UPDATE OR DELETE ON talent_profiles
     FOR EACH ROW EXECUTE FUNCTION sync_talent_to_directory();
-
 -- ============================================================================
 -- RLS POLICIES FOR PEOPLE_DIRECTORY
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE people_directory ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS people_directory_select_policy ON people_directory;
 DROP POLICY IF EXISTS people_directory_insert_policy ON people_directory;
 DROP POLICY IF EXISTS people_directory_update_policy ON people_directory;
 DROP POLICY IF EXISTS people_directory_delete_policy ON people_directory;
-
 -- SELECT: Users can see people based on organization membership
 CREATE POLICY people_directory_select_policy ON people_directory
 FOR SELECT USING (
@@ -465,7 +453,6 @@ FOR SELECT USING (
         OR visibility = 'team'
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY people_directory_insert_policy ON people_directory
 FOR INSERT WITH CHECK (
@@ -473,7 +460,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY people_directory_update_policy ON people_directory
 FOR UPDATE USING (
@@ -481,7 +467,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY people_directory_delete_policy ON people_directory
 FOR DELETE USING (
@@ -489,7 +474,6 @@ FOR DELETE USING (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing organization members
 -- ============================================================================
@@ -524,7 +508,6 @@ LEFT JOIN departments d ON d.id = om.department_id
 LEFT JOIN positions p ON p.id = om.position_id
 WHERE om.status IN ('active', 'invited')
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill contacts
 INSERT INTO people_directory (
     organization_id, person_type, entity_type, entity_id,
@@ -565,7 +548,6 @@ FROM contacts c
 LEFT JOIN companies co ON co.id = c.company_id
 WHERE c.is_active = TRUE
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill talent profiles
 INSERT INTO people_directory (
     organization_id, person_type, entity_type, entity_id,
@@ -593,7 +575,6 @@ SELECT
     NOW()
 FROM talent_profiles tp
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

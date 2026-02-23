@@ -7,6 +7,12 @@
  * - Employee Profiles (HR data extending users)
  * - Training System (programs, assignments, sessions)
  * - Performance Reviews
+ *
+ * NOTE: Status type aliases (EmploymentStatus, TrainingAssignmentStatus, etc.)
+ * in this file are retained for DB row typing only. For UI display logic
+ * (labels, colors, icons), use schema-derived utilities:
+ *
+ *   import { getStatusDisplayMap } from '@/lib/schema-engine';
  */
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -5,10 +5,13 @@
 
 -- Create certification types table
 -- Extend existing certification_types table (originally from 00004_workforce.sql)
-ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS category VARCHAR(100); -- 'safety', 'technical', 'legal', 'medical', 'equipment';
+ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS category VARCHAR(100);
+-- 'safety', 'technical', 'legal', 'medical', 'equipment';
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS is_required_for_hire BOOLEAN DEFAULT FALSE;
-ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS required_for_positions UUID[]; -- position_type_ids that require this cert;
-ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS required_for_departments UUID[]; -- department_ids that require this cert;
+ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS required_for_positions UUID[];
+-- position_type_ids that require this cert;
+ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS required_for_departments UUID[];
+-- department_ids that require this cert;
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS renewal_reminder_days INTEGER DEFAULT 30;
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS second_reminder_days INTEGER DEFAULT 7;
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS allows_grace_period BOOLEAN DEFAULT FALSE;
@@ -16,7 +19,6 @@ ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS grace_period_days INTEG
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS external_verification_url TEXT;
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
 ALTER TABLE certification_types ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 -- Create employee certifications table
 CREATE TABLE IF NOT EXISTS employee_certifications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -40,7 +42,6 @@ CREATE TABLE IF NOT EXISTS employee_certifications (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create certification alerts table
 CREATE TABLE IF NOT EXISTS certification_alerts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -60,7 +61,6 @@ CREATE TABLE IF NOT EXISTS certification_alerts (
   notification_sent_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create certification renewal requests table
 CREATE TABLE IF NOT EXISTS certification_renewals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -78,7 +78,6 @@ CREATE TABLE IF NOT EXISTS certification_renewals (
   review_notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create indexes
 CREATE INDEX IF NOT EXISTS idx_certification_types_tenant ON certification_types(organization_id);
 CREATE INDEX IF NOT EXISTS idx_certification_types_category ON certification_types(category);
@@ -89,23 +88,19 @@ CREATE INDEX IF NOT EXISTS idx_employee_certifications_status ON employee_certif
 CREATE INDEX IF NOT EXISTS idx_certification_alerts_employee ON certification_alerts(employee_id);
 CREATE INDEX IF NOT EXISTS idx_certification_alerts_unresolved ON certification_alerts(is_resolved) WHERE is_resolved = FALSE;
 CREATE INDEX IF NOT EXISTS idx_certification_alerts_date ON certification_alerts(alert_date);
-
 -- RLS policies
 ALTER TABLE certification_types ENABLE ROW LEVEL SECURITY;
 ALTER TABLE employee_certifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE certification_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE certification_renewals ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view certification types for their tenant" ON certification_types;
 CREATE POLICY "Users can view certification types for their tenant"
   ON certification_types FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Admins can manage certification types" ON certification_types;
 CREATE POLICY "Admins can manage certification types"
   ON certification_types FOR ALL
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view their own certifications" ON employee_certifications;
 CREATE POLICY "Users can view their own certifications"
   ON employee_certifications FOR SELECT
@@ -116,7 +111,6 @@ CREATE POLICY "Users can view their own certifications"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "Users can manage their own certifications" ON employee_certifications;
 CREATE POLICY "Users can manage their own certifications"
   ON employee_certifications FOR INSERT
@@ -124,12 +118,10 @@ CREATE POLICY "Users can manage their own certifications"
     organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid())
     AND employee_id IN (SELECT id FROM employee_profiles WHERE user_id = auth.uid())
   );
-
 DROP POLICY IF EXISTS "Managers can update certifications" ON employee_certifications;
 CREATE POLICY "Managers can update certifications"
   ON employee_certifications FOR UPDATE
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view their own alerts" ON certification_alerts;
 CREATE POLICY "Users can view their own alerts"
   ON certification_alerts FOR SELECT
@@ -140,17 +132,14 @@ CREATE POLICY "Users can view their own alerts"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "Users can view their own renewals" ON certification_renewals;
 CREATE POLICY "Users can view their own renewals"
   ON certification_renewals FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can submit renewals" ON certification_renewals;
 CREATE POLICY "Users can submit renewals"
   ON certification_renewals FOR INSERT
   WITH CHECK (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 -- Function to check and update certification status
 CREATE OR REPLACE FUNCTION update_certification_status()
 RETURNS TRIGGER AS $$
@@ -171,13 +160,11 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_certification_status ON employee_certifications;
 CREATE TRIGGER trg_certification_status
   BEFORE INSERT OR UPDATE OF expiry_date ON employee_certifications
   FOR EACH ROW
   EXECUTE FUNCTION update_certification_status();
-
 -- Function to generate certification alerts
 CREATE OR REPLACE FUNCTION generate_certification_alerts()
 RETURNS INTEGER AS $$
@@ -240,7 +227,6 @@ BEGIN
   RETURN v_count;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to check if employee has required certifications
 CREATE OR REPLACE FUNCTION check_employee_certifications(
   p_employee_id UUID,
@@ -277,7 +263,6 @@ BEGIN
   ORDER BY ct.name;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Insert common certification types
 INSERT INTO certification_types (organization_id, name, slug, description, category, validity_months, renewal_reminder_days)
 SELECT 
@@ -302,7 +287,6 @@ CROSS JOIN (VALUES
   ('Security License', 'security-license', 'State security guard license', 'legal', 12, 90)
 ) AS c(name, slug, description, category, validity_months, renewal_reminder_days)
 ON CONFLICT DO NOTHING;
-
 COMMENT ON TABLE certification_types IS 'Types of certifications and licenses that can be tracked';
 COMMENT ON TABLE employee_certifications IS 'Employee certification records with expiry tracking';
 COMMENT ON TABLE certification_alerts IS 'Alerts for expiring or missing certifications';

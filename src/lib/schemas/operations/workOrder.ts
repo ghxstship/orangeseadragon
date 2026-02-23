@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const workOrderSchema = defineSchema({
   identity: {
@@ -271,6 +272,7 @@ export const workOrderSchema = defineSchema({
   actions: {
     row: [
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (record: any) => `/operations/work-orders/${record.id}` } },
+      generateReportAction('work_order'),
     ],
     bulk: [],
     global: [

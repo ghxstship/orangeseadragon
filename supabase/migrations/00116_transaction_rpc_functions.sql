@@ -162,11 +162,8 @@ BEGIN
   );
 END;
 $$;
-
 -- Grant execute to authenticated users (RLS on underlying tables still applies via SECURITY DEFINER)
 GRANT EXECUTE ON FUNCTION public.convert_deal_to_project(UUID, UUID, TEXT, BOOLEAN, UUID) TO authenticated;
-
-
 -- ============================================================================
 -- 2. submit_expense_for_approval
 -- Atomically: validate expense, update status, create approval request,
@@ -254,5 +251,4 @@ BEGIN
   );
 END;
 $$;
-
 GRANT EXECUTE ON FUNCTION public.submit_expense_for_approval(UUID, UUID) TO authenticated;

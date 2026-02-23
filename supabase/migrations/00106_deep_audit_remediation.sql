@@ -12,64 +12,50 @@ ALTER TABLE billing_invoice_items
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
-
 ALTER TABLE budget_categories
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 ALTER TABLE budget_line_items
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 ALTER TABLE budget_vs_actual
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
-
 ALTER TABLE event_budgets
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
-
 ALTER TABLE invoice_line_items
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 ALTER TABLE payment_attempts
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
-
 ALTER TABLE payment_methods
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 ALTER TABLE project_budgets
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id),
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
-
 ALTER TABLE rate_card_items
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 ALTER TABLE rate_cards
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 -- rate_cards_unified is a view, not a table — skipping ALTER
 
 ALTER TABLE recurring_invoices
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD',
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 -- service_rate_card_items is a view, not a table — skipping ALTER
 -- ALTER TABLE service_rate_card_items...
 
 ALTER TABLE settlements
   ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'USD';
-
 ALTER TABLE billing_invoices
   ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES auth.users(id);
-
 -- workforce_rate_card_items is a view, not a table — skipping ALTER
 -- ALTER TABLE workforce_rate_card_items...
 
@@ -127,7 +113,6 @@ ALTER TABLE thread_participants ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ 
 ALTER TABLE training_enrollments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
 ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
 ALTER TABLE vendor_contacts ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT now();
-
 -- ============================================================
 -- 3. AUTO-UPDATE TRIGGERS for updated_at
 -- Per spec: updated_at must auto-update on row modification
@@ -140,7 +125,6 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Create triggers for all tables that received updated_at in this migration
 DO $$
 DECLARE
@@ -170,7 +154,6 @@ BEGIN
   END LOOP;
 END;
 $$;
-
 -- ============================================================
 -- 4. FINANCIAL AUDIT HISTORY TABLES
 -- Per spec: Financial tables require immutable history for compliance
@@ -187,7 +170,6 @@ CREATE TABLE IF NOT EXISTS billing_invoice_items_history (
   old_data JSONB,
   new_data JSONB
 );
-
 CREATE TABLE IF NOT EXISTS budget_line_items_history (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   budget_line_item_id UUID NOT NULL,
@@ -197,7 +179,6 @@ CREATE TABLE IF NOT EXISTS budget_line_items_history (
   old_data JSONB,
   new_data JSONB
 );
-
 CREATE TABLE IF NOT EXISTS payment_attempts_history (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   payment_attempt_id UUID NOT NULL,
@@ -207,7 +188,6 @@ CREATE TABLE IF NOT EXISTS payment_attempts_history (
   old_data JSONB,
   new_data JSONB
 );
-
 CREATE TABLE IF NOT EXISTS settlements_history (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   settlement_id UUID NOT NULL,
@@ -217,7 +197,6 @@ CREATE TABLE IF NOT EXISTS settlements_history (
   old_data JSONB,
   new_data JSONB
 );
-
 CREATE TABLE IF NOT EXISTS recurring_invoices_history (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   recurring_invoice_id UUID NOT NULL,
@@ -227,7 +206,6 @@ CREATE TABLE IF NOT EXISTS recurring_invoices_history (
   old_data JSONB,
   new_data JSONB
 );
-
 -- History triggers
 CREATE OR REPLACE FUNCTION log_financial_history()
 RETURNS TRIGGER AS $$
@@ -256,7 +234,6 @@ BEGIN
   END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Apply history triggers to financial tables
 DO $$
 DECLARE
@@ -274,7 +251,6 @@ BEGIN
   END LOOP;
 END;
 $$;
-
 -- ============================================================
 -- 5. RLS ON NEW HISTORY TABLES
 -- ============================================================
@@ -284,33 +260,27 @@ ALTER TABLE budget_line_items_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE payment_attempts_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE settlements_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recurring_invoices_history ENABLE ROW LEVEL SECURITY;
-
 -- History tables are read-only for authenticated users (writes via trigger only)
 DROP POLICY IF EXISTS "History tables are read-only for authenticated users" ON billing_invoice_items_history;
 CREATE POLICY "History tables are read-only for authenticated users"
   ON billing_invoice_items_history FOR SELECT TO authenticated
   USING (true);
-
 DROP POLICY IF EXISTS "History tables are read-only for authenticated users" ON budget_line_items_history;
 CREATE POLICY "History tables are read-only for authenticated users"
   ON budget_line_items_history FOR SELECT TO authenticated
   USING (true);
-
 DROP POLICY IF EXISTS "History tables are read-only for authenticated users" ON payment_attempts_history;
 CREATE POLICY "History tables are read-only for authenticated users"
   ON payment_attempts_history FOR SELECT TO authenticated
   USING (true);
-
 DROP POLICY IF EXISTS "History tables are read-only for authenticated users" ON settlements_history;
 CREATE POLICY "History tables are read-only for authenticated users"
   ON settlements_history FOR SELECT TO authenticated
   USING (true);
-
 DROP POLICY IF EXISTS "History tables are read-only for authenticated users" ON recurring_invoices_history;
 CREATE POLICY "History tables are read-only for authenticated users"
   ON recurring_invoices_history FOR SELECT TO authenticated
   USING (true);
-
 -- ============================================================
 -- 6. INDEXES on new columns
 -- ============================================================
@@ -320,7 +290,6 @@ CREATE INDEX IF NOT EXISTS idx_budget_line_items_currency ON budget_line_items(c
 CREATE INDEX IF NOT EXISTS idx_invoice_line_items_currency ON invoice_line_items(currency);
 CREATE INDEX IF NOT EXISTS idx_settlements_currency ON settlements(currency);
 CREATE INDEX IF NOT EXISTS idx_recurring_invoices_currency ON recurring_invoices(currency);
-
 -- History table indexes for lookups
 CREATE INDEX IF NOT EXISTS idx_billing_invoice_items_history_item ON billing_invoice_items_history(billing_invoice_item_id);
 CREATE INDEX IF NOT EXISTS idx_budget_line_items_history_item ON budget_line_items_history(budget_line_item_id);

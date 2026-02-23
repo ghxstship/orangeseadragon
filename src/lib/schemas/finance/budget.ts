@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * BUDGET ENTITY SCHEMA (SSOT)
@@ -485,6 +486,7 @@ export const budgetSchema = defineSchema({
       { key: 'edit', label: 'Edit', handler: { type: 'navigate', path: (r: Record<string, unknown>) => `/finance/budgets/${r.id}/edit` } },
       { key: 'duplicate', label: 'Duplicate', handler: { type: 'function', fn: () => {} } },
       { key: 'approve', label: 'Approve', variant: 'primary', handler: { type: 'api', endpoint: '/api/budgets/{id}/approve', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending_approval' },
+      generateReportAction('budget'),
     ],
     bulk: [
       { key: 'approve', label: 'Approve Selected', handler: { type: 'api', endpoint: '/api/budgets/bulk-approve', method: 'POST' } },

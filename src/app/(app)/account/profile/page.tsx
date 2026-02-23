@@ -3,7 +3,6 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { SettingsTemplate, SettingsTab } from '@/components/templates/SettingsTemplate';
-import { createClient } from '@/lib/supabase/client';
 
 const profileTabs: SettingsTab[] = [
   {
@@ -133,42 +132,15 @@ export default function ProfileSettingsPage() {
   }, [searchParams]);
 
   const handleSave = async (data: Record<string, unknown>) => {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error('Not authenticated');
-
-    const firstName = typeof data.firstName === 'string' ? data.firstName.trim() : '';
-    const lastName = typeof data.lastName === 'string' ? data.lastName.trim() : '';
-    const fullName = [firstName, lastName].filter(Boolean).join(' ');
-    const avatarUrl = typeof data.avatar === 'string' ? data.avatar.trim() : '';
-    const jobTitle = typeof data.jobTitle === 'string' ? data.jobTitle.trim() : '';
-    const bio = typeof data.bio === 'string' ? data.bio.trim() : '';
-    const phone = typeof data.phone === 'string' ? data.phone.trim() : '';
-
-    await supabase.auth.updateUser({
-      data: {
-        full_name: fullName || undefined,
-        job_title: jobTitle || undefined,
-        bio: bio || undefined,
-        phone: phone || undefined,
-        theme: data.theme || undefined,
-        timezone: data.timezone || undefined,
-        date_format: data.date_format || undefined,
-      },
+    const res = await fetch('/api/account/profile', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
     });
-
-    await supabase
-      .from('users')
-      .update({
-        full_name: fullName || undefined,
-        first_name: firstName || null,
-        last_name: lastName || null,
-        job_title: jobTitle || null,
-        bio: bio || null,
-        phone: phone || null,
-        avatar_url: avatarUrl || null,
-      })
-      .eq('id', user.id);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Failed to save profile' }));
+      throw new Error(err.error || 'Failed to save profile');
+    }
   };
 
   return (

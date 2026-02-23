@@ -24,17 +24,14 @@ CREATE TABLE IF NOT EXISTS entity_activity_logs (
     metadata JSONB,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 -- Indexes for efficient querying
 CREATE INDEX IF NOT EXISTS idx_entity_activity_logs_org ON entity_activity_logs(organization_id);
 CREATE INDEX IF NOT EXISTS idx_entity_activity_logs_entity ON entity_activity_logs(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_entity_activity_logs_user ON entity_activity_logs(user_id);
 CREATE INDEX IF NOT EXISTS idx_entity_activity_logs_created ON entity_activity_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_entity_activity_logs_org_created ON entity_activity_logs(organization_id, created_at DESC);
-
 -- Enable RLS
 ALTER TABLE entity_activity_logs ENABLE ROW LEVEL SECURITY;
-
 -- RLS Policies
 DROP POLICY IF EXISTS "Users can view activity logs in their organization" ON entity_activity_logs;
 CREATE POLICY "Users can view activity logs in their organization"
@@ -45,7 +42,6 @@ CREATE POLICY "Users can view activity logs in their organization"
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 DROP POLICY IF EXISTS "Users can create activity logs in their organization" ON entity_activity_logs;
 CREATE POLICY "Users can create activity logs in their organization"
     ON entity_activity_logs FOR INSERT
@@ -55,10 +51,8 @@ CREATE POLICY "Users can create activity logs in their organization"
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 -- Enable realtime
 ALTER PUBLICATION supabase_realtime ADD TABLE entity_activity_logs;
-
 -- ============================================================================
 -- ENTITY COMMENTS
 -- Polymorphic comments that can be attached to any entity
@@ -72,10 +66,8 @@ CREATE INDEX IF NOT EXISTS idx_entity_comments_entity ON entity_comments(entity_
 CREATE INDEX IF NOT EXISTS idx_entity_comments_parent ON entity_comments(parent_id);
 CREATE INDEX IF NOT EXISTS idx_entity_comments_author ON entity_comments(author_id);
 CREATE INDEX IF NOT EXISTS idx_entity_comments_created ON entity_comments(created_at);
-
 -- Enable RLS
 ALTER TABLE entity_comments ENABLE ROW LEVEL SECURITY;
-
 -- RLS Policies
 DROP POLICY IF EXISTS "Users can view comments in their organization" ON entity_comments;
 CREATE POLICY "Users can view comments in their organization"
@@ -86,7 +78,6 @@ CREATE POLICY "Users can view comments in their organization"
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 DROP POLICY IF EXISTS "Users can create comments in their organization" ON entity_comments;
 CREATE POLICY "Users can create comments in their organization"
     ON entity_comments FOR INSERT
@@ -97,21 +88,17 @@ CREATE POLICY "Users can create comments in their organization"
         )
         AND author_id = auth.uid()
     );
-
 DROP POLICY IF EXISTS "Users can update their own comments" ON entity_comments;
 CREATE POLICY "Users can update their own comments"
     ON entity_comments FOR UPDATE
     USING (author_id = auth.uid())
     WITH CHECK (author_id = auth.uid());
-
 DROP POLICY IF EXISTS "Users can delete their own comments" ON entity_comments;
 CREATE POLICY "Users can delete their own comments"
     ON entity_comments FOR DELETE
     USING (author_id = auth.uid());
-
 -- Enable realtime
 ALTER PUBLICATION supabase_realtime ADD TABLE entity_comments;
-
 -- ============================================================================
 -- COMMENT MENTIONS (Junction table for efficient mention queries)
 -- ============================================================================
@@ -123,13 +110,10 @@ CREATE TABLE IF NOT EXISTS comment_mentions (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE(comment_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_comment_mentions_user ON comment_mentions(user_id);
 CREATE INDEX IF NOT EXISTS idx_comment_mentions_comment ON comment_mentions(comment_id);
-
 -- Enable RLS
 ALTER TABLE comment_mentions ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view mentions in their organization" ON comment_mentions;
 CREATE POLICY "Users can view mentions in their organization"
     ON comment_mentions FOR SELECT
@@ -141,7 +125,6 @@ CREATE POLICY "Users can view mentions in their organization"
             )
         )
     );
-
 -- ============================================================================
 -- RUNSHEET TABLES (for Show Calling feature)
 -- ============================================================================
@@ -153,7 +136,6 @@ ALTER TABLE runsheets ADD COLUMN IF NOT EXISTS actual_start TIMESTAMPTZ;
 ALTER TABLE runsheets ADD COLUMN IF NOT EXISTS scheduled_end TIMESTAMPTZ;
 ALTER TABLE runsheets ADD COLUMN IF NOT EXISTS actual_end TIMESTAMPTZ;
 ALTER TABLE runsheets ADD COLUMN IF NOT EXISTS notes TEXT;
-
 -- Runsheet Items (cues, segments, breaks)
 -- Extend existing runsheet_items table (originally from 00002_events_production.sql)
 ALTER TABLE runsheet_items ADD COLUMN IF NOT EXISTS item_order INTEGER;
@@ -168,15 +150,12 @@ ALTER TABLE runsheet_items ADD COLUMN IF NOT EXISTS color TEXT;
 ALTER TABLE runsheet_items ADD COLUMN IF NOT EXISTS icon TEXT;
 ALTER TABLE runsheet_items ADD COLUMN IF NOT EXISTS assigned_to UUID[] DEFAULT '{}';
 ALTER TABLE runsheet_items ADD COLUMN IF NOT EXISTS cue_number TEXT;
-
 CREATE INDEX IF NOT EXISTS idx_runsheet_items_runsheet ON runsheet_items(runsheet_id);
 CREATE INDEX IF NOT EXISTS idx_runsheet_items_order ON runsheet_items(runsheet_id, item_order);
 CREATE INDEX IF NOT EXISTS idx_runsheet_items_status ON runsheet_items(status);
-
 -- Enable RLS
 ALTER TABLE runsheets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE runsheet_items ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view runsheets in their organization" ON runsheets;
 CREATE POLICY "Users can view runsheets in their organization"
     ON runsheets FOR SELECT
@@ -186,7 +165,6 @@ CREATE POLICY "Users can view runsheets in their organization"
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 DROP POLICY IF EXISTS "Users can manage runsheets in their organization" ON runsheets;
 CREATE POLICY "Users can manage runsheets in their organization"
     ON runsheets FOR ALL
@@ -196,7 +174,6 @@ CREATE POLICY "Users can manage runsheets in their organization"
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 DROP POLICY IF EXISTS "Users can view runsheet items in their organization" ON runsheet_items;
 CREATE POLICY "Users can view runsheet items in their organization"
     ON runsheet_items FOR SELECT
@@ -208,7 +185,6 @@ CREATE POLICY "Users can view runsheet items in their organization"
             )
         )
     );
-
 DROP POLICY IF EXISTS "Users can manage runsheet items in their organization" ON runsheet_items;
 CREATE POLICY "Users can manage runsheet items in their organization"
     ON runsheet_items FOR ALL
@@ -220,24 +196,19 @@ CREATE POLICY "Users can manage runsheet items in their organization"
             )
         )
     );
-
 -- Enable realtime for runsheets
 ALTER PUBLICATION supabase_realtime ADD TABLE runsheets;
 ALTER PUBLICATION supabase_realtime ADD TABLE runsheet_items;
-
 -- ============================================================================
 -- SHOW CALL LOG (for live show calling history)
 -- ============================================================================
 
 -- Extend existing show_call_logs table (originally from 00104_show_call_logs_notification_rules.sql)
 ALTER TABLE show_call_logs ADD COLUMN IF NOT EXISTS metadata JSONB;
-
 CREATE INDEX IF NOT EXISTS idx_show_call_logs_runsheet ON show_call_logs(runsheet_id);
 CREATE INDEX IF NOT EXISTS idx_show_call_logs_timestamp ON show_call_logs(timestamp);
-
 -- Enable RLS
 ALTER TABLE show_call_logs ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view show call logs in their organization" ON show_call_logs;
 CREATE POLICY "Users can view show call logs in their organization"
     ON show_call_logs FOR SELECT
@@ -249,7 +220,6 @@ CREATE POLICY "Users can view show call logs in their organization"
             )
         )
     );
-
 DROP POLICY IF EXISTS "Users can create show call logs" ON show_call_logs;
 CREATE POLICY "Users can create show call logs"
     ON show_call_logs FOR INSERT
@@ -261,10 +231,8 @@ CREATE POLICY "Users can create show call logs"
             )
         )
     );
-
 -- Enable realtime
 ALTER PUBLICATION supabase_realtime ADD TABLE show_call_logs;
-
 -- ============================================================================
 -- EVENT TEMPLATES (for cloning)
 -- ============================================================================
@@ -287,9 +255,7 @@ BEGIN
         ALTER TABLE events ADD COLUMN IF NOT EXISTS template_name TEXT;
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_events_template ON events(is_template) WHERE is_template = TRUE;
-
 -- ============================================================================
 -- NOTIFICATION RULES (for expiration alerts)
 -- ============================================================================
@@ -299,14 +265,11 @@ ALTER TABLE notification_rules ADD COLUMN IF NOT EXISTS name TEXT;
 ALTER TABLE notification_rules ADD COLUMN IF NOT EXISTS description TEXT;
 ALTER TABLE notification_rules ADD COLUMN IF NOT EXISTS trigger_config JSONB DEFAULT '{}';
 ALTER TABLE notification_rules ADD COLUMN IF NOT EXISTS created_by UUID;
-
 CREATE INDEX IF NOT EXISTS idx_notification_rules_org ON notification_rules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_notification_rules_entity ON notification_rules(entity_type);
 CREATE INDEX IF NOT EXISTS idx_notification_rules_active ON notification_rules(is_active) WHERE is_active = TRUE;
-
 -- Enable RLS
 ALTER TABLE notification_rules ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view notification rules in their organization" ON notification_rules;
 CREATE POLICY "Users can view notification rules in their organization"
     ON notification_rules FOR SELECT
@@ -316,7 +279,6 @@ CREATE POLICY "Users can view notification rules in their organization"
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 DROP POLICY IF EXISTS "Admins can manage notification rules" ON notification_rules;
 CREATE POLICY "Admins can manage notification rules"
     ON notification_rules FOR ALL
@@ -329,7 +291,6 @@ CREATE POLICY "Admins can manage notification rules"
             AND r.slug IN ('owner', 'admin')
         )
     );
-
 -- ============================================================================
 -- FUNCTIONS
 -- ============================================================================
@@ -395,7 +356,6 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Apply activity logging triggers to production entities
 DO $$
 DECLARE
@@ -417,7 +377,6 @@ BEGIN
         END IF;
     END LOOP;
 END $$;
-
 -- Function to check for expiring items and create notifications
 CREATE OR REPLACE FUNCTION check_expiring_items()
 RETURNS void AS $$
@@ -454,7 +413,6 @@ BEGIN
     END LOOP;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Schedule the expiration check (requires pg_cron extension)
 -- SELECT cron.schedule('check-expiring-items', '0 9 * * *', 'SELECT check_expiring_items()');
 

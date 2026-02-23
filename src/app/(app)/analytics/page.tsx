@@ -23,6 +23,7 @@ const sections = [
     title: 'Reports',
     items: [
       { icon: FileText, label: 'Report Library', description: 'Pre-built and custom reports across all modules', href: '/analytics/reports' },
+      { icon: BarChart3, label: 'Report Template Catalog', description: 'Browse 197 report templates across 12 departments', href: '/analytics/reports/templates/catalog' },
       { icon: BarChart3, label: 'Report Builder', description: 'Create custom reports with drag-and-drop fields', href: '/analytics/reports/builder' },
       { icon: Clock, label: 'Scheduled Reports', description: 'Automate report delivery on a recurring schedule', href: '/analytics/scheduled' },
     ],

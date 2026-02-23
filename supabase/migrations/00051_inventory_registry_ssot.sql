@@ -81,7 +81,6 @@ CREATE TABLE IF NOT EXISTS inventory_registry (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_inventory_registry_organization ON inventory_registry(organization_id);
 CREATE INDEX IF NOT EXISTS idx_inventory_registry_type ON inventory_registry(item_type);
@@ -96,7 +95,6 @@ CREATE INDEX IF NOT EXISTS idx_inventory_registry_maintenance ON inventory_regis
 CREATE INDEX IF NOT EXISTS idx_inventory_registry_search ON inventory_registry USING GIN(
     to_tsvector('english', name || ' ' || COALESCE(sku, '') || ' ' || COALESCE(serial_number, ''))
 );
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert inventory registry entry
 -- ============================================================================
@@ -242,7 +240,6 @@ BEGIN
     RETURN v_registry_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete inventory registry entry
 -- ============================================================================
@@ -257,7 +254,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Assets → inventory_registry
 -- ============================================================================
@@ -329,12 +325,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_asset_to_inventory ON assets;
 CREATE TRIGGER trg_sync_asset_to_inventory
     AFTER INSERT OR UPDATE OR DELETE ON assets
     FOR EACH ROW EXECUTE FUNCTION sync_asset_to_inventory();
-
 -- ============================================================================
 -- TRIGGER: Asset Kits → inventory_registry
 -- ============================================================================
@@ -387,12 +381,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_asset_kit_to_inventory ON asset_kits;
 CREATE TRIGGER trg_sync_asset_kit_to_inventory
     AFTER INSERT OR UPDATE OR DELETE ON asset_kits
     FOR EACH ROW EXECUTE FUNCTION sync_asset_kit_to_inventory();
-
 -- ============================================================================
 -- TRIGGER: Asset Check Actions → Update inventory_registry holder
 -- ============================================================================
@@ -426,25 +418,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_check_action_to_inventory ON asset_check_actions;
 CREATE TRIGGER trg_sync_check_action_to_inventory
     AFTER INSERT ON asset_check_actions
     FOR EACH ROW EXECUTE FUNCTION sync_check_action_to_inventory();
-
 -- ============================================================================
 -- RLS POLICIES FOR INVENTORY_REGISTRY
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE inventory_registry ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS inventory_registry_select_policy ON inventory_registry;
 DROP POLICY IF EXISTS inventory_registry_insert_policy ON inventory_registry;
 DROP POLICY IF EXISTS inventory_registry_update_policy ON inventory_registry;
 DROP POLICY IF EXISTS inventory_registry_delete_policy ON inventory_registry;
-
 -- SELECT: Users can see inventory based on organization membership
 CREATE POLICY inventory_registry_select_policy ON inventory_registry
 FOR SELECT USING (
@@ -457,7 +445,6 @@ FOR SELECT USING (
         OR visibility = 'team'
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY inventory_registry_insert_policy ON inventory_registry
 FOR INSERT WITH CHECK (
@@ -465,7 +452,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY inventory_registry_update_policy ON inventory_registry
 FOR UPDATE USING (
@@ -473,7 +459,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY inventory_registry_delete_policy ON inventory_registry
 FOR DELETE USING (
@@ -481,7 +466,6 @@ FOR DELETE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing assets
 -- ============================================================================
@@ -525,7 +509,6 @@ LEFT JOIN asset_categories ac ON ac.id = a.category_id
 LEFT JOIN locations l ON l.id = a.location_id
 WHERE a.deleted_at IS NULL
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill asset kits
 INSERT INTO inventory_registry (
     organization_id, item_type, entity_type, entity_id,
@@ -565,7 +548,6 @@ LEFT JOIN LATERAL (
     WHERE aki.kit_id = ak.id
 ) kit_stats ON TRUE
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

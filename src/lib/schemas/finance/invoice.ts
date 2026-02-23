@@ -1,4 +1,6 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateDocumentAction } from '@/lib/document-templates/schema-action-binding';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * INVOICE ENTITY SCHEMA (SSOT)
@@ -404,6 +406,8 @@ export const invoiceSchema = defineSchema({
       { key: 'receipt', label: 'Receipt', handler: { type: 'api', endpoint: '/api/invoices/{id}/receipt', method: 'GET' }, condition: (r: Record<string, unknown>) => r.status === 'paid' },
       { key: 'export', label: 'Export', handler: { type: 'api', endpoint: '/api/invoices/{id}/export', method: 'GET' } },
       { key: 'create-credit-note', label: 'Create Credit Note', handler: { type: 'function', fn: () => {} }, condition: (r: Record<string, unknown>) => r.status === 'paid' },
+      generateDocumentAction('invoice'),
+      generateReportAction('invoice'),
     ],
     bulk: [
       { key: 'send', label: 'Send Selected', handler: { type: 'api', endpoint: '/api/invoices/bulk-send', method: 'POST' } },

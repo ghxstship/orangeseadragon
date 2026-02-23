@@ -36,10 +36,8 @@ CREATE TABLE IF NOT EXISTS enrichment_providers (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_enrichment_providers_organization ON enrichment_providers(organization_id);
 CREATE INDEX IF NOT EXISTS idx_enrichment_providers_active ON enrichment_providers(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- ENRICHMENT RESULTS (Cached enrichment data)
 -- ============================================================================
@@ -93,11 +91,9 @@ CREATE TABLE IF NOT EXISTS enrichment_results (
     
     UNIQUE(entity_type, entity_id, provider_name)
 );
-
 CREATE INDEX IF NOT EXISTS idx_enrichment_results_entity ON enrichment_results(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_enrichment_results_status ON enrichment_results(status);
 CREATE INDEX IF NOT EXISTS idx_enrichment_results_provider ON enrichment_results(provider_id);
-
 -- ============================================================================
 -- ENRICHMENT QUEUE (Pending enrichment requests)
 -- ============================================================================
@@ -129,11 +125,9 @@ CREATE TABLE IF NOT EXISTS enrichment_queue (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_enrichment_queue_pending ON enrichment_queue(status, scheduled_at) 
     WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_enrichment_queue_entity ON enrichment_queue(entity_type, entity_id);
-
 -- ============================================================================
 -- Add enrichment fields to contacts
 -- ============================================================================
@@ -144,7 +138,6 @@ ALTER TABLE contacts ADD COLUMN IF NOT EXISTS enrichment_source VARCHAR(50);
 ALTER TABLE contacts ADD COLUMN IF NOT EXISTS seniority VARCHAR(50);
 ALTER TABLE contacts ADD COLUMN IF NOT EXISTS linkedin_url VARCHAR(255);
 ALTER TABLE contacts ADD COLUMN IF NOT EXISTS twitter_handle VARCHAR(100);
-
 -- ============================================================================
 -- Add enrichment fields to companies
 -- ============================================================================
@@ -157,7 +150,6 @@ ALTER TABLE companies ADD COLUMN IF NOT EXISTS funding_total DECIMAL(14, 2);
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS funding_stage VARCHAR(50);
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS technologies JSONB DEFAULT '[]';
 ALTER TABLE companies ADD COLUMN IF NOT EXISTS social_profiles JSONB DEFAULT '{}';
-
 -- ============================================================================
 -- FUNCTION: Request enrichment
 -- ============================================================================
@@ -226,7 +218,6 @@ BEGIN
     RETURN v_queue_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Apply enrichment to contact
 -- ============================================================================
@@ -264,7 +255,6 @@ BEGIN
     RETURN TRUE;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Apply enrichment to company
 -- ============================================================================
@@ -295,7 +285,6 @@ BEGIN
     RETURN TRUE;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Auto-enrich new contacts
 -- ============================================================================
@@ -319,13 +308,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_auto_enrich_contact ON contacts;
 CREATE TRIGGER trigger_auto_enrich_contact
     AFTER INSERT ON contacts
     FOR EACH ROW
     EXECUTE FUNCTION trigger_auto_enrich_contact();
-
 -- ============================================================================
 -- VIEW: Enrichment stats
 -- ============================================================================
@@ -344,9 +331,7 @@ SELECT
     ) as enrichment_rate
 FROM enrichment_results
 GROUP BY organization_id, entity_type;
-
 COMMENT ON VIEW enrichment_stats IS 'Enrichment statistics by organization and entity type';
-
 -- ============================================================================
 -- VIEW: Contacts needing enrichment
 -- ============================================================================
@@ -364,9 +349,7 @@ FROM contacts c
 WHERE c.enrichment_status = 'not_enriched'
   AND c.email IS NOT NULL
 ORDER BY enrichment_priority, c.created_at DESC;
-
 COMMENT ON VIEW contacts_needing_enrichment IS 'Contacts that have not been enriched yet';
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -374,7 +357,6 @@ COMMENT ON VIEW contacts_needing_enrichment IS 'Contacts that have not been enri
 ALTER TABLE enrichment_providers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE enrichment_results ENABLE ROW LEVEL SECURITY;
 ALTER TABLE enrichment_queue ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS enrichment_providers_org_isolation ON enrichment_providers;
 CREATE POLICY enrichment_providers_org_isolation ON enrichment_providers
     FOR ALL
@@ -382,7 +364,6 @@ CREATE POLICY enrichment_providers_org_isolation ON enrichment_providers
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS enrichment_results_org_isolation ON enrichment_results;
 CREATE POLICY enrichment_results_org_isolation ON enrichment_results
     FOR ALL
@@ -390,7 +371,6 @@ CREATE POLICY enrichment_results_org_isolation ON enrichment_results
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS enrichment_queue_org_isolation ON enrichment_queue;
 CREATE POLICY enrichment_queue_org_isolation ON enrichment_queue
     FOR ALL

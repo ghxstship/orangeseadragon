@@ -1,7 +1,6 @@
 'use client';
 
 import { SettingsTemplate, SettingsTab } from '@/components/templates/SettingsTemplate';
-import { createClient } from '@/lib/supabase/client';
 
 const organizationTabs: SettingsTab[] = [
   {
@@ -37,29 +36,15 @@ const organizationTabs: SettingsTab[] = [
 
 export default function OrganizationSettingsPage() {
   const handleSave = async (data: Record<string, unknown>) => {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error('Not authenticated');
-
-    const orgId = user.user_metadata?.organization_id;
-    if (!orgId) throw new Error('No organization found');
-
-    const name = typeof data.name === 'string' ? data.name.trim() : '';
-    const website = typeof data.website === 'string' ? data.website.trim() : '';
-    const description = typeof data.description === 'string' ? data.description.trim() : '';
-    const industry = typeof data.industry === 'string' ? data.industry.trim() : '';
-    const companySize = typeof data.size === 'string' ? data.size.trim() : '';
-
-    await supabase
-      .from('organizations')
-      .update({
-        website: website || null,
-        description: description || null,
-        industry: industry || null,
-        company_size: companySize || null,
-        ...(name ? { name } : {}),
-      })
-      .eq('id', orgId);
+    const res = await fetch('/api/account/organization', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Failed to save organization' }));
+      throw new Error(err.error || 'Failed to save organization');
+    }
   };
 
   return (

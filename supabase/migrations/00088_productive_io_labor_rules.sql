@@ -71,11 +71,9 @@ CREATE TABLE IF NOT EXISTS labor_rule_sets (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_labor_rule_sets_org ON labor_rule_sets(organization_id);
 CREATE INDEX IF NOT EXISTS idx_labor_rule_sets_type ON labor_rule_sets(rule_type);
 CREATE INDEX IF NOT EXISTS idx_labor_rule_sets_active ON labor_rule_sets(organization_id, is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- STEP 2: TIMER SESSIONS (Start/Stop Timer)
 -- ============================================================================
@@ -108,15 +106,12 @@ CREATE TABLE IF NOT EXISTS timer_sessions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_timer_sessions_user ON timer_sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_timer_sessions_running ON timer_sessions(user_id, is_running) WHERE is_running = TRUE;
 CREATE INDEX IF NOT EXISTS idx_timer_sessions_org ON timer_sessions(organization_id);
-
 -- Ensure only one running timer per user
 CREATE UNIQUE INDEX IF NOT EXISTS idx_timer_sessions_one_running
     ON timer_sessions(user_id) WHERE is_running = TRUE;
-
 -- ============================================================================
 -- STEP 3: TIMESHEET PERIODS (Weekly Locking)
 -- ============================================================================
@@ -139,11 +134,9 @@ CREATE TABLE IF NOT EXISTS timesheet_periods (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_timesheet_periods_org ON timesheet_periods(organization_id);
 CREATE INDEX IF NOT EXISTS idx_timesheet_periods_dates ON timesheet_periods(period_start, period_end);
 CREATE INDEX IF NOT EXISTS idx_timesheet_periods_status ON timesheet_periods(status);
-
 -- ============================================================================
 -- STEP 4: MEAL PENALTY RECORDS
 -- ============================================================================
@@ -172,12 +165,10 @@ CREATE TABLE IF NOT EXISTS meal_penalties (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_meal_penalties_org ON meal_penalties(organization_id);
 CREATE INDEX IF NOT EXISTS idx_meal_penalties_user ON meal_penalties(user_id);
 CREATE INDEX IF NOT EXISTS idx_meal_penalties_event ON meal_penalties(event_id);
 CREATE INDEX IF NOT EXISTS idx_meal_penalties_date ON meal_penalties(penalty_date);
-
 -- ============================================================================
 -- STEP 5: TURNAROUND VIOLATIONS
 -- ============================================================================
@@ -209,10 +200,8 @@ CREATE TABLE IF NOT EXISTS turnaround_violations (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_turnaround_violations_org ON turnaround_violations(organization_id);
 CREATE INDEX IF NOT EXISTS idx_turnaround_violations_user ON turnaround_violations(user_id);
-
 -- ============================================================================
 -- STEP 6: ADD LABOR RULE SET REFERENCES TO EXISTING TABLES
 -- ============================================================================
@@ -231,7 +220,6 @@ BEGIN
         ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS total_cost DECIMAL(12,2) DEFAULT 0;
     END IF;
 END $$;
-
 -- crew_checkins table does not exist in schema; skipping column additions
 
 -- Add union_status to user profiles or employee_profiles
@@ -251,7 +239,6 @@ BEGIN
         END IF;
     END IF;
 END $$;
-
 -- Add timesheet_period_id to time_entries
 DO $$
 BEGIN
@@ -262,7 +249,6 @@ BEGIN
         ALTER TABLE time_entries ADD COLUMN IF NOT EXISTS timesheet_period_id UUID REFERENCES timesheet_periods(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 7: RLS POLICIES
 -- ============================================================================
@@ -272,31 +258,26 @@ CREATE POLICY labor_rule_sets_org_isolation ON labor_rule_sets
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 ALTER TABLE timer_sessions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY timer_sessions_org_isolation ON timer_sessions
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 ALTER TABLE timesheet_periods ENABLE ROW LEVEL SECURITY;
 CREATE POLICY timesheet_periods_org_isolation ON timesheet_periods
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 ALTER TABLE meal_penalties ENABLE ROW LEVEL SECURITY;
 CREATE POLICY meal_penalties_org_isolation ON meal_penalties
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 ALTER TABLE turnaround_violations ENABLE ROW LEVEL SECURITY;
 CREATE POLICY turnaround_violations_org_isolation ON turnaround_violations
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- STEP 8: OVERTIME CALCULATION FUNCTION
 -- ============================================================================
@@ -354,7 +335,6 @@ BEGIN
     RETURN QUERY SELECT regular_hours, overtime_hours, double_time_hours, golden_time_hours;
 END;
 $$ LANGUAGE plpgsql STABLE;
-
 -- ============================================================================
 -- STEP 9: MEAL PENALTY DETECTION FUNCTION
 -- ============================================================================
@@ -408,7 +388,6 @@ BEGIN
     RETURN QUERY SELECT is_violation, penalty_amount, intervals_violated, meal_due_at;
 END;
 $$ LANGUAGE plpgsql STABLE;
-
 -- ============================================================================
 -- STEP 10: TURNAROUND VIOLATION DETECTION FUNCTION
 -- ============================================================================

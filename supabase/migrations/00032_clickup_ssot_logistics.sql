@@ -42,11 +42,9 @@ CREATE TABLE IF NOT EXISTS shipments (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, shipment_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_shipments_org ON shipments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_shipments_production ON shipments(production_id);
 CREATE INDEX IF NOT EXISTS idx_shipments_status ON shipments(status);
-
 -- Shipment Items
 CREATE TABLE IF NOT EXISTS shipment_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -64,9 +62,7 @@ CREATE TABLE IF NOT EXISTS shipment_items (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_shipment_items_shipment ON shipment_items(shipment_id);
-
 -- ============================================================================
 -- LOGISTICS - PULL LISTS
 -- ============================================================================
@@ -89,10 +85,8 @@ CREATE TABLE IF NOT EXISTS pull_lists (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, pull_list_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_pull_lists_org ON pull_lists(organization_id);
 CREATE INDEX IF NOT EXISTS idx_pull_lists_production ON pull_lists(production_id);
-
 -- Pull List Items
 CREATE TABLE IF NOT EXISTS pull_list_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -110,9 +104,7 @@ CREATE TABLE IF NOT EXISTS pull_list_items (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_pull_list_items_list ON pull_list_items(pull_list_id);
-
 -- ============================================================================
 -- LOGISTICS - LOAD PLANS
 -- ============================================================================
@@ -136,9 +128,7 @@ CREATE TABLE IF NOT EXISTS load_plans (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, load_plan_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_load_plans_org ON load_plans(organization_id);
-
 -- ============================================================================
 -- WORK ORDERS
 -- ============================================================================
@@ -172,11 +162,9 @@ CREATE TABLE IF NOT EXISTS work_orders (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, work_order_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_work_orders_org ON work_orders(organization_id);
 CREATE INDEX IF NOT EXISTS idx_work_orders_production ON work_orders(production_id);
 CREATE INDEX IF NOT EXISTS idx_work_orders_status ON work_orders(status);
-
 -- ============================================================================
 -- SITE OPERATIONS - DAILY REPORTS
 -- ============================================================================
@@ -207,10 +195,8 @@ CREATE TABLE IF NOT EXISTS daily_site_reports (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, report_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_daily_site_reports_org ON daily_site_reports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_daily_site_reports_date ON daily_site_reports(report_date);
-
 -- ============================================================================
 -- SITE OPERATIONS - ISSUES & PUNCH ITEMS
 -- ============================================================================
@@ -237,10 +223,8 @@ CREATE TABLE IF NOT EXISTS site_issues (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, issue_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_site_issues_org ON site_issues(organization_id);
 CREATE INDEX IF NOT EXISTS idx_site_issues_status ON site_issues(status);
-
 CREATE TABLE IF NOT EXISTS punch_items (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -268,10 +252,8 @@ CREATE TABLE IF NOT EXISTS punch_items (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, punch_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_punch_items_org ON punch_items(organization_id);
 CREATE INDEX IF NOT EXISTS idx_punch_items_status ON punch_items(status);
-
 -- ============================================================================
 -- INSPECTIONS
 -- ============================================================================
@@ -305,11 +287,9 @@ CREATE TABLE IF NOT EXISTS inspections (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, inspection_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_inspections_org ON inspections(organization_id);
 CREATE INDEX IF NOT EXISTS idx_inspections_type ON inspections(inspection_type);
 CREATE INDEX IF NOT EXISTS idx_inspections_status ON inspections(status);
-
 -- ============================================================================
 -- SHOW OPERATIONS - RUN OF SHOW
 -- ============================================================================
@@ -330,10 +310,8 @@ CREATE TABLE IF NOT EXISTS run_of_show (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_run_of_show_org ON run_of_show(organization_id);
 CREATE INDEX IF NOT EXISTS idx_run_of_show_date ON run_of_show(show_date);
-
 CREATE TABLE IF NOT EXISTS run_of_show_elements (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     run_of_show_id UUID NOT NULL REFERENCES run_of_show(id) ON DELETE CASCADE,
@@ -351,9 +329,7 @@ CREATE TABLE IF NOT EXISTS run_of_show_elements (
     technical_notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_ros_elements_ros ON run_of_show_elements(run_of_show_id);
-
 -- Communications Plans
 CREATE TABLE IF NOT EXISTS comms_plans (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -370,9 +346,7 @@ CREATE TABLE IF NOT EXISTS comms_plans (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_comms_plans_org ON comms_plans(organization_id);
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -390,7 +364,6 @@ ALTER TABLE inspections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE run_of_show ENABLE ROW LEVEL SECURITY;
 ALTER TABLE run_of_show_elements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE comms_plans ENABLE ROW LEVEL SECURITY;
-
 -- Create org-based RLS policies for all tables
 DROP POLICY IF EXISTS "shipments_org_access" ON shipments;
 CREATE POLICY "shipments_org_access" ON shipments FOR ALL USING (is_organization_member(organization_id));

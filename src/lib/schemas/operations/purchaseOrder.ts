@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const purchaseOrderSchema = defineSchema({
   identity: {
@@ -230,6 +231,7 @@ export const purchaseOrderSchema = defineSchema({
       { key: 'approve', label: 'Approve', variant: 'primary', handler: { type: 'api', endpoint: '/api/purchase-orders/{id}/approve', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending_approval' },
       { key: 'send', label: 'Send to Vendor', handler: { type: 'api', endpoint: '/api/purchase-orders/{id}/send', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'approved' },
       { key: 'receive', label: 'Mark Received', handler: { type: 'api', endpoint: '/api/purchase-orders/{id}/receive', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'sent' || r.status === 'approved' },
+      generateReportAction('purchase_order'),
     ],
     bulk: [],
     global: [

@@ -38,12 +38,10 @@ CREATE TABLE IF NOT EXISTS automation_rules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_automation_rules_org ON automation_rules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_automation_rules_entity ON automation_rules(trigger_entity);
 CREATE INDEX IF NOT EXISTS idx_automation_rules_active ON automation_rules(organization_id, is_active) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_automation_rules_schedule ON automation_rules(next_run_at) WHERE trigger_event = 'schedule' AND is_active = TRUE;
-
 -- Automation execution log
 CREATE TABLE IF NOT EXISTS automation_executions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -61,11 +59,9 @@ CREATE TABLE IF NOT EXISTS automation_executions (
     completed_at TIMESTAMPTZ,
     duration_ms INTEGER
 );
-
 CREATE INDEX IF NOT EXISTS idx_automation_executions_rule ON automation_executions(automation_rule_id);
 CREATE INDEX IF NOT EXISTS idx_automation_executions_org ON automation_executions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_automation_executions_status ON automation_executions(status);
-
 -- ============================================================================
 -- STEP 2: PROJECT TEMPLATES TABLE
 -- ============================================================================
@@ -99,11 +95,9 @@ CREATE TABLE IF NOT EXISTS project_templates (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_project_templates_org ON project_templates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_project_templates_type ON project_templates(production_type);
 CREATE INDEX IF NOT EXISTS idx_project_templates_active ON project_templates(organization_id, is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- STEP 3: TASK TEMPLATES TABLE
 -- ============================================================================
@@ -138,10 +132,8 @@ CREATE TABLE IF NOT EXISTS task_templates (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_task_templates_project ON task_templates(project_template_id);
 CREATE INDEX IF NOT EXISTS idx_task_templates_position ON task_templates(project_template_id, position);
-
 -- ============================================================================
 -- STEP 4: TASK TEMPLATE DEPENDENCIES
 -- ============================================================================
@@ -156,10 +148,8 @@ CREATE TABLE IF NOT EXISTS task_template_dependencies (
 
     CONSTRAINT chk_no_self_dependency CHECK (predecessor_id != successor_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_task_template_deps_pred ON task_template_dependencies(predecessor_id);
 CREATE INDEX IF NOT EXISTS idx_task_template_deps_succ ON task_template_dependencies(successor_id);
-
 -- ============================================================================
 -- STEP 5: CUSTOM FIELDS SYSTEM
 -- ============================================================================
@@ -170,20 +160,16 @@ ALTER TABLE custom_field_definitions ADD COLUMN IF NOT EXISTS show_in_table BOOL
 ALTER TABLE custom_field_definitions ADD COLUMN IF NOT EXISTS show_in_form BOOLEAN DEFAULT TRUE;
 ALTER TABLE custom_field_definitions ADD COLUMN IF NOT EXISTS formula_expression TEXT;
 ALTER TABLE custom_field_definitions ADD COLUMN IF NOT EXISTS created_by UUID;
-
 CREATE INDEX IF NOT EXISTS idx_custom_field_defs_org ON custom_field_definitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_custom_field_defs_entity ON custom_field_definitions(organization_id, entity_type);
-
 -- Custom field values (EAV pattern for flexibility)
 -- Extend existing custom_field_values table (originally from 00009_workflows_documents.sql)
 ALTER TABLE custom_field_values ADD COLUMN IF NOT EXISTS value_text TEXT;
 ALTER TABLE custom_field_values ADD COLUMN IF NOT EXISTS value_number DECIMAL(14,4);
 ALTER TABLE custom_field_values ADD COLUMN IF NOT EXISTS value_date TIMESTAMPTZ;
 ALTER TABLE custom_field_values ADD COLUMN IF NOT EXISTS value_json JSONB;
-
 CREATE INDEX IF NOT EXISTS idx_custom_field_values_entity ON custom_field_values(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_custom_field_values_field ON custom_field_values(field_definition_id);
-
 -- ============================================================================
 -- STEP 6: PROJECT FROM TEMPLATE FUNCTION
 -- ============================================================================
@@ -311,7 +297,6 @@ BEGIN
     RETURN v_project_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 7: GANTT CHART SUPPORT — CRITICAL PATH CALCULATION
 -- ============================================================================
@@ -413,7 +398,6 @@ BEGIN
     ORDER BY b.es, b.id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 8: RLS POLICIES
 -- ============================================================================
@@ -425,29 +409,24 @@ ALTER TABLE task_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE task_template_dependencies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE custom_field_definitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE custom_field_values ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY automation_rules_org_isolation ON automation_rules
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY automation_executions_org_isolation ON automation_executions
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY project_templates_org_isolation ON project_templates
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY task_templates_org_isolation ON task_templates
     USING (project_template_id IN (
         SELECT id FROM project_templates WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY task_template_deps_org_isolation ON task_template_dependencies
     USING (predecessor_id IN (
         SELECT tt.id FROM task_templates tt
@@ -456,12 +435,10 @@ CREATE POLICY task_template_deps_org_isolation ON task_template_dependencies
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY custom_field_defs_org_isolation ON custom_field_definitions
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY custom_field_values_org_isolation ON custom_field_values
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

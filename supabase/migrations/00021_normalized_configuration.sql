@@ -19,10 +19,8 @@ CREATE TABLE lookup_tables (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(table_name, key)
 );
-
 CREATE INDEX IF NOT EXISTS idx_lookup_tables_table_name ON lookup_tables(table_name);
 CREATE INDEX IF NOT EXISTS idx_lookup_tables_active ON lookup_tables(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- PAGE LAYOUTS (Configuration-Driven UI)
 -- ============================================================================
@@ -46,12 +44,10 @@ CREATE TABLE page_layouts (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_page_layouts_slug ON page_layouts(slug);
 CREATE INDEX IF NOT EXISTS idx_page_layouts_route ON page_layouts(route);
 CREATE INDEX IF NOT EXISTS idx_page_layouts_active ON page_layouts(is_active) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_page_layouts_type ON page_layouts(layout_type);
-
 -- ============================================================================
 -- TENANT CONFIGURATION (Whitelabeling)
 -- ============================================================================
@@ -69,11 +65,9 @@ CREATE TABLE tenant_config (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, config_key, environment)
 );
-
 CREATE INDEX IF NOT EXISTS idx_tenant_config_org ON tenant_config(organization_id);
 CREATE INDEX IF NOT EXISTS idx_tenant_config_key ON tenant_config(config_key);
 CREATE INDEX IF NOT EXISTS idx_tenant_config_active ON tenant_config(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- TENANT FEATURES (Feature Flags)
 -- ============================================================================
@@ -91,11 +85,9 @@ CREATE TABLE tenant_features (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, feature_slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_tenant_features_org ON tenant_features(organization_id);
 CREATE INDEX IF NOT EXISTS idx_tenant_features_slug ON tenant_features(feature_slug);
 CREATE INDEX IF NOT EXISTS idx_tenant_features_enabled ON tenant_features(is_enabled) WHERE is_enabled = TRUE;
-
 -- ============================================================================
 -- USER ROLES (RBAC - Role-Based Access Control)
 -- ============================================================================
@@ -115,13 +107,11 @@ CREATE TABLE user_roles (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, user_id, role_slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_user_roles_org ON user_roles(organization_id);
 CREATE INDEX IF NOT EXISTS idx_user_roles_user ON user_roles(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_roles_slug ON user_roles(role_slug);
 CREATE INDEX IF NOT EXISTS idx_user_roles_active ON user_roles(is_active) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_user_roles_expires ON user_roles(expires_at) WHERE expires_at IS NOT NULL;
-
 -- ============================================================================
 -- TRANSLATIONS (i18n)
 -- ============================================================================
@@ -141,13 +131,11 @@ CREATE TABLE translations (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(locale, namespace, key)
 );
-
 CREATE INDEX IF NOT EXISTS idx_translations_locale ON translations(locale);
 CREATE INDEX IF NOT EXISTS idx_translations_namespace ON translations(namespace);
 CREATE INDEX IF NOT EXISTS idx_translations_key ON translations(key);
 CREATE INDEX IF NOT EXISTS idx_translations_approved ON translations(is_approved) WHERE is_approved = TRUE;
 CREATE INDEX IF NOT EXISTS idx_translations_search ON translations USING GIN(to_tsvector('english', key || ' ' || COALESCE(value, '')));
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -159,17 +147,14 @@ ALTER TABLE tenant_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tenant_features ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE translations ENABLE ROW LEVEL SECURITY;
-
 -- Lookup Tables: Public read for active entries
 DROP POLICY IF EXISTS "lookup_tables_public_read" ON lookup_tables;
 CREATE POLICY "lookup_tables_public_read" ON lookup_tables
     FOR SELECT USING (is_active = TRUE);
-
 -- Page Layouts: Public read for active layouts
 DROP POLICY IF EXISTS "page_layouts_public_read" ON page_layouts;
 CREATE POLICY "page_layouts_public_read" ON page_layouts
     FOR SELECT USING (is_active = TRUE);
-
 -- Tenant Config: Organization members can read their org's config
 DROP POLICY IF EXISTS "tenant_config_org_read" ON tenant_config;
 CREATE POLICY "tenant_config_org_read" ON tenant_config
@@ -179,7 +164,6 @@ CREATE POLICY "tenant_config_org_read" ON tenant_config
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 -- Tenant Features: Organization members can read their org's features
 DROP POLICY IF EXISTS "tenant_features_org_read" ON tenant_features;
 CREATE POLICY "tenant_features_org_read" ON tenant_features
@@ -189,7 +173,6 @@ CREATE POLICY "tenant_features_org_read" ON tenant_features
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 -- User Roles: Organization members can read roles in their org
 DROP POLICY IF EXISTS "user_roles_org_read" ON user_roles;
 CREATE POLICY "user_roles_org_read" ON user_roles
@@ -199,7 +182,6 @@ CREATE POLICY "user_roles_org_read" ON user_roles
             WHERE user_id = auth.uid() AND status = 'active'
         )
     );
-
 -- Translations: Public read for approved translations
 DROP POLICY IF EXISTS "translations_public_read" ON translations;
 CREATE POLICY "translations_public_read" ON translations

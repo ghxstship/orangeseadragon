@@ -24,5 +24,4 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
 
     CONSTRAINT uq_notification_prefs_user UNIQUE (user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_notification_preferences_user ON notification_preferences(user_id);

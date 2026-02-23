@@ -20,11 +20,9 @@ CREATE TABLE budget_categories (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_categories_organization ON budget_categories(organization_id);
 CREATE INDEX IF NOT EXISTS idx_budget_categories_parent ON budget_categories(parent_id);
 CREATE INDEX IF NOT EXISTS idx_budget_categories_type ON budget_categories(category_type);
-
 -- Budgets
 CREATE TABLE budgets (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -47,14 +45,12 @@ CREATE TABLE budgets (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_budgets_organization ON budgets(organization_id);
 CREATE INDEX IF NOT EXISTS idx_budgets_project ON budgets(project_id);
 CREATE INDEX IF NOT EXISTS idx_budgets_event ON budgets(event_id);
 CREATE INDEX IF NOT EXISTS idx_budgets_department ON budgets(department_id);
 CREATE INDEX IF NOT EXISTS idx_budgets_period ON budgets(start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_budgets_status ON budgets(status);
-
 -- Budget Line Items
 CREATE TABLE budget_line_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -69,10 +65,8 @@ CREATE TABLE budget_line_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_line_items_budget ON budget_line_items(budget_id);
 CREATE INDEX IF NOT EXISTS idx_budget_line_items_category ON budget_line_items(category_id);
-
 -- Invoices
 CREATE TABLE invoices (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -107,7 +101,6 @@ CREATE TABLE invoices (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, invoice_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_invoices_organization ON invoices(organization_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_number ON invoices(invoice_number);
 CREATE INDEX IF NOT EXISTS idx_invoices_direction ON invoices(direction);
@@ -117,7 +110,6 @@ CREATE INDEX IF NOT EXISTS idx_invoices_event ON invoices(event_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_due_date ON invoices(due_date);
 CREATE INDEX IF NOT EXISTS idx_invoices_overdue ON invoices(organization_id, due_date, status) 
     WHERE status NOT IN ('paid', 'cancelled');
-
 -- Invoice Line Items
 CREATE TABLE invoice_line_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -135,9 +127,7 @@ CREATE TABLE invoice_line_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_invoice_line_items_invoice ON invoice_line_items(invoice_id);
-
 -- Payments
 CREATE TABLE payments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -155,11 +145,9 @@ CREATE TABLE payments (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, payment_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_payments_organization ON payments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_payments_invoice ON payments(invoice_id);
 CREATE INDEX IF NOT EXISTS idx_payments_date ON payments(payment_date);
-
 -- Expenses
 CREATE TABLE expenses (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -192,14 +180,12 @@ CREATE TABLE expenses (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, expense_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_expenses_organization ON expenses(organization_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_user ON expenses(user_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_project ON expenses(project_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_event ON expenses(event_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_status ON expenses(status);
 CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(expense_date);
-
 -- Purchase Requisitions
 CREATE TABLE purchase_requisitions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -227,12 +213,10 @@ CREATE TABLE purchase_requisitions (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, requisition_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_purchase_requisitions_organization ON purchase_requisitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_requisitions_project ON purchase_requisitions(project_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_requisitions_status ON purchase_requisitions(status);
 CREATE INDEX IF NOT EXISTS idx_purchase_requisitions_requested_by ON purchase_requisitions(requested_by);
-
 -- Purchase Requisition Items
 CREATE TABLE purchase_requisition_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -248,9 +232,7 @@ CREATE TABLE purchase_requisition_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_purchase_requisition_items_requisition ON purchase_requisition_items(requisition_id);
-
 -- Purchase Orders
 CREATE TABLE purchase_orders (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -279,12 +261,10 @@ CREATE TABLE purchase_orders (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, po_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_purchase_orders_organization ON purchase_orders(organization_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_orders_vendor ON purchase_orders(vendor_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_orders_project ON purchase_orders(project_id);
 CREATE INDEX IF NOT EXISTS idx_purchase_orders_status ON purchase_orders(status);
-
 -- Purchase Order Items
 CREATE TABLE purchase_order_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -302,9 +282,7 @@ CREATE TABLE purchase_order_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_purchase_order_items_po ON purchase_order_items(purchase_order_id);
-
 -- Contracts
 CREATE TABLE contracts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -338,7 +316,6 @@ CREATE TABLE contracts (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, contract_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_contracts_organization ON contracts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_contracts_type ON contracts(contract_type);
 CREATE INDEX IF NOT EXISTS idx_contracts_status ON contracts(status);

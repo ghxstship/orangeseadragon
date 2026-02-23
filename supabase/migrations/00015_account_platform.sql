@@ -13,7 +13,6 @@ CREATE TYPE api_key_status AS ENUM ('active', 'revoked', 'expired');
 CREATE TYPE ticket_priority AS ENUM ('low', 'normal', 'high', 'urgent');
 CREATE TYPE support_ticket_status AS ENUM ('new', 'open', 'pending', 'on_hold', 'solved', 'closed');
 CREATE TYPE article_status AS ENUM ('draft', 'published', 'archived');
-
 -- ============================================================================
 -- BILLING & SUBSCRIPTIONS
 -- ============================================================================
@@ -38,10 +37,8 @@ CREATE TABLE subscription_plans (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_subscription_plans_tier ON subscription_plans(tier);
 CREATE INDEX IF NOT EXISTS idx_subscription_plans_active ON subscription_plans(is_active, is_public);
-
 -- Organization Subscriptions
 CREATE TABLE organization_subscriptions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -61,11 +58,9 @@ CREATE TABLE organization_subscriptions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_organization_subscriptions_organization ON organization_subscriptions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_organization_subscriptions_plan ON organization_subscriptions(plan_id);
 CREATE INDEX IF NOT EXISTS idx_organization_subscriptions_status ON organization_subscriptions(status);
-
 -- Payment Methods
 CREATE TABLE payment_methods (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -84,10 +79,8 @@ CREATE TABLE payment_methods (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_payment_methods_organization ON payment_methods(organization_id);
 CREATE INDEX IF NOT EXISTS idx_payment_methods_default ON payment_methods(organization_id, is_default) WHERE is_default = TRUE;
-
 -- Billing Invoices
 CREATE TABLE billing_invoices (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -112,11 +105,9 @@ CREATE TABLE billing_invoices (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, invoice_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_billing_invoices_organization ON billing_invoices(organization_id);
 CREATE INDEX IF NOT EXISTS idx_billing_invoices_subscription ON billing_invoices(subscription_id);
 CREATE INDEX IF NOT EXISTS idx_billing_invoices_status ON billing_invoices(status);
-
 -- Billing Invoice Items
 CREATE TABLE billing_invoice_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -130,9 +121,7 @@ CREATE TABLE billing_invoice_items (
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_billing_invoice_items_invoice ON billing_invoice_items(invoice_id);
-
 -- Usage Records
 CREATE TABLE usage_records (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -145,11 +134,9 @@ CREATE TABLE usage_records (
     metadata JSONB DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_usage_records_organization ON usage_records(organization_id);
 CREATE INDEX IF NOT EXISTS idx_usage_records_metric ON usage_records(metric_type);
 CREATE INDEX IF NOT EXISTS idx_usage_records_period ON usage_records(period_start, period_end);
-
 -- Usage Limits
 CREATE TABLE usage_limits (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -166,9 +153,7 @@ CREATE TABLE usage_limits (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, metric_type)
 );
-
 CREATE INDEX IF NOT EXISTS idx_usage_limits_organization ON usage_limits(organization_id);
-
 -- Credits & Coupons
 CREATE TABLE organization_credits (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -182,10 +167,8 @@ CREATE TABLE organization_credits (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_organization_credits_organization ON organization_credits(organization_id);
 CREATE INDEX IF NOT EXISTS idx_organization_credits_expires ON organization_credits(expires_at) WHERE expires_at IS NOT NULL;
-
 -- ============================================================================
 -- PLATFORM CONFIGURATION
 -- ============================================================================
@@ -205,9 +188,7 @@ CREATE TABLE feature_flags (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_feature_flags_enabled ON feature_flags(is_enabled);
-
 -- Organization Feature Overrides
 CREATE TABLE organization_feature_overrides (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -219,9 +200,7 @@ CREATE TABLE organization_feature_overrides (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, feature_flag_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_organization_feature_overrides_organization ON organization_feature_overrides(organization_id);
-
 -- API Keys
 CREATE TABLE api_keys (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -239,11 +218,9 @@ CREATE TABLE api_keys (
     revoked_at TIMESTAMPTZ,
     revoked_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_api_keys_organization ON api_keys(organization_id);
 CREATE INDEX IF NOT EXISTS idx_api_keys_prefix ON api_keys(key_prefix);
 CREATE INDEX IF NOT EXISTS idx_api_keys_status ON api_keys(status);
-
 -- API Key Usage
 CREATE TABLE api_key_usage (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -256,10 +233,8 @@ CREATE TABLE api_key_usage (
     user_agent TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_api_key_usage_key ON api_key_usage(api_key_id);
 CREATE INDEX IF NOT EXISTS idx_api_key_usage_created ON api_key_usage(created_at);
-
 -- Webhooks
 CREATE TABLE webhooks (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -280,11 +255,9 @@ CREATE TABLE webhooks (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_webhooks_organization ON webhooks(organization_id);
 CREATE INDEX IF NOT EXISTS idx_webhooks_status ON webhooks(status);
 CREATE INDEX IF NOT EXISTS idx_webhooks_events ON webhooks USING GIN(events);
-
 -- Webhook Deliveries
 CREATE TABLE webhook_deliveries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -302,11 +275,9 @@ CREATE TABLE webhook_deliveries (
     next_retry_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_webhook ON webhook_deliveries(webhook_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_status ON webhook_deliveries(status);
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_retry ON webhook_deliveries(next_retry_at) WHERE status = 'retrying';
-
 -- Custom Domains
 CREATE TABLE custom_domains (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -323,10 +294,8 @@ CREATE TABLE custom_domains (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_custom_domains_organization ON custom_domains(organization_id);
 CREATE INDEX IF NOT EXISTS idx_custom_domains_domain ON custom_domains(domain);
-
 -- OAuth Applications
 CREATE TABLE oauth_applications (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -346,10 +315,8 @@ CREATE TABLE oauth_applications (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_oauth_applications_organization ON oauth_applications(organization_id);
 CREATE INDEX IF NOT EXISTS idx_oauth_applications_client_id ON oauth_applications(client_id);
-
 -- OAuth Authorizations
 CREATE TABLE oauth_authorizations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -360,10 +327,8 @@ CREATE TABLE oauth_authorizations (
     revoked_at TIMESTAMPTZ,
     UNIQUE(application_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_oauth_authorizations_application ON oauth_authorizations(application_id);
 CREATE INDEX IF NOT EXISTS idx_oauth_authorizations_user ON oauth_authorizations(user_id);
-
 -- OAuth Tokens
 CREATE TABLE oauth_tokens (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -375,10 +340,8 @@ CREATE TABLE oauth_tokens (
     revoked_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_oauth_tokens_authorization ON oauth_tokens(authorization_id);
 CREATE INDEX IF NOT EXISTS idx_oauth_tokens_expires ON oauth_tokens(expires_at);
-
 -- ============================================================================
 -- SUPPORT & HELP
 -- ============================================================================
@@ -406,13 +369,11 @@ CREATE TABLE support_tickets (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_support_tickets_organization ON support_tickets(organization_id);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_priority ON support_tickets(priority);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_assigned ON support_tickets(assigned_to);
-
 -- Ticket Comments
 CREATE TABLE ticket_comments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -425,10 +386,8 @@ CREATE TABLE ticket_comments (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_ticket_comments_ticket ON ticket_comments(ticket_id);
 CREATE INDEX IF NOT EXISTS idx_ticket_comments_user ON ticket_comments(user_id);
-
 -- Knowledge Base Categories
 CREATE TABLE kb_categories (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -442,9 +401,7 @@ CREATE TABLE kb_categories (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_kb_categories_parent ON kb_categories(parent_id);
-
 -- Knowledge Base Articles
 CREATE TABLE kb_articles (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -468,13 +425,11 @@ CREATE TABLE kb_articles (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     last_edited_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_kb_articles_category ON kb_articles(category_id);
 CREATE INDEX IF NOT EXISTS idx_kb_articles_status ON kb_articles(status);
 CREATE INDEX IF NOT EXISTS idx_kb_articles_featured ON kb_articles(is_featured) WHERE is_featured = TRUE;
 CREATE INDEX IF NOT EXISTS idx_kb_articles_tags ON kb_articles USING GIN(tags);
 CREATE INDEX IF NOT EXISTS idx_kb_articles_search ON kb_articles USING GIN(to_tsvector('english', title || ' ' || COALESCE(content, '')));
-
 -- Article Feedback
 CREATE TABLE article_feedback (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -484,9 +439,7 @@ CREATE TABLE article_feedback (
     comment TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_article_feedback_article ON article_feedback(article_id);
-
 -- System Announcements
 CREATE TABLE system_announcements (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -505,10 +458,8 @@ CREATE TABLE system_announcements (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_system_announcements_active ON system_announcements(starts_at, ends_at);
 CREATE INDEX IF NOT EXISTS idx_system_announcements_type ON system_announcements(announcement_type);
-
 -- Announcement Dismissals
 CREATE TABLE announcement_dismissals (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -517,9 +468,7 @@ CREATE TABLE announcement_dismissals (
     dismissed_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(announcement_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_announcement_dismissals_user ON announcement_dismissals(user_id);
-
 -- ============================================================================
 -- USER PREFERENCES & SETTINGS
 -- ============================================================================
@@ -542,9 +491,7 @@ CREATE TABLE user_preferences (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_user_preferences_user ON user_preferences(user_id);
-
 -- User Sessions
 CREATE TABLE user_sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -559,11 +506,9 @@ CREATE TABLE user_sessions (
     expires_at TIMESTAMPTZ NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_token ON user_sessions(session_token);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(expires_at);
-
 -- Login History
 CREATE TABLE login_history (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -576,11 +521,9 @@ CREATE TABLE login_history (
     failure_reason TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_login_history_user ON login_history(user_id);
 CREATE INDEX IF NOT EXISTS idx_login_history_created ON login_history(created_at);
 CREATE INDEX IF NOT EXISTS idx_login_history_failed ON login_history(user_id, status) WHERE status = 'failed';
-
 -- User Activity Log
 CREATE TABLE user_activity_log (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -594,7 +537,6 @@ CREATE TABLE user_activity_log (
     ip_address INET,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_user_activity_log_user ON user_activity_log(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_activity_log_organization ON user_activity_log(organization_id);
 CREATE INDEX IF NOT EXISTS idx_user_activity_log_type ON user_activity_log(activity_type);

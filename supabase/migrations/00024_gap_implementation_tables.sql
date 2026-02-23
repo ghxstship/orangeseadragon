@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS registration_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Talent types (speaker, performer, artist, DJ, MC, etc.)
 CREATE TABLE IF NOT EXISTS talent_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -35,7 +34,6 @@ CREATE TABLE IF NOT EXISTS talent_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Talent roles (keynote, panelist, moderator, headliner, opener, etc.)
 CREATE TABLE IF NOT EXISTS talent_roles (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -50,7 +48,6 @@ CREATE TABLE IF NOT EXISTS talent_roles (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Partner types (sponsor, exhibitor, vendor, media, etc.)
 CREATE TABLE IF NOT EXISTS partner_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -65,7 +62,6 @@ CREATE TABLE IF NOT EXISTS partner_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Sponsorship levels (platinum, gold, silver, bronze, etc.)
 CREATE TABLE IF NOT EXISTS sponsorship_levels (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -80,7 +76,6 @@ CREATE TABLE IF NOT EXISTS sponsorship_levels (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Credential types (badge, wristband, pass, lanyard, etc.)
 CREATE TABLE IF NOT EXISTS credential_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -96,7 +91,6 @@ CREATE TABLE IF NOT EXISTS credential_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Leave types (vacation, sick, personal, bereavement, etc.)
 CREATE TABLE IF NOT EXISTS leave_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -115,7 +109,6 @@ CREATE TABLE IF NOT EXISTS leave_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Ticket categories for support
 CREATE TABLE IF NOT EXISTS ticket_categories (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -132,7 +125,6 @@ CREATE TABLE IF NOT EXISTS ticket_categories (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Account types for chart of accounts
 CREATE TABLE IF NOT EXISTS account_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -148,7 +140,6 @@ CREATE TABLE IF NOT EXISTS account_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 -- Fiscal periods
 CREATE TABLE IF NOT EXISTS fiscal_periods (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -165,7 +156,6 @@ CREATE TABLE IF NOT EXISTS fiscal_periods (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, fiscal_year, period_number)
 );
-
 -- ============================================================================
 -- PHASE 1: EVENT REGISTRATION & TICKETING
 -- ============================================================================
@@ -181,7 +171,6 @@ ALTER TABLE ticket_types ADD COLUMN IF NOT EXISTS min_per_order INTEGER DEFAULT 
 ALTER TABLE ticket_types ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT TRUE;
 ALTER TABLE ticket_types ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;
 ALTER TABLE ticket_types ADD COLUMN IF NOT EXISTS created_by UUID;
-
 -- Event registrations
 CREATE TABLE IF NOT EXISTS event_registrations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -205,7 +194,6 @@ CREATE TABLE IF NOT EXISTS event_registrations (
     created_by UUID REFERENCES users(id),
     UNIQUE(organization_id, confirmation_number)
 );
-
 -- Registration line items (tickets purchased)
 CREATE TABLE IF NOT EXISTS registration_line_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -220,7 +208,6 @@ CREATE TABLE IF NOT EXISTS registration_line_items (
     attendee_email VARCHAR(255),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Promo codes
 CREATE TABLE IF NOT EXISTS promo_codes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -241,7 +228,6 @@ CREATE TABLE IF NOT EXISTS promo_codes (
     created_by UUID REFERENCES users(id),
     UNIQUE(organization_id, code)
 );
-
 -- Registration promo code usage
 CREATE TABLE IF NOT EXISTS registration_promo_codes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -251,7 +237,6 @@ CREATE TABLE IF NOT EXISTS registration_promo_codes (
     applied_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(registration_id, promo_code_id)
 );
-
 -- Event waitlist
 CREATE TABLE IF NOT EXISTS event_waitlist (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -268,7 +253,6 @@ CREATE TABLE IF NOT EXISTS event_waitlist (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- PHASE 1: TALENT MANAGEMENT
 -- ============================================================================
@@ -295,7 +279,6 @@ CREATE TABLE IF NOT EXISTS talent (
     created_by UUID REFERENCES users(id),
     UNIQUE(organization_id, contact_id, talent_type_id)
 );
-
 -- Talent skills/topics
 CREATE TABLE IF NOT EXISTS talent_skills (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -305,7 +288,6 @@ CREATE TABLE IF NOT EXISTS talent_skills (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(talent_id, skill_name)
 );
-
 -- Talent social links
 CREATE TABLE IF NOT EXISTS talent_social_links (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -315,7 +297,6 @@ CREATE TABLE IF NOT EXISTS talent_social_links (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(talent_id, platform)
 );
-
 -- Talent media (videos, audio samples, etc.)
 CREATE TABLE IF NOT EXISTS talent_media (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -327,7 +308,6 @@ CREATE TABLE IF NOT EXISTS talent_media (
     sort_order INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Session talent assignments
 CREATE TABLE IF NOT EXISTS session_talent (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -343,7 +323,6 @@ CREATE TABLE IF NOT EXISTS session_talent (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(session_id, talent_id)
 );
-
 -- Talent riders (requirements)
 CREATE TABLE IF NOT EXISTS talent_riders (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -355,7 +334,6 @@ CREATE TABLE IF NOT EXISTS talent_riders (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- PHASE 1: PARTNER MANAGEMENT
 -- ============================================================================
@@ -371,7 +349,6 @@ ALTER TABLE event_partners ADD COLUMN IF NOT EXISTS display_logo_url TEXT;
 ALTER TABLE event_partners ADD COLUMN IF NOT EXISTS display_description TEXT;
 ALTER TABLE event_partners ADD COLUMN IF NOT EXISTS display_website_url TEXT;
 ALTER TABLE event_partners ADD COLUMN IF NOT EXISTS created_by UUID;
-
 -- Partner contacts (people from partner companies)
 CREATE TABLE IF NOT EXISTS partner_contacts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -382,7 +359,6 @@ CREATE TABLE IF NOT EXISTS partner_contacts (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(partner_id, contact_id)
 );
-
 -- Sponsorship benefits
 CREATE TABLE IF NOT EXISTS sponsorship_benefits (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -394,7 +370,6 @@ CREATE TABLE IF NOT EXISTS sponsorship_benefits (
     sort_order INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Partner benefits granted
 CREATE TABLE IF NOT EXISTS partner_benefits_granted (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -406,7 +381,6 @@ CREATE TABLE IF NOT EXISTS partner_benefits_granted (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(partner_id, benefit_id)
 );
-
 -- Partner deliverables
 CREATE TABLE IF NOT EXISTS partner_deliverables (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -423,7 +397,6 @@ CREATE TABLE IF NOT EXISTS partner_deliverables (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Booth assignments for exhibitors
 CREATE TABLE IF NOT EXISTS booth_assignments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -439,7 +412,6 @@ CREATE TABLE IF NOT EXISTS booth_assignments (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- PHASE 1: CREDENTIAL MANAGEMENT
 -- ============================================================================
@@ -471,7 +443,6 @@ CREATE TABLE IF NOT EXISTS issued_credentials (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, credential_number)
 );
-
 -- Credential access log
 CREATE TABLE IF NOT EXISTS credential_access_log (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -483,7 +454,6 @@ CREATE TABLE IF NOT EXISTS credential_access_log (
     location_description TEXT,
     denial_reason TEXT
 );
-
 -- ============================================================================
 -- PHASE 1: ACCOUNTING / GL
 -- ============================================================================
@@ -506,7 +476,6 @@ CREATE TABLE IF NOT EXISTS chart_of_accounts (
     created_by UUID REFERENCES users(id),
     UNIQUE(organization_id, account_number)
 );
-
 -- Journal entries (immutable)
 CREATE TABLE IF NOT EXISTS journal_entries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -529,7 +498,6 @@ CREATE TABLE IF NOT EXISTS journal_entries (
     created_by UUID REFERENCES users(id),
     UNIQUE(organization_id, entry_number)
 );
-
 -- Journal entry lines (immutable)
 CREATE TABLE IF NOT EXISTS journal_entry_lines (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -543,7 +511,6 @@ CREATE TABLE IF NOT EXISTS journal_entry_lines (
     CHECK (debit_cents >= 0 AND credit_cents >= 0),
     CHECK ((debit_cents > 0 AND credit_cents = 0) OR (credit_cents > 0 AND debit_cents = 0))
 );
-
 -- Bank accounts
 CREATE TABLE IF NOT EXISTS bank_accounts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -563,7 +530,6 @@ CREATE TABLE IF NOT EXISTS bank_accounts (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id)
 );
-
 -- Bank transactions
 CREATE TABLE IF NOT EXISTS bank_transactions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -580,7 +546,6 @@ CREATE TABLE IF NOT EXISTS bank_transactions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Bank reconciliations
 CREATE TABLE IF NOT EXISTS bank_reconciliations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -597,7 +562,6 @@ CREATE TABLE IF NOT EXISTS bank_reconciliations (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id)
 );
-
 -- ============================================================================
 -- PHASE 2: LEAD SCORING
 -- ============================================================================
@@ -620,7 +584,6 @@ CREATE TABLE IF NOT EXISTS lead_score_rules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id)
 );
-
 -- Lead score events (history)
 CREATE TABLE IF NOT EXISTS lead_score_events (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -631,7 +594,6 @@ CREATE TABLE IF NOT EXISTS lead_score_events (
     trigger_data JSONB,
     expires_at TIMESTAMPTZ
 );
-
 -- ============================================================================
 -- PHASE 2: EMAIL CAMPAIGNS
 -- ============================================================================
@@ -641,7 +603,6 @@ CREATE TABLE IF NOT EXISTS lead_score_events (
 ALTER TABLE email_templates ADD COLUMN IF NOT EXISTS preview_text VARCHAR(500);
 ALTER TABLE email_templates ADD COLUMN IF NOT EXISTS html_content TEXT;
 ALTER TABLE email_templates ADD COLUMN IF NOT EXISTS text_content TEXT;
-
 -- Campaigns
 -- Extend existing campaigns table (originally from 00007_content_talent.sql)
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS subject_line VARCHAR(500);
@@ -653,7 +614,6 @@ ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS template_id UUID;
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS audience_filter JSONB;
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS scheduled_at TIMESTAMPTZ;
 ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS sent_at TIMESTAMPTZ;
-
 -- Campaign recipients
 CREATE TABLE IF NOT EXISTS campaign_recipients (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -670,7 +630,6 @@ CREATE TABLE IF NOT EXISTS campaign_recipients (
     bounce_reason TEXT,
     UNIQUE(campaign_id, contact_id)
 );
-
 -- ============================================================================
 -- PHASE 2: HR ONBOARDING
 -- ============================================================================
@@ -691,7 +650,6 @@ CREATE TABLE IF NOT EXISTS onboarding_templates (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id)
 );
-
 -- Onboarding checklist items
 CREATE TABLE IF NOT EXISTS onboarding_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -705,7 +663,6 @@ CREATE TABLE IF NOT EXISTS onboarding_items (
     sort_order INTEGER DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Onboarding instances (for specific employees)
 CREATE TABLE IF NOT EXISTS onboarding_instances (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -720,7 +677,6 @@ CREATE TABLE IF NOT EXISTS onboarding_instances (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id)
 );
-
 -- Onboarding instance items (progress tracking)
 CREATE TABLE IF NOT EXISTS onboarding_instance_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -733,7 +689,6 @@ CREATE TABLE IF NOT EXISTS onboarding_instance_items (
     notes TEXT,
     UNIQUE(instance_id, item_id)
 );
-
 -- ============================================================================
 -- PHASE 2: LEAVE MANAGEMENT
 -- ============================================================================
@@ -758,7 +713,6 @@ CREATE TABLE IF NOT EXISTS leave_requests (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id)
 );
-
 -- Leave balances
 CREATE TABLE IF NOT EXISTS leave_balances (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -773,7 +727,6 @@ CREATE TABLE IF NOT EXISTS leave_balances (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(staff_member_id, leave_type_id, year)
 );
-
 -- ============================================================================
 -- PHASE 3: PROCUREMENT
 -- ============================================================================
@@ -790,7 +743,6 @@ ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS total_cents INTEGER DEFAULT
 ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS terms TEXT;
 ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS approved_by UUID;
 ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
-
 -- Purchase order line items
 -- Extend existing purchase_order_items table (originally from 00005_finance.sql)
 ALTER TABLE purchase_order_items ADD COLUMN IF NOT EXISTS quantity DECIMAL(10,2);
@@ -802,7 +754,6 @@ ALTER TABLE purchase_order_items ADD COLUMN IF NOT EXISTS asset_id UUID;
 ALTER TABLE purchase_order_items ADD COLUMN IF NOT EXISTS gl_account_id UUID;
 ALTER TABLE purchase_order_items ADD COLUMN IF NOT EXISTS received_quantity DECIMAL(10,2) DEFAULT 0;
 ALTER TABLE purchase_order_items ADD COLUMN IF NOT EXISTS line_number INTEGER;
-
 -- Goods receipts
 CREATE TABLE IF NOT EXISTS goods_receipts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -815,7 +766,6 @@ CREATE TABLE IF NOT EXISTS goods_receipts (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, receipt_number)
 );
-
 -- Goods receipt items
 CREATE TABLE IF NOT EXISTS goods_receipt_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -826,7 +776,6 @@ CREATE TABLE IF NOT EXISTS goods_receipt_items (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- PHASE 3: SUPPORT TICKETS
 -- ============================================================================
@@ -841,12 +790,10 @@ ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS assigned_team_id UUID;
 ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS event_id UUID;
 ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS registration_id UUID;
 ALTER TABLE support_tickets ADD COLUMN IF NOT EXISTS created_by UUID;
-
 -- Ticket comments
 -- Extend existing ticket_comments table (originally from 00015_account_platform.sql)
 ALTER TABLE ticket_comments ADD COLUMN IF NOT EXISTS author_id UUID;
 ALTER TABLE ticket_comments ADD COLUMN IF NOT EXISTS author_contact_id UUID;
-
 -- ============================================================================
 -- INDEXES
 -- ============================================================================
@@ -878,7 +825,6 @@ CREATE INDEX IF NOT EXISTS idx_purchase_orders_vendor ON purchase_orders(vendor_
 CREATE INDEX IF NOT EXISTS idx_purchase_orders_status ON purchase_orders(status);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_assigned ON support_tickets(assigned_to);
-
 -- ============================================================================
 -- TRIGGERS FOR UPDATED_AT
 -- ============================================================================
@@ -890,7 +836,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ language 'plpgsql';
-
 -- Apply triggers to new tables
 DO $$
 DECLARE

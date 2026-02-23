@@ -39,12 +39,10 @@ CREATE TABLE IF NOT EXISTS quotas (
     
     UNIQUE(organization_id, user_id, period_start, period_end)
 );
-
 CREATE INDEX IF NOT EXISTS idx_quotas_organization ON quotas(organization_id);
 CREATE INDEX IF NOT EXISTS idx_quotas_user ON quotas(user_id);
 CREATE INDEX IF NOT EXISTS idx_quotas_period ON quotas(period_start, period_end);
 CREATE INDEX IF NOT EXISTS idx_quotas_active ON quotas(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- FORECAST SNAPSHOTS (Point-in-time pipeline snapshots)
 -- ============================================================================
@@ -83,11 +81,9 @@ CREATE TABLE IF NOT EXISTS forecast_snapshots (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_forecast_snapshots_organization ON forecast_snapshots(organization_id);
 CREATE INDEX IF NOT EXISTS idx_forecast_snapshots_date ON forecast_snapshots(snapshot_date DESC);
 CREATE INDEX IF NOT EXISTS idx_forecast_snapshots_period ON forecast_snapshots(period_start, period_end);
-
 -- ============================================================================
 -- FORECAST SCENARIOS — extend existing table from 00012 with CRM columns
 -- ============================================================================
@@ -101,9 +97,7 @@ ALTER TABLE forecast_scenarios ADD COLUMN IF NOT EXISTS projected_deals INTEGER;
 ALTER TABLE forecast_scenarios ADD COLUMN IF NOT EXISTS period_start DATE;
 ALTER TABLE forecast_scenarios ADD COLUMN IF NOT EXISTS period_end DATE;
 ALTER TABLE forecast_scenarios ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
-
 CREATE INDEX IF NOT EXISTS idx_forecast_scenarios_organization ON forecast_scenarios(organization_id);
-
 -- ============================================================================
 -- FUNCTION: Calculate forecast for a period
 -- ============================================================================
@@ -147,7 +141,6 @@ BEGIN
         v_weighted * 0.7; -- Worst case: 70% of weighted
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Create daily forecast snapshot
 -- ============================================================================
@@ -250,7 +243,6 @@ BEGIN
     RETURN v_snapshot_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- VIEW: Quota attainment
 -- ============================================================================
@@ -283,9 +275,7 @@ LEFT JOIN (
 ) won ON q.organization_id = won.organization_id 
       AND q.user_id = won.owner_id
 WHERE q.is_active = TRUE;
-
 COMMENT ON VIEW quota_attainment IS 'Quotas with actual attainment calculated from won deals';
-
 -- ============================================================================
 -- VIEW: Forecast trend (last 30 days)
 -- ============================================================================
@@ -302,9 +292,7 @@ SELECT
 FROM forecast_snapshots
 WHERE snapshot_date >= CURRENT_DATE - INTERVAL '30 days'
 ORDER BY organization_id, snapshot_date DESC;
-
 COMMENT ON VIEW forecast_trend IS 'Forecast snapshots with day-over-day changes';
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -312,7 +300,6 @@ COMMENT ON VIEW forecast_trend IS 'Forecast snapshots with day-over-day changes'
 ALTER TABLE quotas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE forecast_snapshots ENABLE ROW LEVEL SECURITY;
 ALTER TABLE forecast_scenarios ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS quotas_org_isolation ON quotas;
 CREATE POLICY quotas_org_isolation ON quotas
     FOR ALL
@@ -320,7 +307,6 @@ CREATE POLICY quotas_org_isolation ON quotas
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS forecast_snapshots_org_isolation ON forecast_snapshots;
 CREATE POLICY forecast_snapshots_org_isolation ON forecast_snapshots
     FOR ALL
@@ -328,7 +314,6 @@ CREATE POLICY forecast_snapshots_org_isolation ON forecast_snapshots
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS forecast_scenarios_org_isolation ON forecast_scenarios;
 CREATE POLICY forecast_scenarios_org_isolation ON forecast_scenarios
     FOR ALL

@@ -43,7 +43,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_ticket_comments_author' AND table_name = 'ticket_comments') THEN
     ALTER TABLE ticket_comments ADD CONSTRAINT fk_ticket_comments_author FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -53,7 +52,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 2: PURCHASE ORDERS & LINE ITEMS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -70,7 +68,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_po_items_asset' AND table_name = 'purchase_order_items') THEN
     ALTER TABLE purchase_order_items ADD CONSTRAINT fk_po_items_asset FOREIGN KEY (asset_id) REFERENCES assets(id) ON DELETE SET NULL;
@@ -80,7 +77,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 3: TIME ENTRIES
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -106,7 +102,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 4: HOSPITALITY REQUESTS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -126,7 +121,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 5: EMAIL & CAMPAIGNS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -140,7 +134,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_campaigns_template' AND table_name = 'campaigns') THEN
     ALTER TABLE campaigns ADD CONSTRAINT fk_campaigns_template FOREIGN KEY (template_id) REFERENCES email_templates(id) ON DELETE SET NULL;
@@ -150,7 +143,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 6: FINANCE — INVOICES, PAYMENTS, JOURNALS (RESTRICT for financial)
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -161,42 +153,36 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_invoice_automation_rules_client' AND table_name = 'invoice_automation_rules') THEN
     ALTER TABLE invoice_automation_rules ADD CONSTRAINT fk_invoice_automation_rules_client FOREIGN KEY (client_id) REFERENCES companies(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_recurring_invoices_template' AND table_name = 'recurring_invoices') THEN
     ALTER TABLE recurring_invoices ADD CONSTRAINT fk_recurring_invoices_template FOREIGN KEY (invoice_template_id) REFERENCES invoice_templates(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_revenue_recognitions_invoice' AND table_name = 'revenue_recognitions') THEN
     ALTER TABLE revenue_recognitions ADD CONSTRAINT fk_revenue_recognitions_invoice FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_financial_ledger_budget_cat' AND table_name = 'financial_ledger') THEN
     ALTER TABLE financial_ledger ADD CONSTRAINT fk_financial_ledger_budget_cat FOREIGN KEY (budget_category_id) REFERENCES budget_categories(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_expense_approval_levels_approver' AND table_name = 'expense_approval_levels') THEN
     ALTER TABLE expense_approval_levels ADD CONSTRAINT fk_expense_approval_levels_approver FOREIGN KEY (approver_id) REFERENCES users(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 7: LOGISTICS — SHIPMENTS, LOAD PLANS, PACKING
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -207,14 +193,12 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_load_plans_vehicle' AND table_name = 'load_plans') THEN
     ALTER TABLE load_plans ADD CONSTRAINT fk_load_plans_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 8: CREW & WORKFORCE
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -234,14 +218,12 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_meal_penalties_checkin' AND table_name = 'meal_penalties') THEN
     ALTER TABLE meal_penalties ADD CONSTRAINT fk_meal_penalties_checkin FOREIGN KEY (crew_checkin_id) REFERENCES crew_checkins(id) ON DELETE CASCADE;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 9: DEALS & CRM
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -264,7 +246,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_deals_pipeline' AND table_name = 'deals') THEN
     ALTER TABLE deals ADD CONSTRAINT fk_deals_pipeline FOREIGN KEY (pipeline_id) REFERENCES pipelines(id) ON DELETE SET NULL;
@@ -277,7 +258,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_leads_assignee' AND table_name = 'leads') THEN
     ALTER TABLE leads ADD CONSTRAINT fk_leads_assignee FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -287,21 +267,18 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_rfp_responses_client' AND table_name = 'rfp_responses') THEN
     ALTER TABLE rfp_responses ADD CONSTRAINT fk_rfp_responses_client FOREIGN KEY (client_id) REFERENCES companies(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_quotas_team' AND table_name = 'quotas') THEN
     ALTER TABLE quotas ADD CONSTRAINT fk_quotas_team FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 10: EVENTS & VENUES
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -312,21 +289,18 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_ticket_types_currency' AND table_name = 'ticket_types') THEN
     ALTER TABLE ticket_types ADD CONSTRAINT fk_ticket_types_currency FOREIGN KEY (currency_id) REFERENCES currencies(id) ON DELETE RESTRICT;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_venue_holds_converted' AND table_name = 'venue_holds') THEN
     ALTER TABLE venue_holds ADD CONSTRAINT fk_venue_holds_converted FOREIGN KEY (converted_to_booking_id) REFERENCES resource_bookings(id) ON DELETE SET NULL;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 11: DOCUMENTS & DIGITAL SIGNATURES
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -337,7 +311,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 12: NETWORK & SOCIAL
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -348,14 +321,12 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_name = 'fk_discussion_replies_parent' AND table_name = 'discussion_replies') THEN
     ALTER TABLE discussion_replies ADD CONSTRAINT fk_discussion_replies_parent FOREIGN KEY (parent_reply_id) REFERENCES discussion_replies(id) ON DELETE CASCADE;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 13: VENDOR PAYMENTS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -366,7 +337,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 14: MEETING TYPES
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -380,7 +350,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 15: WEBHOOKS & INTEGRATIONS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -391,7 +360,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 16: REPORTING
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -405,7 +373,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 17: PUNCH ITEMS & INSPECTIONS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -416,7 +383,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 18: FORM SUBMISSIONS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -427,7 +393,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- SECTION 19: CURRENCIES & ORG SCOPING
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -438,7 +403,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PHASE 5: MISSING INDEXES ON FK COLUMNS
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -534,7 +498,6 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
-
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PHASE 4 ADDENDUM: AUDIT CASCADE BEHAVIOR ON EXISTING FINANCIAL FKs
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -566,7 +529,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- Check and fix payments.organization_id (should be RESTRICT)
 DO $$ BEGIN
   IF EXISTS (
@@ -590,7 +552,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- Check and fix journal_entries.organization_id (should be RESTRICT)
 DO $$ BEGIN
   IF EXISTS (
@@ -614,7 +575,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- Check and fix payroll_runs.organization_id (should be RESTRICT)
 DO $$ BEGIN
   IF EXISTS (
@@ -638,7 +598,6 @@ DO $$ BEGIN
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_column THEN NULL;
 END $$;
-
 -- Check and fix settlements.organization_id (should be RESTRICT)
 DO $$ BEGIN
   IF EXISTS (

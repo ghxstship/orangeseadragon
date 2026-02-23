@@ -14,7 +14,6 @@ CREATE TYPE report_status AS ENUM ('draft', 'scheduled', 'generating', 'complete
 CREATE TYPE report_format AS ENUM ('pdf', 'excel', 'csv', 'json', 'html');
 CREATE TYPE insight_type AS ENUM ('trend', 'anomaly', 'prediction', 'recommendation');
 CREATE TYPE alert_severity AS ENUM ('critical', 'warning', 'info');
-
 -- ============================================================================
 -- COMPLIANCE TABLES
 -- ============================================================================
@@ -41,11 +40,9 @@ CREATE TABLE compliance_policies (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_compliance_policies_organization ON compliance_policies(organization_id);
 CREATE INDEX IF NOT EXISTS idx_compliance_policies_status ON compliance_policies(status);
 CREATE INDEX IF NOT EXISTS idx_compliance_policies_type ON compliance_policies(policy_type);
-
 -- Policy Versions
 CREATE TABLE policy_versions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -58,9 +55,7 @@ CREATE TABLE policy_versions (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(policy_id, version)
 );
-
 CREATE INDEX IF NOT EXISTS idx_policy_versions_policy ON policy_versions(policy_id);
-
 -- Policy Acknowledgments
 CREATE TABLE policy_acknowledgments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -73,10 +68,8 @@ CREATE TABLE policy_acknowledgments (
     expires_at TIMESTAMPTZ,
     UNIQUE(policy_id, user_id, version)
 );
-
 CREATE INDEX IF NOT EXISTS idx_policy_acknowledgments_policy ON policy_acknowledgments(policy_id);
 CREATE INDEX IF NOT EXISTS idx_policy_acknowledgments_user ON policy_acknowledgments(user_id);
-
 -- Risk Assessments
 CREATE TABLE risk_assessments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -94,12 +87,10 @@ CREATE TABLE risk_assessments (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_risk_assessments_organization ON risk_assessments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_risk_assessments_project ON risk_assessments(project_id);
 CREATE INDEX IF NOT EXISTS idx_risk_assessments_event ON risk_assessments(event_id);
 CREATE INDEX IF NOT EXISTS idx_risk_assessments_status ON risk_assessments(status);
-
 -- Risk Items
 CREATE TABLE risk_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -123,11 +114,9 @@ CREATE TABLE risk_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_risk_items_assessment ON risk_items(assessment_id);
 CREATE INDEX IF NOT EXISTS idx_risk_items_status ON risk_items(status);
 CREATE INDEX IF NOT EXISTS idx_risk_items_level ON risk_items(risk_level);
-
 -- Risk Mitigations
 CREATE TABLE risk_mitigations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -143,11 +132,9 @@ CREATE TABLE risk_mitigations (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_risk_mitigations_risk ON risk_mitigations(risk_item_id);
 CREATE INDEX IF NOT EXISTS idx_risk_mitigations_assigned ON risk_mitigations(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_risk_mitigations_status ON risk_mitigations(status);
-
 -- Audit Schedules
 CREATE TABLE audit_schedules (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -168,11 +155,9 @@ CREATE TABLE audit_schedules (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_audit_schedules_organization ON audit_schedules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_audit_schedules_date ON audit_schedules(scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_audit_schedules_status ON audit_schedules(status);
-
 -- Audit Findings
 CREATE TABLE audit_findings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -194,11 +179,9 @@ CREATE TABLE audit_findings (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_audit_findings_audit ON audit_findings(audit_id);
 CREATE INDEX IF NOT EXISTS idx_audit_findings_severity ON audit_findings(severity);
 CREATE INDEX IF NOT EXISTS idx_audit_findings_status ON audit_findings(status);
-
 -- Incidents (compliance/security)
 CREATE TABLE compliance_incidents (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -225,12 +208,10 @@ CREATE TABLE compliance_incidents (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, incident_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_compliance_incidents_organization ON compliance_incidents(organization_id);
 CREATE INDEX IF NOT EXISTS idx_compliance_incidents_type ON compliance_incidents(incident_type);
 CREATE INDEX IF NOT EXISTS idx_compliance_incidents_severity ON compliance_incidents(severity);
 CREATE INDEX IF NOT EXISTS idx_compliance_incidents_status ON compliance_incidents(status);
-
 -- Training Materials
 CREATE TABLE training_materials (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -253,10 +234,8 @@ CREATE TABLE training_materials (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_training_materials_organization ON training_materials(organization_id);
 CREATE INDEX IF NOT EXISTS idx_training_materials_type ON training_materials(material_type);
-
 -- Training Completions
 CREATE TABLE training_completions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -272,11 +251,9 @@ CREATE TABLE training_completions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_training_completions_material ON training_completions(training_material_id);
 CREATE INDEX IF NOT EXISTS idx_training_completions_user ON training_completions(user_id);
 CREATE INDEX IF NOT EXISTS idx_training_completions_expiring ON training_completions(expires_at) WHERE expires_at IS NOT NULL;
-
 -- ============================================================================
 -- REPORTS TABLES
 -- ============================================================================
@@ -304,11 +281,9 @@ CREATE TABLE report_definitions (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_report_definitions_organization ON report_definitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_report_definitions_category ON report_definitions(category);
 CREATE INDEX IF NOT EXISTS idx_report_definitions_type ON report_definitions(report_type);
-
 -- Report Schedules
 CREATE TABLE report_schedules (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -326,10 +301,8 @@ CREATE TABLE report_schedules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_report_schedules_definition ON report_schedules(report_definition_id);
 CREATE INDEX IF NOT EXISTS idx_report_schedules_next_run ON report_schedules(next_run_at) WHERE is_active = TRUE;
-
 -- Report Exports
 CREATE TABLE report_exports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -350,12 +323,10 @@ CREATE TABLE report_exports (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_report_exports_organization ON report_exports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_report_exports_definition ON report_exports(report_definition_id);
 CREATE INDEX IF NOT EXISTS idx_report_exports_status ON report_exports(status);
 CREATE INDEX IF NOT EXISTS idx_report_exports_expires ON report_exports(expires_at) WHERE expires_at IS NOT NULL;
-
 -- Report Subscriptions
 CREATE TABLE report_subscriptions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -367,10 +338,8 @@ CREATE TABLE report_subscriptions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(report_schedule_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_report_subscriptions_schedule ON report_subscriptions(report_schedule_id);
 CREATE INDEX IF NOT EXISTS idx_report_subscriptions_user ON report_subscriptions(user_id);
-
 -- Saved Reports (user favorites)
 CREATE TABLE saved_reports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -382,10 +351,8 @@ CREATE TABLE saved_reports (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_saved_reports_user ON saved_reports(user_id);
 CREATE INDEX IF NOT EXISTS idx_saved_reports_definition ON saved_reports(report_definition_id);
-
 -- ============================================================================
 -- INSIGHTS & ANALYTICS TABLES
 -- ============================================================================
@@ -412,13 +379,11 @@ CREATE TABLE insight_reports (
     expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_insight_reports_organization ON insight_reports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_insight_reports_type ON insight_reports(insight_type);
 CREATE INDEX IF NOT EXISTS idx_insight_reports_category ON insight_reports(category);
 CREATE INDEX IF NOT EXISTS idx_insight_reports_entity ON insight_reports(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_insight_reports_active ON insight_reports(organization_id, is_dismissed) WHERE is_dismissed = FALSE;
-
 -- Anomaly Alerts
 CREATE TABLE anomaly_alerts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -441,12 +406,10 @@ CREATE TABLE anomaly_alerts (
     is_false_positive BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_anomaly_alerts_organization ON anomaly_alerts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_anomaly_alerts_type ON anomaly_alerts(alert_type);
 CREATE INDEX IF NOT EXISTS idx_anomaly_alerts_severity ON anomaly_alerts(severity);
 CREATE INDEX IF NOT EXISTS idx_anomaly_alerts_unacknowledged ON anomaly_alerts(organization_id, acknowledged_at) WHERE acknowledged_at IS NULL;
-
 -- Predictions
 CREATE TABLE predictions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -470,12 +433,10 @@ CREATE TABLE predictions (
     expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_predictions_organization ON predictions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_predictions_type ON predictions(prediction_type);
 CREATE INDEX IF NOT EXISTS idx_predictions_entity ON predictions(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_predictions_date ON predictions(predicted_date);
-
 -- Recommendations
 CREATE TABLE recommendations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -500,12 +461,10 @@ CREATE TABLE recommendations (
     expires_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_recommendations_organization ON recommendations(organization_id);
 CREATE INDEX IF NOT EXISTS idx_recommendations_type ON recommendations(recommendation_type);
 CREATE INDEX IF NOT EXISTS idx_recommendations_status ON recommendations(status);
 CREATE INDEX IF NOT EXISTS idx_recommendations_entity ON recommendations(entity_type, entity_id);
-
 -- Dashboard Widgets
 CREATE TABLE dashboard_widgets (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -524,10 +483,8 @@ CREATE TABLE dashboard_widgets (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_dashboard_widgets_organization ON dashboard_widgets(organization_id);
 CREATE INDEX IF NOT EXISTS idx_dashboard_widgets_type ON dashboard_widgets(widget_type);
-
 -- User Dashboards
 CREATE TABLE user_dashboards (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -543,10 +500,8 @@ CREATE TABLE user_dashboards (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(user_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_user_dashboards_user ON user_dashboards(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_dashboards_organization ON user_dashboards(organization_id);
-
 -- Dashboard Widget Instances
 CREATE TABLE dashboard_widget_instances (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -560,6 +515,5 @@ CREATE TABLE dashboard_widget_instances (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_dashboard_widget_instances_dashboard ON dashboard_widget_instances(dashboard_id);
 CREATE INDEX IF NOT EXISTS idx_dashboard_widget_instances_widget ON dashboard_widget_instances(widget_id);

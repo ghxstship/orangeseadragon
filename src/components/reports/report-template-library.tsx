@@ -14,8 +14,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Search, BarChart3, Play } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { reportTemplates, getReportsByCategory } from '@/lib/reports/report-templates';
-import type { ReportCategory, ReportTemplateDefinition } from '@/lib/reports/types';
+import { ALL_REPORT_TEMPLATES, getReportsByCategory } from '@/lib/report-templates/catalog';
+import type { ReportCategory, ReportTemplateDefinition } from '@/lib/report-templates/catalog/report-registry';
 
 const CATEGORIES: { value: ReportCategory | 'all'; label: string }[] = [
   { value: 'all', label: 'All Reports' },
@@ -37,7 +37,7 @@ export function ReportTemplateLibrary({ onSelectTemplate, className }: ReportTem
   const [category, setCategory] = useState<ReportCategory | 'all'>('all');
 
   const filtered = useMemo(() => {
-    let results = category === 'all' ? reportTemplates : getReportsByCategory(category);
+    let results = category === 'all' ? ALL_REPORT_TEMPLATES : getReportsByCategory(category);
     if (search.trim()) {
       const q = search.toLowerCase();
       results = results.filter(

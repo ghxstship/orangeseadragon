@@ -29,7 +29,6 @@ CREATE TABLE IF NOT EXISTS event_sessions (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_event_sessions_event ON event_sessions(event_id);
 -- Note: org_id column may be named organization_id in some versions
 DO $$ BEGIN
@@ -40,7 +39,6 @@ DO $$ BEGIN
     END IF;
 END $$;
 CREATE INDEX IF NOT EXISTS idx_event_sessions_start ON event_sessions(start_time);
-
 -- Session Types lookup
 CREATE TABLE IF NOT EXISTS session_types (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -53,7 +51,6 @@ CREATE TABLE IF NOT EXISTS session_types (
   sort_order INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Session Tracks lookup
 CREATE TABLE IF NOT EXISTS session_tracks (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -66,7 +63,6 @@ CREATE TABLE IF NOT EXISTS session_tracks (
   sort_order INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Session Registrations
 CREATE TABLE IF NOT EXISTS session_registrations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -77,7 +73,6 @@ CREATE TABLE IF NOT EXISTS session_registrations (
   attended_at TIMESTAMPTZ,
   UNIQUE(session_id, registration_id)
 );
-
 -- ============================================================================
 -- OFFBOARDING
 -- ============================================================================
@@ -96,7 +91,6 @@ CREATE TABLE IF NOT EXISTS offboarding_templates (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS offboarding_template_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   template_id UUID NOT NULL REFERENCES offboarding_templates(id) ON DELETE CASCADE,
@@ -109,7 +103,6 @@ CREATE TABLE IF NOT EXISTS offboarding_template_items (
   sort_order INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS offboarding_instances (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -129,7 +122,6 @@ CREATE TABLE IF NOT EXISTS offboarding_instances (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS offboarding_instance_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   instance_id UUID NOT NULL REFERENCES offboarding_instances(id) ON DELETE CASCADE,
@@ -145,7 +137,6 @@ CREATE TABLE IF NOT EXISTS offboarding_instance_items (
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- EMAIL SEQUENCES
 -- ============================================================================
@@ -166,7 +157,6 @@ CREATE TABLE IF NOT EXISTS email_sequences (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS sequence_steps (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sequence_id UUID NOT NULL REFERENCES email_sequences(id) ON DELETE CASCADE,
@@ -182,7 +172,6 @@ CREATE TABLE IF NOT EXISTS sequence_steps (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(sequence_id, step_number)
 );
-
 CREATE TABLE IF NOT EXISTS sequence_enrollments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sequence_id UUID NOT NULL REFERENCES email_sequences(id) ON DELETE CASCADE,
@@ -195,7 +184,6 @@ CREATE TABLE IF NOT EXISTS sequence_enrollments (
   next_email_scheduled_at TIMESTAMPTZ,
   UNIQUE(sequence_id, contact_id)
 );
-
 CREATE TABLE IF NOT EXISTS sequence_email_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   enrollment_id UUID NOT NULL REFERENCES sequence_enrollments(id) ON DELETE CASCADE,
@@ -206,7 +194,6 @@ CREATE TABLE IF NOT EXISTS sequence_email_logs (
   bounced_at TIMESTAMPTZ,
   unsubscribed_at TIMESTAMPTZ
 );
-
 -- ============================================================================
 -- COMPLIANCE POLICIES
 -- ============================================================================
@@ -216,10 +203,8 @@ ALTER TABLE compliance_policies ADD COLUMN IF NOT EXISTS org_id UUID;
 ALTER TABLE compliance_policies ADD COLUMN IF NOT EXISTS summary TEXT;
 ALTER TABLE compliance_policies ADD COLUMN IF NOT EXISTS acknowledgment_frequency TEXT DEFAULT 'on_update' CHECK (acknowledgment_frequency IN ('once', 'annually', 'on_update'));
 ALTER TABLE compliance_policies ADD COLUMN IF NOT EXISTS applies_to TEXT DEFAULT 'all' CHECK (applies_to IN ('all', 'full_time', 'contractors', 'specific_roles'));
-
 -- Extend existing policy_acknowledgments table (originally from 00013_compliance_reports.sql)
 ALTER TABLE policy_acknowledgments ADD COLUMN IF NOT EXISTS policy_version TEXT;
-
 -- ============================================================================
 -- FORM TEMPLATES
 -- ============================================================================
@@ -240,17 +225,14 @@ CREATE TABLE IF NOT EXISTS form_templates (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Extend existing form_fields table (originally from 00016_additional_entities.sql)
 ALTER TABLE form_fields ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
-
 -- Extend existing form_submissions table (originally from 00016_additional_entities.sql)
 ALTER TABLE form_submissions ADD COLUMN IF NOT EXISTS contact_id UUID;
 ALTER TABLE form_submissions ADD COLUMN IF NOT EXISTS utm_source TEXT;
 ALTER TABLE form_submissions ADD COLUMN IF NOT EXISTS utm_medium TEXT;
 ALTER TABLE form_submissions ADD COLUMN IF NOT EXISTS utm_campaign TEXT;
 ALTER TABLE form_submissions ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ DEFAULT NOW();
-
 CREATE INDEX IF NOT EXISTS idx_form_submissions_form ON form_submissions(form_id);
 -- Handle both submitted_at (new schema) and created_at (old schema) column names
 DO $$ BEGIN
@@ -260,7 +242,6 @@ DO $$ BEGIN
         CREATE INDEX IF NOT EXISTS idx_form_submissions_submitted ON form_submissions(created_at);
     END IF;
 END $$;
-
 -- ============================================================================
 -- HOSPITALITY REQUESTS
 -- ============================================================================
@@ -280,7 +261,6 @@ ALTER TABLE hospitality_requests ADD COLUMN IF NOT EXISTS vendor_id UUID;
 ALTER TABLE hospitality_requests ADD COLUMN IF NOT EXISTS approved_by_id UUID;
 ALTER TABLE hospitality_requests ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
 ALTER TABLE hospitality_requests ADD COLUMN IF NOT EXISTS fulfilled_at TIMESTAMPTZ;
-
 CREATE INDEX IF NOT EXISTS idx_hospitality_requests_event ON hospitality_requests(event_id);
 -- Handle both requested_date (new schema) and request_date (old schema) column names
 DO $$ BEGIN
@@ -290,7 +270,6 @@ DO $$ BEGIN
         CREATE INDEX IF NOT EXISTS idx_hospitality_requests_date ON hospitality_requests(request_date);
     END IF;
 END $$;
-
 -- ============================================================================
 -- RLS POLICIES FOR NEW TABLES
 -- Using is_organization_member() function for consistency with other migrations
@@ -319,7 +298,6 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS event_sessions_org_delete ON event_sessions');
     EXECUTE format('CREATE POLICY event_sessions_org_delete ON event_sessions FOR DELETE USING (is_organization_member(%I))', org_col);
 END $$;
-
 -- Session Types
 ALTER TABLE session_types ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "session_types_org_read" ON session_types;
@@ -330,7 +308,6 @@ DROP POLICY IF EXISTS "session_types_org_update" ON session_types;
 CREATE POLICY "session_types_org_update" ON session_types FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "session_types_org_delete" ON session_types;
 CREATE POLICY "session_types_org_delete" ON session_types FOR DELETE USING (is_organization_member(org_id));
-
 -- Session Tracks
 ALTER TABLE session_tracks ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "session_tracks_org_read" ON session_tracks;
@@ -341,7 +318,6 @@ DROP POLICY IF EXISTS "session_tracks_org_update" ON session_tracks;
 CREATE POLICY "session_tracks_org_update" ON session_tracks FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "session_tracks_org_delete" ON session_tracks;
 CREATE POLICY "session_tracks_org_delete" ON session_tracks FOR DELETE USING (is_organization_member(org_id));
-
 -- Offboarding Templates
 ALTER TABLE offboarding_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "offboarding_templates_org_read" ON offboarding_templates;
@@ -352,7 +328,6 @@ DROP POLICY IF EXISTS "offboarding_templates_org_update" ON offboarding_template
 CREATE POLICY "offboarding_templates_org_update" ON offboarding_templates FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "offboarding_templates_org_delete" ON offboarding_templates;
 CREATE POLICY "offboarding_templates_org_delete" ON offboarding_templates FOR DELETE USING (is_organization_member(org_id));
-
 -- Offboarding Instances
 ALTER TABLE offboarding_instances ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "offboarding_instances_org_read" ON offboarding_instances;
@@ -363,7 +338,6 @@ DROP POLICY IF EXISTS "offboarding_instances_org_update" ON offboarding_instance
 CREATE POLICY "offboarding_instances_org_update" ON offboarding_instances FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "offboarding_instances_org_delete" ON offboarding_instances;
 CREATE POLICY "offboarding_instances_org_delete" ON offboarding_instances FOR DELETE USING (is_organization_member(org_id));
-
 -- Email Sequences
 ALTER TABLE email_sequences ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "email_sequences_org_read" ON email_sequences;
@@ -374,7 +348,6 @@ DROP POLICY IF EXISTS "email_sequences_org_update" ON email_sequences;
 CREATE POLICY "email_sequences_org_update" ON email_sequences FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "email_sequences_org_delete" ON email_sequences;
 CREATE POLICY "email_sequences_org_delete" ON email_sequences FOR DELETE USING (is_organization_member(org_id));
-
 -- Compliance Policies - handle both org_id and organization_id
 DO $$ 
 DECLARE
@@ -395,7 +368,6 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS compliance_policies_org_delete ON compliance_policies');
     EXECUTE format('CREATE POLICY compliance_policies_org_delete ON compliance_policies FOR DELETE USING (is_organization_member(%I))', org_col);
 END $$;
-
 -- Form Templates
 ALTER TABLE form_templates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "form_templates_org_read" ON form_templates;
@@ -406,7 +378,6 @@ DROP POLICY IF EXISTS "form_templates_org_update" ON form_templates;
 CREATE POLICY "form_templates_org_update" ON form_templates FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "form_templates_org_delete" ON form_templates;
 CREATE POLICY "form_templates_org_delete" ON form_templates FOR DELETE USING (is_organization_member(org_id));
-
 -- Hospitality Requests - handle both org_id and organization_id
 DO $$ 
 DECLARE
@@ -427,7 +398,6 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS hospitality_requests_org_delete ON hospitality_requests');
     EXECUTE format('CREATE POLICY hospitality_requests_org_delete ON hospitality_requests FOR DELETE USING (is_organization_member(%I))', org_col);
 END $$;
-
 -- ============================================================================
 -- PERFORMANCE REVIEWS
 -- ============================================================================
@@ -451,7 +421,6 @@ CREATE TABLE IF NOT EXISTS performance_reviews (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS performance_goals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   review_id UUID NOT NULL REFERENCES performance_reviews(id) ON DELETE CASCADE,
@@ -462,7 +431,6 @@ CREATE TABLE IF NOT EXISTS performance_goals (
   progress_percent INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- TRAINING COURSES
 -- ============================================================================
@@ -485,7 +453,6 @@ CREATE TABLE IF NOT EXISTS training_courses (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS training_enrollments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id UUID NOT NULL REFERENCES training_courses(id) ON DELETE CASCADE,
@@ -499,7 +466,6 @@ CREATE TABLE IF NOT EXISTS training_enrollments (
   expires_at DATE,
   UNIQUE(course_id, user_id)
 );
-
 -- ============================================================================
 -- LANDING PAGES
 -- ============================================================================
@@ -527,9 +493,7 @@ CREATE TABLE IF NOT EXISTS landing_pages (
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(org_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_landing_pages_slug ON landing_pages(slug);
-
 -- ============================================================================
 -- SUBSCRIBERS
 -- ============================================================================
@@ -553,7 +517,6 @@ CREATE TABLE IF NOT EXISTS subscribers (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(org_id, email)
 );
-
 CREATE TABLE IF NOT EXISTS subscriber_lists (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -563,7 +526,6 @@ CREATE TABLE IF NOT EXISTS subscriber_lists (
   subscriber_count INT DEFAULT 0,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS subscriber_list_memberships (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   subscriber_id UUID NOT NULL REFERENCES subscribers(id) ON DELETE CASCADE,
@@ -571,7 +533,6 @@ CREATE TABLE IF NOT EXISTS subscriber_list_memberships (
   added_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(subscriber_id, list_id)
 );
-
 -- ============================================================================
 -- RLS POLICIES FOR NEW TABLES
 -- ============================================================================
@@ -586,7 +547,6 @@ DROP POLICY IF EXISTS "performance_reviews_org_update" ON performance_reviews;
 CREATE POLICY "performance_reviews_org_update" ON performance_reviews FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "performance_reviews_org_delete" ON performance_reviews;
 CREATE POLICY "performance_reviews_org_delete" ON performance_reviews FOR DELETE USING (is_organization_member(org_id));
-
 -- Training Courses
 ALTER TABLE training_courses ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "training_courses_org_read" ON training_courses;
@@ -597,7 +557,6 @@ DROP POLICY IF EXISTS "training_courses_org_update" ON training_courses;
 CREATE POLICY "training_courses_org_update" ON training_courses FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "training_courses_org_delete" ON training_courses;
 CREATE POLICY "training_courses_org_delete" ON training_courses FOR DELETE USING (is_organization_member(org_id));
-
 -- Landing Pages
 ALTER TABLE landing_pages ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "landing_pages_org_read" ON landing_pages;
@@ -608,7 +567,6 @@ DROP POLICY IF EXISTS "landing_pages_org_update" ON landing_pages;
 CREATE POLICY "landing_pages_org_update" ON landing_pages FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "landing_pages_org_delete" ON landing_pages;
 CREATE POLICY "landing_pages_org_delete" ON landing_pages FOR DELETE USING (is_organization_member(org_id));
-
 -- Subscribers
 ALTER TABLE subscribers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "subscribers_org_read" ON subscribers;
@@ -619,7 +577,6 @@ DROP POLICY IF EXISTS "subscribers_org_update" ON subscribers;
 CREATE POLICY "subscribers_org_update" ON subscribers FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "subscribers_org_delete" ON subscribers;
 CREATE POLICY "subscribers_org_delete" ON subscribers FOR DELETE USING (is_organization_member(org_id));
-
 -- Subscriber Lists
 ALTER TABLE subscriber_lists ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "subscriber_lists_org_read" ON subscriber_lists;
@@ -630,7 +587,6 @@ DROP POLICY IF EXISTS "subscriber_lists_org_update" ON subscriber_lists;
 CREATE POLICY "subscriber_lists_org_update" ON subscriber_lists FOR UPDATE USING (is_organization_member(org_id));
 DROP POLICY IF EXISTS "subscriber_lists_org_delete" ON subscriber_lists;
 CREATE POLICY "subscriber_lists_org_delete" ON subscriber_lists FOR DELETE USING (is_organization_member(org_id));
-
 -- ============================================================================
 -- SEED DATA
 -- ============================================================================
@@ -647,7 +603,6 @@ CROSS JOIN (VALUES
   ('Networking', 'Networking session', '#10b981', 5)
 ) AS t(name, description, color, sort_order)
 ON CONFLICT DO NOTHING;
-
 -- Training Categories - insert for each organization
 INSERT INTO training_courses (org_id, name, category, delivery_method, duration_hours, is_mandatory, status)
 SELECT o.id, t.name, t.category, t.delivery_method, t.duration_hours, t.is_mandatory, t.status
@@ -658,5 +613,4 @@ CROSS JOIN (VALUES
   ('Data Privacy & Security', 'compliance', 'online_self_paced', 1.5, TRUE, 'active')
 ) AS t(name, category, delivery_method, duration_hours, is_mandatory, status)
 ON CONFLICT DO NOTHING;
-
 COMMIT;

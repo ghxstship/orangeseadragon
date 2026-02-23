@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * ASSET ENTITY SCHEMA (SSOT)
@@ -381,6 +382,7 @@ export const assetSchema = defineSchema({
   actions: {
     row: [
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (record) => `/assets/inventory/${record.id}` } },
+      generateReportAction('asset'),
     ],
     bulk: [],
     global: [

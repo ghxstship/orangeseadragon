@@ -43,11 +43,9 @@ CREATE TABLE IF NOT EXISTS workflows (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_workflows_organization ON workflows(organization_id);
 CREATE INDEX IF NOT EXISTS idx_workflows_trigger ON workflows(trigger_type);
 CREATE INDEX IF NOT EXISTS idx_workflows_active ON workflows(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- WORKFLOW ACTIONS (Steps to execute)
 -- ============================================================================
@@ -77,10 +75,8 @@ CREATE TABLE IF NOT EXISTS workflow_actions (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_workflow_actions_workflow ON workflow_actions(workflow_id);
 CREATE INDEX IF NOT EXISTS idx_workflow_actions_position ON workflow_actions(workflow_id, position);
-
 -- ============================================================================
 -- WORKFLOW RUNS (Execution history)
 -- ============================================================================
@@ -93,10 +89,8 @@ ALTER TABLE workflow_runs ADD COLUMN IF NOT EXISTS duration_ms INTEGER;
 ALTER TABLE workflow_runs ADD COLUMN IF NOT EXISTS actions_executed INTEGER DEFAULT 0;
 ALTER TABLE workflow_runs ADD COLUMN IF NOT EXISTS actions_failed INTEGER DEFAULT 0;
 ALTER TABLE workflow_runs ADD COLUMN IF NOT EXISTS action_results JSONB DEFAULT '[]';
-
 CREATE INDEX IF NOT EXISTS idx_workflow_runs_automation_workflow ON workflow_runs(workflow_id);
 CREATE INDEX IF NOT EXISTS idx_workflow_runs_automation_entity ON workflow_runs(trigger_entity_type, trigger_entity_id);
-
 -- ============================================================================
 -- WORKFLOW TEMPLATES (Pre-built automations)
 -- ============================================================================
@@ -107,7 +101,6 @@ ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS actions JSONB DEFAULT '[
 ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS icon VARCHAR(50);
 ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS is_featured BOOLEAN DEFAULT FALSE;
 ALTER TABLE workflow_templates ADD COLUMN IF NOT EXISTS use_count INTEGER DEFAULT 0;
-
 -- ============================================================================
 -- FUNCTION: Execute workflow action
 -- ============================================================================
@@ -201,7 +194,6 @@ EXCEPTION WHEN OTHERS THEN
     );
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Run workflow
 -- ============================================================================
@@ -302,7 +294,6 @@ BEGIN
     RETURN v_run_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Check workflows on deal stage change
 -- ============================================================================
@@ -366,13 +357,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_workflows_deal ON deals;
 CREATE TRIGGER trigger_workflows_deal
     AFTER INSERT OR UPDATE ON deals
     FOR EACH ROW
     EXECUTE FUNCTION trigger_workflows_on_deal_change();
-
 -- ============================================================================
 -- TRIGGER: Check workflows on contact created
 -- ============================================================================
@@ -403,13 +392,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_workflows_contact ON contacts;
 CREATE TRIGGER trigger_workflows_contact
     AFTER INSERT ON contacts
     FOR EACH ROW
     EXECUTE FUNCTION trigger_workflows_on_contact_created();
-
 -- ============================================================================
 -- SEED: Workflow templates
 -- ============================================================================
@@ -460,7 +447,6 @@ INSERT INTO workflow_templates (name, slug, description, category, trigger_type,
     FALSE
 )
 ON CONFLICT DO NOTHING;
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -468,7 +454,6 @@ ON CONFLICT DO NOTHING;
 ALTER TABLE workflows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workflow_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workflow_runs ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS workflows_org_isolation ON workflows;
 CREATE POLICY workflows_org_isolation ON workflows
     FOR ALL
@@ -476,7 +461,6 @@ CREATE POLICY workflows_org_isolation ON workflows
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS workflow_actions_org_isolation ON workflow_actions;
 CREATE POLICY workflow_actions_org_isolation ON workflow_actions
     FOR ALL
@@ -486,7 +470,6 @@ CREATE POLICY workflow_actions_org_isolation ON workflow_actions
             WHERE user_id = auth.uid()
         )
     ));
-
 DROP POLICY IF EXISTS workflow_runs_org_isolation ON workflow_runs;
 CREATE POLICY workflow_runs_org_isolation ON workflow_runs
     FOR ALL
@@ -494,7 +477,6 @@ CREATE POLICY workflow_runs_org_isolation ON workflow_runs
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- VIEW: Workflow stats
 -- ============================================================================
@@ -515,5 +497,4 @@ SELECT
     w.last_run_at,
     (SELECT COUNT(*) FROM workflow_actions WHERE workflow_id = w.id) as action_count
 FROM workflows w;
-
 COMMENT ON VIEW workflow_stats IS 'Workflow statistics including success rates';

@@ -22,10 +22,8 @@ CREATE TABLE IF NOT EXISTS statuses (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, domain, code)
 );
-
 CREATE INDEX IF NOT EXISTS idx_statuses_org ON statuses(organization_id);
 CREATE INDEX IF NOT EXISTS idx_statuses_domain ON statuses(domain);
-
 -- Currencies table
 CREATE TABLE IF NOT EXISTS currencies (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -37,7 +35,6 @@ CREATE TABLE IF NOT EXISTS currencies (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Seed common currencies
 INSERT INTO currencies (code, name, symbol, decimal_places) VALUES
     ('USD', 'US Dollar', '$', 2),
@@ -49,7 +46,6 @@ INSERT INTO currencies (code, name, symbol, decimal_places) VALUES
     ('CHF', 'Swiss Franc', 'CHF', 2),
     ('MXN', 'Mexican Peso', 'MX$', 2)
 ON CONFLICT (code) DO NOTHING;
-
 -- Event sessions table (required by 00024 session_talent)
 CREATE TABLE IF NOT EXISTS event_sessions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -69,10 +65,8 @@ CREATE TABLE IF NOT EXISTS event_sessions (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_event_sessions_event ON event_sessions(event_id);
 CREATE INDEX IF NOT EXISTS idx_event_sessions_org ON event_sessions(organization_id);
-
 -- Position types (full-time, part-time, contractor, etc.)
 CREATE TABLE IF NOT EXISTS position_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -86,9 +80,7 @@ CREATE TABLE IF NOT EXISTS position_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 CREATE INDEX IF NOT EXISTS idx_position_types_org ON position_types(organization_id);
-
 -- Employment types (exempt, non-exempt, seasonal, etc.)
 CREATE TABLE IF NOT EXISTS employment_types (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -102,9 +94,7 @@ CREATE TABLE IF NOT EXISTS employment_types (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, code)
 );
-
 CREATE INDEX IF NOT EXISTS idx_employment_types_org ON employment_types(organization_id);
-
 -- Staff members table (employees/workforce members)
 CREATE TABLE IF NOT EXISTS staff_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -128,12 +118,10 @@ CREATE TABLE IF NOT EXISTS staff_members (
     UNIQUE(organization_id, user_id),
     UNIQUE(organization_id, employee_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_staff_members_org ON staff_members(organization_id);
 CREATE INDEX IF NOT EXISTS idx_staff_members_user ON staff_members(user_id);
 CREATE INDEX IF NOT EXISTS idx_staff_members_dept ON staff_members(department_id);
 CREATE INDEX IF NOT EXISTS idx_staff_members_manager ON staff_members(manager_id);
-
 -- ============================================================================
 -- PROJECTS MODULE - Missing Tables
 -- ============================================================================
@@ -152,7 +140,6 @@ CREATE TABLE IF NOT EXISTS teams (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Sprints table for agile project management
 CREATE TABLE IF NOT EXISTS sprints (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -169,7 +156,6 @@ CREATE TABLE IF NOT EXISTS sprints (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Backlogs table for product backlogs
 CREATE TABLE IF NOT EXISTS backlogs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -183,7 +169,6 @@ CREATE TABLE IF NOT EXISTS backlogs (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Boards table for kanban/scrum boards
 CREATE TABLE IF NOT EXISTS boards (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -198,7 +183,6 @@ CREATE TABLE IF NOT EXISTS boards (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Roadmaps table for project roadmaps
 CREATE TABLE IF NOT EXISTS roadmaps (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -214,7 +198,6 @@ CREATE TABLE IF NOT EXISTS roadmaps (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- ============================================================================
 -- WORKFORCE MODULE - Missing Tables
 -- ============================================================================
@@ -234,7 +217,6 @@ CREATE TABLE IF NOT EXISTS schedules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Credentials table for user credentials/certifications tracking
 CREATE TABLE IF NOT EXISTS credentials (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -253,7 +235,6 @@ CREATE TABLE IF NOT EXISTS credentials (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- ============================================================================
 -- OPERATIONS MODULE - Missing Tables
 -- ============================================================================
@@ -276,7 +257,6 @@ CREATE TABLE IF NOT EXISTS floor_plans (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Checkpoints table for security/access checkpoints
 CREATE TABLE IF NOT EXISTS checkpoints (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -294,7 +274,6 @@ CREATE TABLE IF NOT EXISTS checkpoints (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Radio channels table
 CREATE TABLE IF NOT EXISTS radio_channels (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -311,7 +290,6 @@ CREATE TABLE IF NOT EXISTS radio_channels (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- ============================================================================
 -- PRODUCTION MODULE - Missing Tables
 -- ============================================================================
@@ -334,7 +312,6 @@ CREATE TABLE IF NOT EXISTS tech_specs (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Advancing table for artist/talent advancing
 CREATE TABLE IF NOT EXISTS advancing (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -355,7 +332,6 @@ CREATE TABLE IF NOT EXISTS advancing (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- ============================================================================
 -- FINANCE MODULE - Missing Tables
 -- ============================================================================
@@ -380,7 +356,6 @@ CREATE TABLE IF NOT EXISTS settlements (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Accounts table for chart of accounts
 CREATE TABLE IF NOT EXISTS accounts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -398,7 +373,6 @@ CREATE TABLE IF NOT EXISTS accounts (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, account_code)
 );
-
 -- ============================================================================
 -- BUSINESS/CRM MODULE - Missing Tables
 -- ============================================================================
@@ -424,7 +398,6 @@ CREATE TABLE IF NOT EXISTS leads (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- ============================================================================
 -- CORE MODULE - Missing Tables
 -- ============================================================================
@@ -449,7 +422,6 @@ CREATE TABLE IF NOT EXISTS calendar (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Showcase/portfolio items
 CREATE TABLE IF NOT EXISTS showcase (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -470,7 +442,6 @@ CREATE TABLE IF NOT EXISTS showcase (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- Folders table for document organization
 CREATE TABLE IF NOT EXISTS folders (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -486,7 +457,6 @@ CREATE TABLE IF NOT EXISTS folders (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 -- ============================================================================
 -- INDEXES
 -- ============================================================================
@@ -526,7 +496,6 @@ CREATE INDEX IF NOT EXISTS idx_showcase_organization ON showcase(organization_id
 CREATE INDEX IF NOT EXISTS idx_showcase_user ON showcase(user_id);
 CREATE INDEX IF NOT EXISTS idx_folders_organization ON folders(organization_id);
 CREATE INDEX IF NOT EXISTS idx_folders_parent ON folders(parent_id);
-
 -- ============================================================================
 -- ROW LEVEL SECURITY
 -- ============================================================================
@@ -549,116 +518,97 @@ ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE calendar ENABLE ROW LEVEL SECURITY;
 ALTER TABLE showcase ENABLE ROW LEVEL SECURITY;
 ALTER TABLE folders ENABLE ROW LEVEL SECURITY;
-
 -- Basic RLS policies (allow all for authenticated users in same org)
 -- Teams
 CREATE POLICY teams_select ON teams FOR SELECT USING (true);
 CREATE POLICY teams_insert ON teams FOR INSERT WITH CHECK (true);
 CREATE POLICY teams_update ON teams FOR UPDATE USING (true);
 CREATE POLICY teams_delete ON teams FOR DELETE USING (true);
-
 -- Sprints
 CREATE POLICY sprints_select ON sprints FOR SELECT USING (true);
 CREATE POLICY sprints_insert ON sprints FOR INSERT WITH CHECK (true);
 CREATE POLICY sprints_update ON sprints FOR UPDATE USING (true);
 CREATE POLICY sprints_delete ON sprints FOR DELETE USING (true);
-
 -- Backlogs
 CREATE POLICY backlogs_select ON backlogs FOR SELECT USING (true);
 CREATE POLICY backlogs_insert ON backlogs FOR INSERT WITH CHECK (true);
 CREATE POLICY backlogs_update ON backlogs FOR UPDATE USING (true);
 CREATE POLICY backlogs_delete ON backlogs FOR DELETE USING (true);
-
 -- Boards
 CREATE POLICY boards_select ON boards FOR SELECT USING (true);
 CREATE POLICY boards_insert ON boards FOR INSERT WITH CHECK (true);
 CREATE POLICY boards_update ON boards FOR UPDATE USING (true);
 CREATE POLICY boards_delete ON boards FOR DELETE USING (true);
-
 -- Roadmaps
 CREATE POLICY roadmaps_select ON roadmaps FOR SELECT USING (true);
 CREATE POLICY roadmaps_insert ON roadmaps FOR INSERT WITH CHECK (true);
 CREATE POLICY roadmaps_update ON roadmaps FOR UPDATE USING (true);
 CREATE POLICY roadmaps_delete ON roadmaps FOR DELETE USING (true);
-
 -- Schedules
 CREATE POLICY schedules_select ON schedules FOR SELECT USING (true);
 CREATE POLICY schedules_insert ON schedules FOR INSERT WITH CHECK (true);
 CREATE POLICY schedules_update ON schedules FOR UPDATE USING (true);
 CREATE POLICY schedules_delete ON schedules FOR DELETE USING (true);
-
 -- Credentials
 CREATE POLICY credentials_select ON credentials FOR SELECT USING (true);
 CREATE POLICY credentials_insert ON credentials FOR INSERT WITH CHECK (true);
 CREATE POLICY credentials_update ON credentials FOR UPDATE USING (true);
 CREATE POLICY credentials_delete ON credentials FOR DELETE USING (true);
-
 -- Floor Plans
 CREATE POLICY floor_plans_select ON floor_plans FOR SELECT USING (true);
 CREATE POLICY floor_plans_insert ON floor_plans FOR INSERT WITH CHECK (true);
 CREATE POLICY floor_plans_update ON floor_plans FOR UPDATE USING (true);
 CREATE POLICY floor_plans_delete ON floor_plans FOR DELETE USING (true);
-
 -- Checkpoints
 CREATE POLICY checkpoints_select ON checkpoints FOR SELECT USING (true);
 CREATE POLICY checkpoints_insert ON checkpoints FOR INSERT WITH CHECK (true);
 CREATE POLICY checkpoints_update ON checkpoints FOR UPDATE USING (true);
 CREATE POLICY checkpoints_delete ON checkpoints FOR DELETE USING (true);
-
 -- Radio Channels
 CREATE POLICY radio_channels_select ON radio_channels FOR SELECT USING (true);
 CREATE POLICY radio_channels_insert ON radio_channels FOR INSERT WITH CHECK (true);
 CREATE POLICY radio_channels_update ON radio_channels FOR UPDATE USING (true);
 CREATE POLICY radio_channels_delete ON radio_channels FOR DELETE USING (true);
-
 -- Tech Specs
 CREATE POLICY tech_specs_select ON tech_specs FOR SELECT USING (true);
 CREATE POLICY tech_specs_insert ON tech_specs FOR INSERT WITH CHECK (true);
 CREATE POLICY tech_specs_update ON tech_specs FOR UPDATE USING (true);
 CREATE POLICY tech_specs_delete ON tech_specs FOR DELETE USING (true);
-
 -- Advancing
 CREATE POLICY advancing_select ON advancing FOR SELECT USING (true);
 CREATE POLICY advancing_insert ON advancing FOR INSERT WITH CHECK (true);
 CREATE POLICY advancing_update ON advancing FOR UPDATE USING (true);
 CREATE POLICY advancing_delete ON advancing FOR DELETE USING (true);
-
 -- Settlements
 CREATE POLICY settlements_select ON settlements FOR SELECT USING (true);
 CREATE POLICY settlements_insert ON settlements FOR INSERT WITH CHECK (true);
 CREATE POLICY settlements_update ON settlements FOR UPDATE USING (true);
 CREATE POLICY settlements_delete ON settlements FOR DELETE USING (true);
-
 -- Accounts
 CREATE POLICY accounts_select ON accounts FOR SELECT USING (true);
 CREATE POLICY accounts_insert ON accounts FOR INSERT WITH CHECK (true);
 CREATE POLICY accounts_update ON accounts FOR UPDATE USING (true);
 CREATE POLICY accounts_delete ON accounts FOR DELETE USING (true);
-
 -- Leads
 CREATE POLICY leads_select ON leads FOR SELECT USING (true);
 CREATE POLICY leads_insert ON leads FOR INSERT WITH CHECK (true);
 CREATE POLICY leads_update ON leads FOR UPDATE USING (true);
 CREATE POLICY leads_delete ON leads FOR DELETE USING (true);
-
 -- Calendar
 CREATE POLICY calendar_select ON calendar FOR SELECT USING (true);
 CREATE POLICY calendar_insert ON calendar FOR INSERT WITH CHECK (true);
 CREATE POLICY calendar_update ON calendar FOR UPDATE USING (true);
 CREATE POLICY calendar_delete ON calendar FOR DELETE USING (true);
-
 -- Showcase
 CREATE POLICY showcase_select ON showcase FOR SELECT USING (true);
 CREATE POLICY showcase_insert ON showcase FOR INSERT WITH CHECK (true);
 CREATE POLICY showcase_update ON showcase FOR UPDATE USING (true);
 CREATE POLICY showcase_delete ON showcase FOR DELETE USING (true);
-
 -- Folders
 CREATE POLICY folders_select ON folders FOR SELECT USING (true);
 CREATE POLICY folders_insert ON folders FOR INSERT WITH CHECK (true);
 CREATE POLICY folders_update ON folders FOR UPDATE USING (true);
 CREATE POLICY folders_delete ON folders FOR DELETE USING (true);
-
 -- ============================================================================
 -- TRIGGERS for updated_at
 -- ============================================================================
@@ -670,7 +620,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ language 'plpgsql';
-
 DROP TRIGGER IF EXISTS update_teams_updated_at ON teams;
 CREATE TRIGGER update_teams_updated_at BEFORE UPDATE ON teams FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 DROP TRIGGER IF EXISTS update_sprints_updated_at ON sprints;

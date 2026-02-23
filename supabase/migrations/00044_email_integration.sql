@@ -43,11 +43,9 @@ CREATE TABLE IF NOT EXISTS email_accounts (
     
     UNIQUE(user_id, email_address)
 );
-
 CREATE INDEX IF NOT EXISTS idx_email_accounts_organization ON email_accounts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_email_accounts_user ON email_accounts(user_id);
 CREATE INDEX IF NOT EXISTS idx_email_accounts_sync ON email_accounts(sync_enabled, last_sync_at);
-
 -- ============================================================================
 -- EMAIL MESSAGES (Synced and sent emails)
 -- ============================================================================
@@ -112,7 +110,6 @@ CREATE TABLE IF NOT EXISTS email_messages (
     
     UNIQUE(email_account_id, provider_message_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_email_messages_organization ON email_messages(organization_id);
 CREATE INDEX IF NOT EXISTS idx_email_messages_account ON email_messages(email_account_id);
 CREATE INDEX IF NOT EXISTS idx_email_messages_thread ON email_messages(provider_thread_id);
@@ -121,7 +118,6 @@ CREATE INDEX IF NOT EXISTS idx_email_messages_company ON email_messages(company_
 CREATE INDEX IF NOT EXISTS idx_email_messages_deal ON email_messages(deal_id);
 CREATE INDEX IF NOT EXISTS idx_email_messages_sent ON email_messages(sent_at DESC);
 CREATE INDEX IF NOT EXISTS idx_email_messages_direction ON email_messages(direction, sent_at DESC);
-
 -- ============================================================================
 -- EMAIL TRACKING EVENTS (Opens, clicks, etc.)
 -- ============================================================================
@@ -151,11 +147,9 @@ CREATE TABLE IF NOT EXISTS email_tracking_events (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_email_tracking_message ON email_tracking_events(email_message_id);
 CREATE INDEX IF NOT EXISTS idx_email_tracking_type ON email_tracking_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_email_tracking_occurred ON email_tracking_events(occurred_at DESC);
-
 -- ============================================================================
 -- EMAIL THREADS (Conversation grouping)
 -- ============================================================================
@@ -190,13 +184,11 @@ CREATE TABLE IF NOT EXISTS email_threads (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_email_threads_organization ON email_threads(organization_id);
 CREATE INDEX IF NOT EXISTS idx_email_threads_contact ON email_threads(contact_id);
 CREATE INDEX IF NOT EXISTS idx_email_threads_company ON email_threads(company_id);
 CREATE INDEX IF NOT EXISTS idx_email_threads_deal ON email_threads(deal_id);
 CREATE INDEX IF NOT EXISTS idx_email_threads_last_message ON email_threads(last_message_at DESC);
-
 -- ============================================================================
 -- TRIGGER: Auto-associate emails with contacts/companies
 -- ============================================================================
@@ -249,13 +241,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_auto_associate_email ON email_messages;
 CREATE TRIGGER trigger_auto_associate_email
     BEFORE INSERT ON email_messages
     FOR EACH ROW
     EXECUTE FUNCTION auto_associate_email();
-
 -- ============================================================================
 -- TRIGGER: Create activity on email send/receive
 -- ============================================================================
@@ -298,13 +288,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_create_email_activity ON email_messages;
 CREATE TRIGGER trigger_create_email_activity
     AFTER INSERT OR UPDATE OF status ON email_messages
     FOR EACH ROW
     EXECUTE FUNCTION create_email_activity();
-
 -- ============================================================================
 -- TRIGGER: Update thread stats on message insert
 -- ============================================================================
@@ -325,14 +313,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_update_thread_stats ON email_messages;
 CREATE TRIGGER trigger_update_thread_stats
     AFTER INSERT ON email_messages
     FOR EACH ROW
     WHEN (NEW.provider_thread_id IS NOT NULL)
     EXECUTE FUNCTION update_thread_stats();
-
 -- ============================================================================
 -- TRIGGER: Update deal last_activity_at on email
 -- ============================================================================
@@ -350,13 +336,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_update_deal_on_email ON email_messages;
 CREATE TRIGGER trigger_update_deal_on_email
     AFTER INSERT OR UPDATE OF status ON email_messages
     FOR EACH ROW
     EXECUTE FUNCTION update_deal_on_email();
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -365,13 +349,11 @@ ALTER TABLE email_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE email_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE email_tracking_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE email_threads ENABLE ROW LEVEL SECURITY;
-
 -- Email accounts: users can only see their own
 DROP POLICY IF EXISTS email_accounts_user_isolation ON email_accounts;
 CREATE POLICY email_accounts_user_isolation ON email_accounts
     FOR ALL
     USING (user_id = auth.uid());
-
 -- Email messages: organization isolation
 DROP POLICY IF EXISTS email_messages_org_isolation ON email_messages;
 CREATE POLICY email_messages_org_isolation ON email_messages
@@ -380,7 +362,6 @@ CREATE POLICY email_messages_org_isolation ON email_messages
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- Email tracking: organization isolation
 DROP POLICY IF EXISTS email_tracking_org_isolation ON email_tracking_events;
 CREATE POLICY email_tracking_org_isolation ON email_tracking_events
@@ -392,7 +373,6 @@ CREATE POLICY email_tracking_org_isolation ON email_tracking_events
             WHERE user_id = auth.uid()
         )
     ));
-
 -- Email threads: organization isolation
 DROP POLICY IF EXISTS email_threads_org_isolation ON email_threads;
 CREATE POLICY email_threads_org_isolation ON email_threads
@@ -401,7 +381,6 @@ CREATE POLICY email_threads_org_isolation ON email_threads
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- VIEWS
 -- ============================================================================
@@ -420,5 +399,4 @@ SELECT
     (SELECT occurred_at FROM email_tracking_events WHERE email_message_id = em.id AND event_type = 'opened' ORDER BY occurred_at LIMIT 1) as first_opened_at,
     (SELECT occurred_at FROM email_tracking_events WHERE email_message_id = em.id AND event_type = 'clicked' ORDER BY occurred_at LIMIT 1) as first_clicked_at
 FROM email_messages em;
-
 COMMENT ON VIEW email_messages_with_tracking IS 'Email messages enriched with tracking statistics';

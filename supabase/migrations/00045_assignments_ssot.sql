@@ -63,7 +63,6 @@ CREATE TABLE IF NOT EXISTS assignments (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_assignments_organization ON assignments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_assignments_type ON assignments(assignment_type);
@@ -74,7 +73,6 @@ CREATE INDEX IF NOT EXISTS idx_assignments_due_date ON assignments(due_date) WHE
 CREATE INDEX IF NOT EXISTS idx_assignments_start_time ON assignments(start_time) WHERE start_time IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_assignments_project ON assignments(project_id) WHERE project_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_assignments_event ON assignments(event_id) WHERE event_id IS NOT NULL;
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert assignment entry
 -- ============================================================================
@@ -175,7 +173,6 @@ BEGIN
     RETURN v_assignment_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete assignment entries for entity
 -- ============================================================================
@@ -190,7 +187,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Task Assignments → assignments
 -- ============================================================================
@@ -236,12 +232,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_task_assignment_to_assignments ON task_assignments;
 CREATE TRIGGER trg_sync_task_assignment_to_assignments
     AFTER INSERT OR UPDATE OR DELETE ON task_assignments
     FOR EACH ROW EXECUTE FUNCTION sync_task_assignment_to_assignments();
-
 -- ============================================================================
 -- TRIGGER: Shifts → assignments
 -- ============================================================================
@@ -290,12 +284,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_shift_to_assignments ON shifts;
 CREATE TRIGGER trg_sync_shift_to_assignments
     AFTER INSERT OR UPDATE OR DELETE ON shifts
     FOR EACH ROW EXECUTE FUNCTION sync_shift_to_assignments();
-
 -- ============================================================================
 -- TRIGGER: Crew Assignments → assignments
 -- ============================================================================
@@ -342,12 +334,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_crew_assignment_to_assignments ON crew_assignments;
 CREATE TRIGGER trg_sync_crew_assignment_to_assignments
     AFTER INSERT OR UPDATE OR DELETE ON crew_assignments
     FOR EACH ROW EXECUTE FUNCTION sync_crew_assignment_to_assignments();
-
 -- ============================================================================
 -- TRIGGER: Deals → assignments (owner)
 -- ============================================================================
@@ -382,12 +372,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_deal_to_assignments ON deals;
 CREATE TRIGGER trg_sync_deal_to_assignments
     AFTER INSERT OR UPDATE OR DELETE ON deals
     FOR EACH ROW EXECUTE FUNCTION sync_deal_to_assignments();
-
 -- ============================================================================
 -- TRIGGER: Support Tickets → assignments
 -- ============================================================================
@@ -428,25 +416,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_ticket_to_assignments ON support_tickets;
 CREATE TRIGGER trg_sync_ticket_to_assignments
     AFTER INSERT OR UPDATE OR DELETE ON support_tickets
     FOR EACH ROW EXECUTE FUNCTION sync_ticket_to_assignments();
-
 -- ============================================================================
 -- RLS POLICIES FOR ASSIGNMENTS
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE assignments ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS assignments_select_policy ON assignments;
 DROP POLICY IF EXISTS assignments_insert_policy ON assignments;
 DROP POLICY IF EXISTS assignments_update_policy ON assignments;
 DROP POLICY IF EXISTS assignments_delete_policy ON assignments;
-
 -- SELECT: Users can see their own assignments or team assignments
 CREATE POLICY assignments_select_policy ON assignments
 FOR SELECT USING (
@@ -458,7 +442,6 @@ FOR SELECT USING (
         OR visibility IN ('public', 'organization', 'team')
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY assignments_insert_policy ON assignments
 FOR INSERT WITH CHECK (
@@ -466,7 +449,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY assignments_update_policy ON assignments
 FOR UPDATE USING (
@@ -474,7 +456,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY assignments_delete_policy ON assignments
 FOR DELETE USING (
@@ -482,7 +463,6 @@ FOR DELETE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing task assignments
 -- ============================================================================
@@ -516,7 +496,6 @@ JOIN tasks t ON t.id = ta.task_id
 JOIN users u ON u.id = ta.user_id
 WHERE t.status != 'cancelled'
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill shifts
 INSERT INTO assignments (
     organization_id, assignment_type, role, entity_type, entity_id,
@@ -549,7 +528,6 @@ LEFT JOIN locations l ON l.id = s.location_id
 WHERE s.user_id IS NOT NULL
 AND s.status != 'cancelled'
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill deals
 INSERT INTO assignments (
     organization_id, assignment_type, role, entity_type, entity_id,
@@ -576,7 +554,6 @@ FROM deals d
 JOIN users u ON u.id = d.owner_id
 WHERE d.owner_id IS NOT NULL
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

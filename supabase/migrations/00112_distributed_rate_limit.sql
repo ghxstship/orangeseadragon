@@ -11,15 +11,11 @@ CREATE TABLE IF NOT EXISTS public.rate_limit_buckets (
   last_refill TIMESTAMPTZ NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now())
 );
-
 CREATE INDEX IF NOT EXISTS idx_rate_limit_buckets_updated_at
   ON public.rate_limit_buckets (updated_at);
-
 ALTER TABLE public.rate_limit_buckets DISABLE ROW LEVEL SECURITY;
-
 REVOKE ALL ON TABLE public.rate_limit_buckets FROM anon, authenticated;
 GRANT ALL ON TABLE public.rate_limit_buckets TO service_role;
-
 CREATE OR REPLACE FUNCTION public.check_rate_limit(
   p_key TEXT,
   p_max_tokens INTEGER,
@@ -101,7 +97,6 @@ BEGIN
   RETURN QUERY SELECT TRUE, 0;
 END;
 $$;
-
 REVOKE ALL ON FUNCTION public.check_rate_limit(TEXT, INTEGER, NUMERIC) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.check_rate_limit(TEXT, INTEGER, NUMERIC)
   TO anon, authenticated, service_role;

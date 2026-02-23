@@ -16,7 +16,6 @@ INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('account_types', 'talent', 'Talent/Performer', '{"icon": "Star", "color": "#DB2777", "permissions": ["view_schedule", "submit_availability"]}', 6),
 ('account_types', 'vendor', 'Vendor/Supplier', '{"icon": "Truck", "color": "#0891B2", "permissions": ["manage_inventory", "submit_invoices"]}', 7),
 ('account_types', 'client', 'Client', '{"icon": "Building", "color": "#4F46E5", "permissions": ["view_progress", "approve_content"]}', 8);
-
 -- User Roles
 INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('user_roles', 'owner', 'Owner', '{"permissions": ["all"], "level": 100}', 1),
@@ -27,7 +26,6 @@ INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('user_roles', 'crew_lead', 'Crew Lead', '{"permissions": ["lead_team", "manage_crew", "report_progress"], "level": 40}', 6),
 ('user_roles', 'crew_member', 'Crew Member', '{"permissions": ["check_in_out", "view_assignments", "submit_timesheets"], "level": 30}', 7),
 ('user_roles', 'viewer', 'Viewer', '{"permissions": ["view_assigned", "read_only"], "level": 10}', 8);
-
 -- Priority Levels
 INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('priorities', 'critical', 'Critical', '{"color": "#DC2626", "urgency": 100}', 1),
@@ -35,7 +33,6 @@ INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('priorities', 'medium', 'Medium', '{"color": "#D97706", "urgency": 50}', 3),
 ('priorities', 'low', 'Low', '{"color": "#65A30D", "urgency": 25}', 4),
 ('priorities', 'none', 'None', '{"color": "#6B7280", "urgency": 0}', 5);
-
 -- Task Status
 INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('task_status', 'backlog', 'Backlog', '{"color": "#6B7280", "order": 1}', 1),
@@ -45,7 +42,6 @@ INSERT INTO lookup_tables (table_name, key, value, metadata, position) VALUES
 ('task_status', 'blocked', 'Blocked', '{"color": "#DC2626", "order": 5}', 5),
 ('task_status', 'done', 'Done', '{"color": "#10B981", "order": 6}', 6),
 ('task_status', 'cancelled', 'Cancelled', '{"color": "#6B7280", "order": 7}', 7);
-
 -- ============================================================================
 -- PAGE LAYOUTS SEED DATA
 -- ============================================================================
@@ -78,7 +74,6 @@ INSERT INTO page_layouts (slug, name, description, route, layout_type, component
     {"type": "quick_stats", "position": "right", "span": 4}
   ]
 }', ARRAY['crew_member'], ARRAY['crew'], true, 3);
-
 -- Form Layouts
 INSERT INTO page_layouts (slug, name, description, route, layout_type, component_config, permissions, applicable_account_types, position) VALUES
 ('event-form', 'Event Creation Form', 'Comprehensive event setup form', '/events/new', 'form', '{
@@ -99,7 +94,6 @@ INSERT INTO page_layouts (slug, name, description, route, layout_type, component
     {"title": "Complete", "component": "onboarding_complete"}
   ]
 }', ARRAY['user'], ARRAY['admin', 'manager', 'producer', 'coordinator', 'crew'], 20);
-
 -- ============================================================================
 -- TRANSLATIONS SEED DATA
 -- ============================================================================
@@ -115,7 +109,6 @@ INSERT INTO translations (locale, namespace, key, value, context, is_approved) V
 ('en', 'common', 'success', 'Success', 'Success state message', true),
 ('en', 'common', 'required', 'Required', 'Required field indicator', true),
 ('en', 'common', 'optional', 'Optional', 'Optional field indicator', true);
-
 -- Authentication translations
 INSERT INTO translations (locale, namespace, key, value, context, is_approved) VALUES
 ('en', 'auth', 'sign_in', 'Sign In', 'Sign in button label', true),
@@ -127,7 +120,6 @@ INSERT INTO translations (locale, namespace, key, value, context, is_approved) V
 ('en', 'auth', 'create_account', 'Create Account', 'Create account button label', true),
 ('en', 'auth', 'invalid_credentials', 'Invalid email or password', 'Login error message', true),
 ('en', 'auth', 'account_locked', 'Account temporarily locked due to too many failed attempts', 'Account lockout message', true);
-
 -- Onboarding translations
 INSERT INTO translations (locale, namespace, key, value, context, is_approved) VALUES
 ('en', 'onboarding', 'welcome', 'Welcome to ATLVS', 'Welcome message for new users', true),
@@ -137,7 +129,6 @@ INSERT INTO translations (locale, namespace, key, value, context, is_approved) V
 ('en', 'onboarding', 'skip_optional', 'Skip optional steps', 'Skip optional onboarding steps', true),
 ('en', 'onboarding', 'setup_complete', 'Setup Complete!', 'Onboarding completion message', true),
 ('en', 'onboarding', 'start_using_platform', 'Start using the platform', 'Call to action after onboarding', true);
-
 -- Dashboard translations
 INSERT INTO translations (locale, namespace, key, value, context, is_approved) VALUES
 ('en', 'dashboard', 'welcome_back', 'Welcome back, {{name}}', 'Personalized welcome message', true),

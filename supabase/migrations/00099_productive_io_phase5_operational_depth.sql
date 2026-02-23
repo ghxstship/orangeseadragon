@@ -39,11 +39,9 @@ CREATE TABLE IF NOT EXISTS venue_crew_requirements (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_venue_crew_req_org ON venue_crew_requirements(organization_id);
 CREATE INDEX IF NOT EXISTS idx_venue_crew_req_venue ON venue_crew_requirements(venue_id);
 CREATE INDEX IF NOT EXISTS idx_venue_crew_req_role ON venue_crew_requirements(venue_id, role);
-
 -- Auto-populate crew from venue requirements
 CREATE OR REPLACE FUNCTION auto_populate_crew_from_venue(
     p_project_id UUID,
@@ -80,7 +78,6 @@ BEGIN
     RETURN v_count;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 2: CREW GIG RATINGS (per-project, per-crew-member)
 -- ============================================================================
@@ -113,11 +110,9 @@ CREATE TABLE IF NOT EXISTS crew_gig_ratings (
 
     CONSTRAINT uq_crew_gig_rating UNIQUE (employee_id, project_id, rated_by)
 );
-
 CREATE INDEX IF NOT EXISTS idx_crew_gig_ratings_org ON crew_gig_ratings(organization_id);
 CREATE INDEX IF NOT EXISTS idx_crew_gig_ratings_employee ON crew_gig_ratings(employee_id);
 CREATE INDEX IF NOT EXISTS idx_crew_gig_ratings_project ON crew_gig_ratings(project_id);
-
 -- Aggregate rating view
 CREATE OR REPLACE VIEW crew_rating_summary AS
 SELECT
@@ -137,7 +132,6 @@ FROM crew_gig_ratings cgr
 JOIN employee_profiles ep ON ep.id = cgr.employee_id
 JOIN users u ON u.id = ep.user_id
 GROUP BY cgr.organization_id, cgr.employee_id, u.full_name;
-
 -- ============================================================================
 -- STEP 3: POST-MORTEM / AFTER ACTION REVIEW (AAR)
 -- ============================================================================
@@ -176,11 +170,9 @@ CREATE TABLE IF NOT EXISTS project_post_mortems (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_post_mortems_org ON project_post_mortems(organization_id);
 CREATE INDEX IF NOT EXISTS idx_post_mortems_project ON project_post_mortems(project_id);
 CREATE INDEX IF NOT EXISTS idx_post_mortems_tags ON project_post_mortems USING GIN (tags);
-
 -- Lessons learned (reusable across projects)
 CREATE TABLE IF NOT EXISTS lessons_learned (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -214,11 +206,9 @@ CREATE TABLE IF NOT EXISTS lessons_learned (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_lessons_learned_org ON lessons_learned(organization_id);
 CREATE INDEX IF NOT EXISTS idx_lessons_learned_category ON lessons_learned(category);
 CREATE INDEX IF NOT EXISTS idx_lessons_learned_tags ON lessons_learned USING GIN (tags);
-
 -- ============================================================================
 -- STEP 4: VENDOR PAYMENT SCHEDULING
 -- ============================================================================
@@ -257,12 +247,10 @@ CREATE TABLE IF NOT EXISTS vendor_payment_schedules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_vendor_pay_sched_org ON vendor_payment_schedules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_vendor_pay_sched_vendor ON vendor_payment_schedules(vendor_id);
 CREATE INDEX IF NOT EXISTS idx_vendor_pay_sched_date ON vendor_payment_schedules(scheduled_date);
 CREATE INDEX IF NOT EXISTS idx_vendor_pay_sched_status ON vendor_payment_schedules(status);
-
 -- ============================================================================
 -- STEP 5: MULTI-YEAR DEAL SUPPORT
 -- ============================================================================
@@ -284,7 +272,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS pitch_deck_document_id UUID REFERENCES documents(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 6: RFP TRACKING
 -- ============================================================================
@@ -327,12 +314,10 @@ CREATE TABLE IF NOT EXISTS rfp_responses (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_rfp_responses_org ON rfp_responses(organization_id);
 CREATE INDEX IF NOT EXISTS idx_rfp_responses_deal ON rfp_responses(deal_id);
 CREATE INDEX IF NOT EXISTS idx_rfp_responses_status ON rfp_responses(status);
 CREATE INDEX IF NOT EXISTS idx_rfp_responses_due ON rfp_responses(due_date);
-
 -- ============================================================================
 -- STEP 7: PHASE-SPECIFIC TASK TEMPLATE AUTO-GENERATION
 -- ============================================================================
@@ -400,7 +385,6 @@ BEGIN
     RETURN v_count;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 8: VENUE AVAILABILITY CROSS-REFERENCE
 -- ============================================================================
@@ -444,7 +428,6 @@ BEGIN
       AND e.end_date >= p_start_date;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 9: EMERGENCY ALERT BROADCAST
 -- ============================================================================
@@ -489,7 +472,6 @@ CREATE TABLE IF NOT EXISTS emergency_alerts (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
 );
-
 CREATE TABLE IF NOT EXISTS emergency_alert_acknowledgments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     alert_id UUID NOT NULL REFERENCES emergency_alerts(id) ON DELETE CASCADE,
@@ -501,13 +483,11 @@ CREATE TABLE IF NOT EXISTS emergency_alert_acknowledgments (
 
     CONSTRAINT uq_alert_ack UNIQUE (alert_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_emergency_alerts_org ON emergency_alerts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_emergency_alerts_project ON emergency_alerts(project_id);
 CREATE INDEX IF NOT EXISTS idx_emergency_alerts_venue ON emergency_alerts(venue_id);
 CREATE INDEX IF NOT EXISTS idx_emergency_alerts_status ON emergency_alerts(status);
 CREATE INDEX IF NOT EXISTS idx_emergency_alert_acks ON emergency_alert_acknowledgments(alert_id);
-
 -- ============================================================================
 -- STEP 10: CLIENT EVENT HISTORY VIEW
 -- Requires projects.client_id column (not yet in schema)
@@ -516,7 +496,6 @@ CREATE INDEX IF NOT EXISTS idx_emergency_alert_acks ON emergency_alert_acknowled
 
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS client_id UUID REFERENCES companies(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS idx_projects_client ON projects(client_id) WHERE client_id IS NOT NULL;
-
 CREATE OR REPLACE VIEW client_event_history AS
 SELECT
     c.id AS client_id,
@@ -546,7 +525,6 @@ LEFT JOIN LATERAL (
     WHERE i.project_id = p.id AND i.direction = 'outgoing'
 ) inv ON TRUE
 ORDER BY c.name, e.start_date DESC NULLS LAST;
-
 -- ============================================================================
 -- STEP 11: RLS POLICIES
 -- ============================================================================
@@ -559,42 +537,34 @@ ALTER TABLE vendor_payment_schedules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rfp_responses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE emergency_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE emergency_alert_acknowledgments ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY venue_crew_req_org_isolation ON venue_crew_requirements
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY crew_gig_ratings_org_isolation ON crew_gig_ratings
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY post_mortems_org_isolation ON project_post_mortems
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY lessons_learned_org_isolation ON lessons_learned
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY vendor_pay_sched_org_isolation ON vendor_payment_schedules
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY rfp_responses_org_isolation ON rfp_responses
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY emergency_alerts_org_isolation ON emergency_alerts
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY emergency_alert_acks_isolation ON emergency_alert_acknowledgments
     USING (alert_id IN (
         SELECT id FROM emergency_alerts WHERE organization_id IN (

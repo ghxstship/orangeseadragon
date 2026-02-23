@@ -17,7 +17,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS production_type VARCHAR(50);
     END IF;
 END $$;
-
 -- Add hold management fields
 DO $$
 BEGIN
@@ -32,7 +31,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS hold_notes TEXT;
     END IF;
 END $$;
-
 -- Add deal-to-budget linking
 DO $$
 BEGIN
@@ -45,7 +43,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS estimated_costs DECIMAL(14,2);
     END IF;
 END $$;
-
 -- Add conversion tracking
 DO $$
 BEGIN
@@ -58,7 +55,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS converted_by UUID REFERENCES users(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add referral source
 DO $$
 BEGIN
@@ -70,7 +66,6 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS referral_contact_id UUID REFERENCES contacts(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add win/loss tracking
 DO $$
 BEGIN
@@ -84,11 +79,9 @@ BEGIN
         ALTER TABLE deals ADD COLUMN IF NOT EXISTS competitor_name VARCHAR(255);
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_deals_production_type ON deals(production_type);
 CREATE INDEX IF NOT EXISTS idx_deals_hold_status ON deals(hold_status);
 CREATE INDEX IF NOT EXISTS idx_deals_converted_project ON deals(converted_project_id);
-
 -- ============================================================================
 -- STEP 2: DEAL-TO-PROJECT CONVERSION FUNCTION
 -- ============================================================================
@@ -190,7 +183,6 @@ BEGIN
     RETURN v_project_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 3: VENUE HOLDS TABLE
 -- ============================================================================
@@ -220,25 +212,21 @@ CREATE TABLE IF NOT EXISTS venue_holds (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_venue_holds_org ON venue_holds(organization_id);
 CREATE INDEX IF NOT EXISTS idx_venue_holds_venue ON venue_holds(venue_id);
 CREATE INDEX IF NOT EXISTS idx_venue_holds_deal ON venue_holds(deal_id);
 CREATE INDEX IF NOT EXISTS idx_venue_holds_date ON venue_holds(hold_date, hold_end_date);
 CREATE INDEX IF NOT EXISTS idx_venue_holds_status ON venue_holds(status);
 CREATE INDEX IF NOT EXISTS idx_venue_holds_expires ON venue_holds(expires_at) WHERE status = 'active';
-
 -- ============================================================================
 -- STEP 4: RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE venue_holds ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY venue_holds_org_isolation ON venue_holds
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- STEP 5: AUTO-EXPIRE HOLDS FUNCTION
 -- ============================================================================

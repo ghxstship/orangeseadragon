@@ -6,7 +6,6 @@
 -- ============================================================================
 
 BEGIN;
-
 -- ---------------------------------------------------------------------------
 -- 1. Add venue-specific columns to locations
 -- ---------------------------------------------------------------------------
@@ -45,7 +44,6 @@ ALTER TABLE locations ADD COLUMN IF NOT EXISTS icon TEXT;
 ALTER TABLE locations ADD COLUMN IF NOT EXISTS coordinates JSONB;
 ALTER TABLE locations ADD COLUMN IF NOT EXISTS notes TEXT;
 ALTER TABLE locations ADD COLUMN IF NOT EXISTS floor_plan_id UUID;
-
 -- ---------------------------------------------------------------------------
 -- 2. Migrate venues → locations
 -- ---------------------------------------------------------------------------
@@ -69,7 +67,6 @@ WHERE NOT EXISTS (
   SELECT 1 FROM locations l WHERE l.id = v.id
 )
 ON CONFLICT (id) DO NOTHING;
-
 -- ---------------------------------------------------------------------------
 -- 3. Migrate venue_spaces → locations (as children of venue locations)
 -- ---------------------------------------------------------------------------
@@ -100,7 +97,6 @@ WHERE NOT EXISTS (
   SELECT 1 FROM locations l WHERE l.id = vs.id
 )
 ON CONFLICT (id) DO NOTHING;
-
 -- ---------------------------------------------------------------------------
 -- 4. Migrate venue_zones → locations (as children of venue locations)
 -- ---------------------------------------------------------------------------
@@ -129,7 +125,6 @@ WHERE NOT EXISTS (
   SELECT 1 FROM locations l WHERE l.id = vz.id
 )
 ON CONFLICT (id) DO NOTHING;
-
 -- ---------------------------------------------------------------------------
 -- 5. Deprecate inline address fields on locations
 -- ---------------------------------------------------------------------------
@@ -140,7 +135,6 @@ ALTER TABLE locations RENAME COLUMN country TO legacy_country;
 ALTER TABLE locations RENAME COLUMN postal_code TO legacy_postal_code;
 ALTER TABLE locations RENAME COLUMN latitude TO legacy_latitude;
 ALTER TABLE locations RENAME COLUMN longitude TO legacy_longitude;
-
 COMMENT ON COLUMN locations.legacy_address IS 'DEPRECATED: Use addresses table via address_id FK';
 COMMENT ON COLUMN locations.legacy_city IS 'DEPRECATED: Use addresses table via address_id FK';
 COMMENT ON COLUMN locations.legacy_state IS 'DEPRECATED: Use addresses table via address_id FK';
@@ -148,7 +142,6 @@ COMMENT ON COLUMN locations.legacy_country IS 'DEPRECATED: Use addresses table v
 COMMENT ON COLUMN locations.legacy_postal_code IS 'DEPRECATED: Use addresses table via address_id FK';
 COMMENT ON COLUMN locations.legacy_latitude IS 'DEPRECATED: Use addresses table via address_id FK';
 COMMENT ON COLUMN locations.legacy_longitude IS 'DEPRECATED: Use addresses table via address_id FK';
-
 -- ---------------------------------------------------------------------------
 -- 5b. Update sync_location_to_registry trigger to use address_id FK
 -- ---------------------------------------------------------------------------
@@ -212,7 +205,6 @@ BEGIN
     RETURN NEW;
 END;
 $$;
-
 -- Backfill: Create address records from existing inline data for locations without address_id
 INSERT INTO addresses (id, street_line_1, city, state_province, postal_code, country, latitude, longitude, organization_id, created_at)
 SELECT
@@ -229,7 +221,6 @@ SELECT
 FROM locations l
 WHERE l.legacy_address IS NOT NULL
   AND l.address_id IS NULL;
-
 -- Link the newly created addresses back
 UPDATE locations l
 SET address_id = a.id
@@ -238,7 +229,6 @@ WHERE a.organization_id = l.organization_id
   AND a.street_line_1 = l.legacy_address
   AND COALESCE(a.city, '') = COALESCE(l.legacy_city, '')
   AND l.address_id IS NULL;
-
 -- ---------------------------------------------------------------------------
 -- 6. Rewire FKs that pointed to venues → locations
 -- ---------------------------------------------------------------------------
@@ -248,7 +238,6 @@ ALTER TABLE venue_crew_requirements DROP CONSTRAINT IF EXISTS venue_crew_require
 ALTER TABLE venue_geofences DROP CONSTRAINT IF EXISTS venue_geofences_venue_id_fkey;
 ALTER TABLE venue_holds DROP CONSTRAINT IF EXISTS venue_holds_venue_id_fkey;
 ALTER TABLE venue_specs DROP CONSTRAINT IF EXISTS venue_specs_venue_id_fkey;
-
 ALTER TABLE event_venues ADD CONSTRAINT event_venues_venue_id_fkey
   FOREIGN KEY (venue_id) REFERENCES locations(id) ON DELETE CASCADE;
 ALTER TABLE venue_availability ADD CONSTRAINT venue_availability_venue_id_fkey
@@ -261,11 +250,9 @@ ALTER TABLE venue_holds ADD CONSTRAINT venue_holds_venue_id_fkey
   FOREIGN KEY (venue_id) REFERENCES locations(id) ON DELETE CASCADE;
 ALTER TABLE venue_specs ADD CONSTRAINT venue_specs_venue_id_fkey
   FOREIGN KEY (venue_id) REFERENCES locations(id) ON DELETE CASCADE;
-
 -- Drop old FKs on venue_spaces and venue_zones (data now in locations)
 ALTER TABLE venue_spaces DROP CONSTRAINT IF EXISTS venue_spaces_venue_id_fkey;
 ALTER TABLE venue_zones DROP CONSTRAINT IF EXISTS venue_zones_venue_id_fkey;
-
 -- ---------------------------------------------------------------------------
 -- 7. Indexes
 -- ---------------------------------------------------------------------------
@@ -273,5 +260,4 @@ CREATE INDEX IF NOT EXISTS idx_locations_location_type ON locations(location_typ
 CREATE INDEX IF NOT EXISTS idx_locations_venue_type ON locations(venue_type) WHERE venue_type IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_locations_parent_id ON locations(parent_id) WHERE parent_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_locations_is_partner ON locations(is_partner) WHERE is_partner = true;
-
 COMMIT;

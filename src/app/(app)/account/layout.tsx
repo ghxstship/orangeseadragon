@@ -4,29 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import {
-  User,
-  Building2,
-  CreditCard,
-  History,
-  BookOpen,
-  Cpu,
-  LifeBuoy,
-  Globe,
-  Timer,
-} from "lucide-react";
-
-const accountNavItems = [
-  { path: "/account/profile", label: "Profile", icon: User },
-  { path: "/account/organization", label: "Organization", icon: Building2 },
-  { path: "/account/billing", label: "Billing", icon: CreditCard },
-  { path: "/account/history", label: "History", icon: History },
-  { path: "/account/resources", label: "Resources", icon: BookOpen },
-  { path: "/account/platform", label: "Platform", icon: Cpu },
-  { path: "/account/settings/client-portal", label: "Client Portal", icon: Globe },
-  { path: "/account/settings/desktop-timer", label: "Desktop Timer", icon: Timer },
-  { path: "/account/support", label: "Support", icon: LifeBuoy },
-];
+import { accountNavItems } from "@/config/navigation";
 
 interface AccountLayoutProps {
   children: React.ReactNode;
@@ -57,7 +35,7 @@ export default function AccountLayout({ children }: AccountLayoutProps) {
                   )}
                 >
                   <Icon className="h-4 w-4" />
-                  {item.label}
+                  {item.title}
                 </Link>
               );
             })}

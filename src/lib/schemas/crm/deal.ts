@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * DEAL ENTITY SCHEMA (SSOT)
@@ -388,6 +389,7 @@ export const dealSchema = defineSchema({
       { key: 'confirm-hold', label: 'Confirm', variant: 'primary', handler: { type: 'function', fn: () => {} }, condition: (r: Record<string, unknown>) => r.hold_status === 'first_hold' },
       { key: 'mark-won', label: 'Mark Won', handler: { type: 'function', fn: () => {} }, condition: (r: Record<string, unknown>) => r.stage !== 'closed_won' && r.stage !== 'closed_lost' },
       { key: 'mark-lost', label: 'Mark Lost', variant: 'destructive', handler: { type: 'function', fn: () => {} }, condition: (r: Record<string, unknown>) => r.stage !== 'closed_won' && r.stage !== 'closed_lost' },
+      generateReportAction('deal'),
     ],
     bulk: [
       { key: 'export', label: 'Export', handler: { type: 'function', fn: () => {} } },

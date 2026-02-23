@@ -29,7 +29,6 @@ DO $$ BEGIN
         CREATE TYPE receipt_scan_status AS ENUM ('processing', 'completed', 'failed', 'reviewed');
     END IF;
 END $$;
-
 -- ============================================================================
 -- RECURRING INVOICES
 -- ============================================================================
@@ -71,11 +70,9 @@ CREATE TABLE recurring_invoices (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_recurring_invoices_org ON recurring_invoices(organization_id);
 CREATE INDEX IF NOT EXISTS idx_recurring_invoices_next_run ON recurring_invoices(next_run_date) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_recurring_invoices_client ON recurring_invoices(client_id);
-
 -- Recurring invoice line items (template)
 CREATE TABLE recurring_invoice_line_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -90,9 +87,7 @@ CREATE TABLE recurring_invoice_line_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_recurring_line_items_invoice ON recurring_invoice_line_items(recurring_invoice_id);
-
 -- ============================================================================
 -- PAYMENT REMINDERS
 -- ============================================================================
@@ -111,10 +106,8 @@ CREATE TABLE reminder_templates (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_reminder_templates_org ON reminder_templates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_reminder_templates_active ON reminder_templates(organization_id, is_active) WHERE is_active = TRUE;
-
 -- Invoice reminder schedule (which reminders apply to which invoice)
 CREATE TABLE invoice_reminders (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -126,10 +119,8 @@ CREATE TABLE invoice_reminders (
     error_message TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_invoice_reminders_invoice ON invoice_reminders(invoice_id);
 CREATE INDEX IF NOT EXISTS idx_invoice_reminders_scheduled ON invoice_reminders(scheduled_date) WHERE status = 'pending';
-
 -- ============================================================================
 -- QUOTES / ESTIMATES
 -- ============================================================================
@@ -181,7 +172,6 @@ CREATE TABLE quotes (
     
     UNIQUE(organization_id, quote_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_quotes_org ON quotes(organization_id);
 CREATE INDEX IF NOT EXISTS idx_quotes_number ON quotes(quote_number);
 CREATE INDEX IF NOT EXISTS idx_quotes_client ON quotes(client_id);
@@ -189,7 +179,6 @@ CREATE INDEX IF NOT EXISTS idx_quotes_status ON quotes(status);
 CREATE INDEX IF NOT EXISTS idx_quotes_valid_until ON quotes(valid_until);
 CREATE INDEX IF NOT EXISTS idx_quotes_expiring ON quotes(organization_id, valid_until, status) 
     WHERE status IN ('sent', 'viewed');
-
 -- Quote line items
 CREATE TABLE quote_line_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -208,9 +197,7 @@ CREATE TABLE quote_line_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_quote_line_items_quote ON quote_line_items(quote_id);
-
 -- ============================================================================
 -- BANK CONNECTIONS & RECONCILIATION
 -- ============================================================================
@@ -245,11 +232,9 @@ CREATE TABLE bank_connections (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_bank_connections_org ON bank_connections(organization_id);
 CREATE INDEX IF NOT EXISTS idx_bank_connections_status ON bank_connections(status);
 CREATE INDEX IF NOT EXISTS idx_bank_connections_sync ON bank_connections(last_sync_at);
-
 -- Imported bank transactions
 CREATE TABLE imported_transactions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -292,13 +277,11 @@ CREATE TABLE imported_transactions (
     
     UNIQUE(bank_connection_id, provider_transaction_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_imported_transactions_connection ON imported_transactions(bank_connection_id);
 CREATE INDEX IF NOT EXISTS idx_imported_transactions_date ON imported_transactions(transaction_date);
 CREATE INDEX IF NOT EXISTS idx_imported_transactions_status ON imported_transactions(match_status);
 CREATE INDEX IF NOT EXISTS idx_imported_transactions_unmatched ON imported_transactions(bank_connection_id, match_status) 
     WHERE match_status = 'unmatched';
-
 -- Reconciliation rules for auto-matching
 CREATE TABLE reconciliation_rules (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -324,10 +307,8 @@ CREATE TABLE reconciliation_rules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_reconciliation_rules_org ON reconciliation_rules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_reconciliation_rules_active ON reconciliation_rules(organization_id, priority) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- RECEIPT SCANNING
 -- ============================================================================
@@ -366,11 +347,9 @@ CREATE TABLE receipt_scans (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_receipt_scans_org ON receipt_scans(organization_id);
 CREATE INDEX IF NOT EXISTS idx_receipt_scans_status ON receipt_scans(status);
 CREATE INDEX IF NOT EXISTS idx_receipt_scans_expense ON receipt_scans(expense_id);
-
 -- ============================================================================
 -- INVOICE ENHANCEMENTS
 -- ============================================================================
@@ -383,11 +362,9 @@ ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_link_expires_at TIMESTAMPT
 ALTER TABLE invoices ADD COLUMN IF NOT EXISTS reminder_enabled BOOLEAN DEFAULT TRUE;
 ALTER TABLE invoices ADD COLUMN IF NOT EXISTS last_reminder_sent_at TIMESTAMPTZ;
 ALTER TABLE invoices ADD COLUMN IF NOT EXISTS reminder_count INTEGER DEFAULT 0;
-
 CREATE INDEX IF NOT EXISTS idx_invoices_recurring ON invoices(recurring_invoice_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_quote ON invoices(quote_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_payment_link ON invoices(payment_link_token) WHERE payment_link_token IS NOT NULL;
-
 -- ============================================================================
 -- EXPENSE ENHANCEMENTS
 -- ============================================================================
@@ -398,10 +375,8 @@ ALTER TABLE expenses ADD COLUMN IF NOT EXISTS imported_transaction_id UUID REFER
 ALTER TABLE expenses ADD COLUMN IF NOT EXISTS mileage_distance DECIMAL(10, 2);
 ALTER TABLE expenses ADD COLUMN IF NOT EXISTS mileage_rate DECIMAL(6, 4);
 ALTER TABLE expenses ADD COLUMN IF NOT EXISTS mileage_amount DECIMAL(14, 2) GENERATED ALWAYS AS (mileage_distance * mileage_rate) STORED;
-
 CREATE INDEX IF NOT EXISTS idx_expenses_receipt_scan ON expenses(receipt_scan_id);
 CREATE INDEX IF NOT EXISTS idx_expenses_imported_tx ON expenses(imported_transaction_id);
-
 -- ============================================================================
 -- FUNCTIONS & TRIGGERS
 -- ============================================================================
@@ -479,7 +454,6 @@ BEGIN
     RETURN v_new_invoice_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Function to convert quote to invoice
 CREATE OR REPLACE FUNCTION convert_quote_to_invoice(p_quote_id UUID)
 RETURNS UUID AS $$
@@ -543,7 +517,6 @@ BEGIN
     RETURN v_new_invoice_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Function to schedule invoice reminders
 CREATE OR REPLACE FUNCTION schedule_invoice_reminders()
 RETURNS TRIGGER AS $$
@@ -572,13 +545,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_schedule_invoice_reminders ON invoices;
 CREATE TRIGGER trg_schedule_invoice_reminders
     AFTER INSERT OR UPDATE OF status, reminder_enabled ON invoices
     FOR EACH ROW
     EXECUTE FUNCTION schedule_invoice_reminders();
-
 -- Cancel reminders when invoice is paid
 CREATE OR REPLACE FUNCTION cancel_invoice_reminders()
 RETURNS TRIGGER AS $$
@@ -592,13 +563,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_cancel_invoice_reminders ON invoices;
 CREATE TRIGGER trg_cancel_invoice_reminders
     AFTER UPDATE OF status ON invoices
     FOR EACH ROW
     EXECUTE FUNCTION cancel_invoice_reminders();
-
 -- Auto-expire quotes
 CREATE OR REPLACE FUNCTION expire_quotes()
 RETURNS INTEGER AS $$
@@ -614,7 +583,6 @@ BEGIN
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- SEED DEFAULT REMINDER TEMPLATES
 -- ============================================================================
@@ -628,7 +596,6 @@ COMMENT ON TABLE reminder_templates IS 'Default templates to seed per organizati
 3. 7 Days Overdue: "Overdue notice: Invoice {invoice_number} is 7 days past due"
 4. 14 Days Overdue: "Second notice: Invoice {invoice_number} is 14 days past due"
 5. 30 Days Overdue: "Final notice: Invoice {invoice_number} is 30 days past due"';
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -643,64 +610,54 @@ ALTER TABLE bank_connections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE imported_transactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reconciliation_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE receipt_scans ENABLE ROW LEVEL SECURITY;
-
 -- Recurring invoices policies
 CREATE POLICY recurring_invoices_org_access ON recurring_invoices
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY recurring_invoice_line_items_access ON recurring_invoice_line_items
     FOR ALL USING (recurring_invoice_id IN (
         SELECT id FROM recurring_invoices WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 -- Reminder templates policies
 CREATE POLICY reminder_templates_org_access ON reminder_templates
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY invoice_reminders_access ON invoice_reminders
     FOR ALL USING (invoice_id IN (
         SELECT id FROM invoices WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 -- Quotes policies
 CREATE POLICY quotes_org_access ON quotes
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY quote_line_items_access ON quote_line_items
     FOR ALL USING (quote_id IN (
         SELECT id FROM quotes WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 -- Bank connections policies
 CREATE POLICY bank_connections_org_access ON bank_connections
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY imported_transactions_access ON imported_transactions
     FOR ALL USING (bank_connection_id IN (
         SELECT id FROM bank_connections WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY reconciliation_rules_org_access ON reconciliation_rules
     FOR ALL USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 -- Receipt scans policies
 CREATE POLICY receipt_scans_org_access ON receipt_scans
     FOR ALL USING (organization_id IN (

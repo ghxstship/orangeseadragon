@@ -16,11 +16,9 @@ BEGIN
         CREATE TYPE rate_card_type AS ENUM ('workforce', 'service', 'equipment', 'rental');
     END IF;
 END $$;
-
 -- Add rate_type column to existing rate_cards table (from 00034)
 ALTER TABLE rate_cards 
     ADD COLUMN IF NOT EXISTS rate_type rate_card_type DEFAULT 'service';
-
 -- Update existing rate cards to have appropriate type
 -- Workforce rate cards (from 00004) - these reference positions/skills
 UPDATE rate_cards rc
@@ -31,7 +29,6 @@ WHERE EXISTS (
     AND rci.service_id IS NULL
 )
 AND rc.rate_type = 'service';
-
 -- Service rate cards - these reference services
 UPDATE rate_cards rc
 SET rate_type = 'service'
@@ -40,16 +37,13 @@ WHERE EXISTS (
     WHERE rci.rate_card_id = rc.id 
     AND rci.service_id IS NOT NULL
 );
-
 -- Add position_id and skill_id to rate_card_items for workforce rates
 ALTER TABLE rate_card_items 
     ADD COLUMN IF NOT EXISTS position_id UUID REFERENCES positions(id) ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS skill_id UUID REFERENCES skills(id) ON DELETE SET NULL;
-
 -- Create indexes for new columns
 CREATE INDEX IF NOT EXISTS idx_rate_card_items_position ON rate_card_items(position_id);
 CREATE INDEX IF NOT EXISTS idx_rate_card_items_skill ON rate_card_items(skill_id);
-
 -- Create unified view for all rate cards
 DROP VIEW IF EXISTS rate_cards_unified;
 CREATE VIEW rate_cards_unified AS
@@ -68,9 +62,7 @@ SELECT
 FROM rate_cards rc
 LEFT JOIN rate_card_items rci ON rci.rate_card_id = rc.id
 GROUP BY rc.id;
-
 COMMENT ON VIEW rate_cards_unified IS 'SSOT view for all rate cards across workforce, service, and equipment domains';
-
 -- ============================================================================
 -- PHASE 2: ADVANCING TABLES CONSOLIDATION
 -- ============================================================================
@@ -84,10 +76,8 @@ COMMENT ON VIEW rate_cards_unified IS 'SSOT view for all rate cards across workf
 ALTER TABLE production_advances
     ADD COLUMN IF NOT EXISTS venue_id UUID REFERENCES venues(id) ON DELETE SET NULL,
     ADD COLUMN IF NOT EXISTS advance_contact_id UUID REFERENCES contacts(id) ON DELETE SET NULL;
-
 -- Create index for venue
 CREATE INDEX IF NOT EXISTS idx_production_advances_venue ON production_advances(venue_id);
-
 -- Migrate data from site_advances to production_advances
 INSERT INTO production_advances (
     organization_id,
@@ -129,7 +119,6 @@ WHERE NOT EXISTS (
     AND pa.advance_code = sa.advance_number
 )
 ON CONFLICT (organization_id, advance_code) DO NOTHING;
-
 -- Migrate data from advancing table to production_advances
 INSERT INTO production_advances (
     organization_id,
@@ -166,11 +155,9 @@ WHERE NOT EXISTS (
     AND pa.advance_code = COALESCE(a.name, 'ADV-' || SUBSTRING(a.id::text, 1, 8))
 )
 ON CONFLICT (organization_id, advance_code) DO NOTHING;
-
 -- Create advance_reports linkage to production_advances
 ALTER TABLE advance_reports
     ADD COLUMN IF NOT EXISTS production_advance_id UUID REFERENCES production_advances(id) ON DELETE CASCADE;
-
 -- Migrate advance_reports to link to production_advances
 UPDATE advance_reports ar
 SET production_advance_id = pa.id
@@ -178,11 +165,9 @@ FROM site_advances sa
 JOIN production_advances pa ON pa.advance_code = sa.advance_number AND pa.organization_id = sa.organization_id
 WHERE ar.site_advance_id = sa.id
 AND ar.production_advance_id IS NULL;
-
 -- Drop deprecated tables (data has been migrated to production_advances)
 DROP TABLE IF EXISTS site_advances CASCADE;
 DROP TABLE IF EXISTS advancing CASCADE;
-
 -- ============================================================================
 -- PHASE 3: CREDENTIALS/CERTIFICATIONS CONSOLIDATION
 -- ============================================================================
@@ -196,7 +181,6 @@ BEGIN
         CREATE TYPE credential_type AS ENUM ('certification', 'license', 'permit', 'training', 'degree', 'other');
     END IF;
 END $$;
-
 -- Create unified user_credentials table
 CREATE TABLE IF NOT EXISTS user_credentials (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -218,14 +202,12 @@ CREATE TABLE IF NOT EXISTS user_credentials (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create indexes
 CREATE INDEX IF NOT EXISTS idx_user_credentials_org ON user_credentials(organization_id);
 CREATE INDEX IF NOT EXISTS idx_user_credentials_user ON user_credentials(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_credentials_type ON user_credentials(credential_type);
 CREATE INDEX IF NOT EXISTS idx_user_credentials_expiry ON user_credentials(expiry_date) WHERE status = 'active';
 CREATE INDEX IF NOT EXISTS idx_user_credentials_cert_type ON user_credentials(certification_type_id);
-
 -- Migrate data from user_certifications
 INSERT INTO user_credentials (
     organization_id,
@@ -272,7 +254,6 @@ WHERE NOT EXISTS (
     AND ucr.certification_type_id = uc.certification_type_id
 )
 ON CONFLICT DO NOTHING;
-
 -- Migrate data from credentials table
 INSERT INTO user_credentials (
     organization_id,
@@ -319,11 +300,9 @@ WHERE NOT EXISTS (
     AND ucr.credential_number = c.credential_number
 )
 ON CONFLICT DO NOTHING;
-
 -- Drop deprecated tables (data has been migrated to user_credentials)
 DROP TABLE IF EXISTS user_certifications CASCADE;
 DROP TABLE IF EXISTS credentials CASCADE;
-
 -- ============================================================================
 -- PHASE 4: TIME ENTRIES CONSOLIDATION
 -- ============================================================================
@@ -336,7 +315,6 @@ ALTER TABLE time_entries
     ADD COLUMN IF NOT EXISTS overtime_hours DECIMAL(6,2) DEFAULT 0,
     ADD COLUMN IF NOT EXISTS entry_type VARCHAR(50) DEFAULT 'regular' 
         CHECK (entry_type IN ('regular', 'overtime', 'pto', 'sick', 'holiday'));
-
 -- Create timesheet aggregation view (replaces timesheet_entries)
 CREATE OR REPLACE VIEW timesheet_entries_unified AS
 SELECT 
@@ -359,7 +337,6 @@ SELECT
     te.created_at,
     te.updated_at
 FROM time_entries te;
-
 -- Create weekly timesheet summary view
 CREATE OR REPLACE VIEW timesheets_weekly_summary AS
 SELECT 
@@ -383,19 +360,15 @@ SELECT
     END AS status
 FROM time_entries te
 GROUP BY te.org_id, te.user_id, DATE_TRUNC('week', te.date);
-
 COMMENT ON VIEW timesheet_entries_unified IS 'SSOT view for time entries.';
 COMMENT ON VIEW timesheets_weekly_summary IS 'Weekly aggregation of time entries for timesheet review.';
-
 -- Drop deprecated table (data should be migrated to time_entries)
 DROP TABLE IF EXISTS timesheet_entries CASCADE;
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE user_credentials ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "user_credentials_org_read" ON user_credentials;
 CREATE POLICY "user_credentials_org_read" ON user_credentials 
     FOR SELECT USING (is_organization_member(organization_id));
@@ -408,7 +381,6 @@ CREATE POLICY "user_credentials_org_update" ON user_credentials
 DROP POLICY IF EXISTS "user_credentials_org_delete" ON user_credentials;
 CREATE POLICY "user_credentials_org_delete" ON user_credentials 
     FOR DELETE USING (is_organization_member(organization_id));
-
 -- ============================================================================
 -- UPDATED_AT TRIGGERS
 -- ============================================================================

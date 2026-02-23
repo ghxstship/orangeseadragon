@@ -1,8 +1,11 @@
 'use client';
 
-import { CrudList } from '@/lib/crud/components/CrudList';
-import { workflowSchema } from '@/lib/schemas/workflows/workflow';
+import { WorkflowCatalogHub } from '@/components/workflows/plugins/WorkflowCatalogHub';
 
 export default function WorkflowsPage() {
-  return <CrudList schema={workflowSchema} />;
+  return (
+    <div className="container max-w-7xl py-6 space-y-6">
+      <WorkflowCatalogHub />
+    </div>
+  );
 }

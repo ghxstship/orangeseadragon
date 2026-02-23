@@ -120,7 +120,6 @@ ALTER TABLE custom_field_definitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE custom_field_values ENABLE ROW LEVEL SECURITY;
 ALTER TABLE tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entity_tags ENABLE ROW LEVEL SECURITY;
-
 -- ============================================================================
 -- HELPER FUNCTIONS
 -- ============================================================================
@@ -137,7 +136,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user is member of organization
 CREATE OR REPLACE FUNCTION is_organization_member(org_id UUID)
 RETURNS BOOLEAN AS $$
@@ -151,7 +149,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user is organization owner
 CREATE OR REPLACE FUNCTION is_organization_owner(org_id UUID)
 RETURNS BOOLEAN AS $$
@@ -166,7 +163,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Get user's role level in organization
 CREATE OR REPLACE FUNCTION get_user_role_level(org_id UUID)
 RETURNS INTEGER AS $$
@@ -183,7 +179,6 @@ BEGIN
     RETURN COALESCE(role_level, 0);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- Check if user has permission
 CREATE OR REPLACE FUNCTION has_permission(org_id UUID, permission_key TEXT)
 RETURNS BOOLEAN AS $$
@@ -200,7 +195,6 @@ BEGIN
     RETURN COALESCE(user_permissions->permission_key, 'false')::BOOLEAN;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER STABLE;
-
 -- ============================================================================
 -- CORE TABLE POLICIES
 -- ============================================================================
@@ -210,18 +204,15 @@ DROP POLICY IF EXISTS "Users can view their organizations" ON organizations;
 CREATE POLICY "Users can view their organizations"
     ON organizations FOR SELECT
     USING (id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Owners can update their organizations" ON organizations;
 CREATE POLICY "Owners can update their organizations"
     ON organizations FOR UPDATE
     USING (is_organization_owner(id));
-
 -- Users: Users can see themselves and members of their organizations
 DROP POLICY IF EXISTS "Users can view themselves" ON users;
 CREATE POLICY "Users can view themselves"
     ON users FOR SELECT
     USING (id = auth.uid());
-
 DROP POLICY IF EXISTS "Users can view organization members" ON users;
 CREATE POLICY "Users can view organization members"
     ON users FOR SELECT
@@ -231,67 +222,55 @@ CREATE POLICY "Users can view organization members"
             WHERE organization_id = ANY(get_user_organization_ids())
         )
     );
-
 DROP POLICY IF EXISTS "Users can update themselves" ON users;
 CREATE POLICY "Users can update themselves"
     ON users FOR UPDATE
     USING (id = auth.uid());
-
 -- Organization Members: Members can see other members in their organizations
 DROP POLICY IF EXISTS "Members can view organization members" ON organization_members;
 CREATE POLICY "Members can view organization members"
     ON organization_members FOR SELECT
     USING (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Owners can manage organization members" ON organization_members;
 CREATE POLICY "Owners can manage organization members"
     ON organization_members FOR ALL
     USING (is_organization_owner(organization_id));
-
 -- Roles: Members can view roles in their organizations
 DROP POLICY IF EXISTS "Members can view roles" ON roles;
 CREATE POLICY "Members can view roles"
     ON roles FOR SELECT
     USING (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Owners can manage roles" ON roles;
 CREATE POLICY "Owners can manage roles"
     ON roles FOR ALL
     USING (is_organization_owner(organization_id));
-
 -- Departments: Members can view departments
 DROP POLICY IF EXISTS "Members can view departments" ON departments;
 CREATE POLICY "Members can view departments"
     ON departments FOR SELECT
     USING (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Admins can manage departments" ON departments;
 CREATE POLICY "Admins can manage departments"
     ON departments FOR ALL
     USING (get_user_role_level(organization_id) >= 80);
-
 -- Positions: Members can view positions
 DROP POLICY IF EXISTS "Members can view positions" ON positions;
 CREATE POLICY "Members can view positions"
     ON positions FOR SELECT
     USING (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Admins can manage positions" ON positions;
 CREATE POLICY "Admins can manage positions"
     ON positions FOR ALL
     USING (get_user_role_level(organization_id) >= 80);
-
 -- Workspaces: Members can view workspaces
 DROP POLICY IF EXISTS "Members can view workspaces" ON workspaces;
 CREATE POLICY "Members can view workspaces"
     ON workspaces FOR SELECT
     USING (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Admins can manage workspaces" ON workspaces;
 CREATE POLICY "Admins can manage workspaces"
     ON workspaces FOR ALL
     USING (get_user_role_level(organization_id) >= 80);
-
 -- ============================================================================
 -- PROJECT & TASK POLICIES
 -- ============================================================================
@@ -309,12 +288,10 @@ CREATE POLICY "Members can view projects"
             OR id IN (SELECT project_id FROM project_members WHERE user_id = auth.uid())
         )
     );
-
 DROP POLICY IF EXISTS "Members can create projects" ON projects;
 CREATE POLICY "Members can create projects"
     ON projects FOR INSERT
     WITH CHECK (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Project members can update projects" ON projects;
 CREATE POLICY "Project members can update projects"
     ON projects FOR UPDATE
@@ -323,7 +300,6 @@ CREATE POLICY "Project members can update projects"
         OR id IN (SELECT project_id FROM project_members WHERE user_id = auth.uid() AND role IN ('owner', 'admin'))
         OR get_user_role_level(organization_id) >= 80
     );
-
 -- Tasks: Members can view tasks in their projects
 DROP POLICY IF EXISTS "Members can view tasks" ON tasks;
 CREATE POLICY "Members can view tasks"
@@ -336,12 +312,10 @@ CREATE POLICY "Members can view tasks"
             OR id IN (SELECT task_id FROM task_assignments WHERE user_id = auth.uid())
         )
     );
-
 DROP POLICY IF EXISTS "Members can create tasks" ON tasks;
 CREATE POLICY "Members can create tasks"
     ON tasks FOR INSERT
     WITH CHECK (organization_id = ANY(get_user_organization_ids()));
-
 DROP POLICY IF EXISTS "Assignees can update tasks" ON tasks;
 CREATE POLICY "Assignees can update tasks"
     ON tasks FOR UPDATE
@@ -350,7 +324,6 @@ CREATE POLICY "Assignees can update tasks"
         OR id IN (SELECT task_id FROM task_assignments WHERE user_id = auth.uid())
         OR get_user_role_level(organization_id) >= 60
     );
-
 -- ============================================================================
 -- GENERIC ORGANIZATION-SCOPED POLICIES
 -- ============================================================================
@@ -388,7 +361,6 @@ BEGIN
     ', table_name, table_name);
 END;
 $$ LANGUAGE plpgsql;
-
 -- Apply standard policies to organization-scoped tables
 SELECT create_org_policies('events');
 -- event_days uses event_id to inherit organization access (no organization_id column)
@@ -463,7 +435,6 @@ SELECT create_org_policies('documents');
 SELECT create_org_policies('custom_field_definitions');
 SELECT create_org_policies('custom_field_values');
 SELECT create_org_policies('tags');
-
 -- ============================================================================
 -- NOTIFICATIONS POLICIES
 -- ============================================================================
@@ -472,12 +443,10 @@ DROP POLICY IF EXISTS "Users can view their notifications" ON notifications;
 CREATE POLICY "Users can view their notifications"
     ON notifications FOR SELECT
     USING (user_id = auth.uid());
-
 DROP POLICY IF EXISTS "Users can update their notifications" ON notifications;
 CREATE POLICY "Users can update their notifications"
     ON notifications FOR UPDATE
     USING (user_id = auth.uid());
-
 -- ============================================================================
 -- AUDIT LOG POLICIES
 -- ============================================================================
@@ -486,6 +455,5 @@ DROP POLICY IF EXISTS "Admins can view audit logs" ON audit_logs;
 CREATE POLICY "Admins can view audit logs"
     ON audit_logs FOR SELECT
     USING (get_user_role_level(organization_id) >= 80);
-
 -- Drop the helper function after use
 DROP FUNCTION IF EXISTS create_org_policies(TEXT);

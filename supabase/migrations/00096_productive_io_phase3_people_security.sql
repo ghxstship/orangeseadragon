@@ -62,7 +62,6 @@ BEGIN
         ALTER TABLE employee_profiles ADD COLUMN IF NOT EXISTS non_compete_expires_at TIMESTAMPTZ;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 2: CREW RATE CARDS
 -- ============================================================================
@@ -107,12 +106,10 @@ CREATE TABLE IF NOT EXISTS crew_rate_cards (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_rate_cards_org ON crew_rate_cards(organization_id);
 CREATE INDEX IF NOT EXISTS idx_rate_cards_employee ON crew_rate_cards(employee_id);
 CREATE INDEX IF NOT EXISTS idx_rate_cards_role ON crew_rate_cards(organization_id, role);
 CREATE INDEX IF NOT EXISTS idx_rate_cards_effective ON crew_rate_cards(effective_from, effective_until);
-
 -- ============================================================================
 -- STEP 3: FREELANCER AVAILABILITY
 -- ============================================================================
@@ -143,11 +140,9 @@ CREATE TABLE IF NOT EXISTS freelancer_availability (
 
     CONSTRAINT chk_availability_dates CHECK (date_end >= date_start)
 );
-
 CREATE INDEX IF NOT EXISTS idx_freelancer_avail_org ON freelancer_availability(organization_id);
 CREATE INDEX IF NOT EXISTS idx_freelancer_avail_employee ON freelancer_availability(employee_id);
 CREATE INDEX IF NOT EXISTS idx_freelancer_avail_dates ON freelancer_availability(date_start, date_end);
-
 -- ============================================================================
 -- STEP 4: TIME-BOUND ACCESS CONTROLS
 -- ============================================================================
@@ -189,13 +184,11 @@ CREATE TABLE IF NOT EXISTS access_grants (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_access_grants_org ON access_grants(organization_id);
 CREATE INDEX IF NOT EXISTS idx_access_grants_user ON access_grants(user_id);
 CREATE INDEX IF NOT EXISTS idx_access_grants_resource ON access_grants(resource_type, resource_id);
 CREATE INDEX IF NOT EXISTS idx_access_grants_active ON access_grants(organization_id, is_active, expires_at)
     WHERE is_active = TRUE;
-
 -- Function to auto-expire access grants
 CREATE OR REPLACE FUNCTION expire_access_grants()
 RETURNS void
@@ -213,7 +206,6 @@ BEGIN
       AND expires_at < NOW();
 END;
 $$;
-
 -- ============================================================================
 -- STEP 5: ROLE HIERARCHY (7-tier)
 -- ============================================================================
@@ -232,7 +224,6 @@ BEGIN
         );
     END IF;
 END $$;
-
 DO $$
 BEGIN
     IF NOT EXISTS (
@@ -245,7 +236,6 @@ BEGIN
         ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS venue_scope UUID[];
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 6: PER DIEM CALCULATION FUNCTION
 -- ============================================================================
@@ -307,7 +297,6 @@ BEGIN
         (COALESCE(v_rate.travel_day_rate, 0) * v_travel_days);
 END;
 $$;
-
 -- ============================================================================
 -- STEP 7: RLS POLICIES
 -- ============================================================================
@@ -315,17 +304,14 @@ $$;
 ALTER TABLE crew_rate_cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE freelancer_availability ENABLE ROW LEVEL SECURITY;
 ALTER TABLE access_grants ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY rate_cards_org_isolation ON crew_rate_cards
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY freelancer_avail_org_isolation ON freelancer_availability
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY access_grants_org_isolation ON access_grants
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

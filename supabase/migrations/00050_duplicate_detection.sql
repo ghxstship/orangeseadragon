@@ -38,13 +38,11 @@ CREATE TABLE IF NOT EXISTS duplicate_candidates (
     -- Ensure we don't create duplicate duplicate records
     UNIQUE(organization_id, entity_type, entity_id_1, entity_id_2)
 );
-
 CREATE INDEX IF NOT EXISTS idx_duplicate_candidates_organization ON duplicate_candidates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_duplicate_candidates_entity ON duplicate_candidates(entity_type, entity_id_1);
 CREATE INDEX IF NOT EXISTS idx_duplicate_candidates_status ON duplicate_candidates(status);
 CREATE INDEX IF NOT EXISTS idx_duplicate_candidates_pending ON duplicate_candidates(organization_id, status) 
     WHERE status = 'pending';
-
 -- ============================================================================
 -- MERGE AUDIT LOG (Track what was merged)
 -- ============================================================================
@@ -74,10 +72,8 @@ CREATE TABLE IF NOT EXISTS merge_audit_log (
     can_undo BOOLEAN DEFAULT TRUE,
     undo_expires_at TIMESTAMPTZ DEFAULT (NOW() + INTERVAL '30 days')
 );
-
 CREATE INDEX IF NOT EXISTS idx_merge_audit_organization ON merge_audit_log(organization_id);
 CREATE INDEX IF NOT EXISTS idx_merge_audit_entity ON merge_audit_log(entity_type, surviving_id);
-
 -- ============================================================================
 -- FUNCTION: Find duplicate contacts
 -- ============================================================================
@@ -151,7 +147,6 @@ BEGIN
     ORDER BY score DESC;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Find duplicate companies
 -- ============================================================================
@@ -226,7 +221,6 @@ BEGIN
     ORDER BY score DESC;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Merge contacts
 -- ============================================================================
@@ -324,7 +318,6 @@ BEGIN
     RETURN v_audit_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- FUNCTION: Merge companies
 -- ============================================================================
@@ -422,7 +415,6 @@ BEGIN
     RETURN v_audit_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Check for duplicates on contact insert
 -- ============================================================================
@@ -462,20 +454,17 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_check_contact_duplicates ON contacts;
 CREATE TRIGGER trigger_check_contact_duplicates
     AFTER INSERT ON contacts
     FOR EACH ROW
     EXECUTE FUNCTION check_contact_duplicates();
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE duplicate_candidates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE merge_audit_log ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS duplicate_candidates_org_isolation ON duplicate_candidates;
 CREATE POLICY duplicate_candidates_org_isolation ON duplicate_candidates
     FOR ALL
@@ -483,7 +472,6 @@ CREATE POLICY duplicate_candidates_org_isolation ON duplicate_candidates
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS merge_audit_org_isolation ON merge_audit_log;
 CREATE POLICY merge_audit_org_isolation ON merge_audit_log
     FOR ALL
@@ -491,7 +479,6 @@ CREATE POLICY merge_audit_org_isolation ON merge_audit_log
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- ============================================================================
 -- VIEW: Pending duplicates summary
 -- ============================================================================
@@ -506,5 +493,4 @@ SELECT
 FROM duplicate_candidates
 WHERE status = 'pending'
 GROUP BY organization_id, entity_type;
-
 COMMENT ON VIEW pending_duplicates_summary IS 'Summary of pending duplicate candidates by organization and entity type';

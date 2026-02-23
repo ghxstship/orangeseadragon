@@ -7,7 +7,6 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 CREATE EXTENSION IF NOT EXISTS "btree_gin";
-
 -- ============================================================================
 -- ENUMS
 -- ============================================================================
@@ -15,10 +14,8 @@ CREATE EXTENSION IF NOT EXISTS "btree_gin";
 -- Subscription & Billing
 CREATE TYPE subscription_tier AS ENUM ('core', 'pro', 'enterprise');
 CREATE TYPE subscription_status AS ENUM ('active', 'past_due', 'cancelled', 'trialing');
-
 -- Member Status
 CREATE TYPE member_status AS ENUM ('active', 'invited', 'suspended', 'deactivated');
-
 -- Project & Task
 CREATE TYPE project_status AS ENUM ('draft', 'planning', 'active', 'on_hold', 'completed', 'cancelled', 'archived');
 CREATE TYPE visibility_type AS ENUM ('private', 'team', 'organization', 'public');
@@ -27,7 +24,6 @@ CREATE TYPE task_status AS ENUM ('backlog', 'todo', 'in_progress', 'in_review', 
 CREATE TYPE task_priority AS ENUM ('urgent', 'high', 'medium', 'low', 'none');
 CREATE TYPE task_type AS ENUM ('task', 'bug', 'feature', 'epic', 'story', 'milestone');
 CREATE TYPE dependency_type AS ENUM ('finish_to_start', 'start_to_start', 'finish_to_finish', 'start_to_finish');
-
 -- Events & Production
 CREATE TYPE event_type AS ENUM ('festival', 'conference', 'concert', 'activation', 'corporate', 'wedding', 'private', 'tour', 'production');
 CREATE TYPE event_phase AS ENUM ('concept', 'planning', 'pre_production', 'setup', 'active', 'live', 'teardown', 'post_mortem', 'archived');
@@ -38,7 +34,6 @@ CREATE TYPE runsheet_item_status AS ENUM ('pending', 'in_progress', 'completed',
 CREATE TYPE cue_department AS ENUM ('lighting', 'audio', 'video', 'pyro', 'sfx', 'rigging', 'staging');
 CREATE TYPE cue_type AS ENUM ('go', 'standby', 'warning', 'hold', 'cut');
 CREATE TYPE trigger_type AS ENUM ('manual', 'timecode', 'midi', 'osc', 'follow');
-
 -- Assets
 CREATE TYPE asset_status AS ENUM ('available', 'in_use', 'maintenance', 'reserved', 'retired', 'lost', 'damaged');
 CREATE TYPE asset_condition AS ENUM ('excellent', 'good', 'fair', 'poor', 'broken');
@@ -49,7 +44,6 @@ CREATE TYPE scan_method AS ENUM ('qr', 'barcode', 'rfid', 'nfc', 'manual');
 CREATE TYPE maintenance_type AS ENUM ('preventive', 'corrective', 'inspection', 'calibration');
 CREATE TYPE maintenance_status AS ENUM ('scheduled', 'in_progress', 'completed', 'cancelled');
 CREATE TYPE inventory_transaction_type AS ENUM ('receipt', 'issue', 'adjustment', 'transfer', 'return', 'waste');
-
 -- Workforce
 CREATE TYPE crew_call_status AS ENUM ('draft', 'published', 'confirmed', 'active', 'completed', 'cancelled');
 CREATE TYPE rate_type AS ENUM ('hourly', 'daily', 'flat');
@@ -58,7 +52,6 @@ CREATE TYPE shift_status AS ENUM ('scheduled', 'confirmed', 'in_progress', 'comp
 CREATE TYPE timesheet_status AS ENUM ('draft', 'submitted', 'approved', 'rejected', 'paid');
 CREATE TYPE certification_status AS ENUM ('pending', 'active', 'expired', 'revoked');
 CREATE TYPE availability_type AS ENUM ('available', 'unavailable', 'tentative', 'preferred');
-
 -- Finance
 CREATE TYPE budget_period_type AS ENUM ('annual', 'quarterly', 'monthly', 'project', 'event');
 CREATE TYPE budget_status AS ENUM ('draft', 'pending_approval', 'approved', 'active', 'closed');
@@ -75,16 +68,13 @@ CREATE TYPE contract_type AS ENUM ('vendor', 'client', 'employment', 'nda', 'ser
 CREATE TYPE contract_status AS ENUM ('draft', 'pending_review', 'pending_signature', 'active', 'expired', 'terminated', 'renewed');
 CREATE TYPE renewal_type AS ENUM ('none', 'auto', 'manual');
 CREATE TYPE counterparty_type AS ENUM ('company', 'contact', 'vendor', 'user');
-
 -- CRM & Business
 CREATE TYPE company_type AS ENUM ('prospect', 'client', 'partner', 'vendor', 'competitor');
 CREATE TYPE deal_type AS ENUM ('new_business', 'expansion', 'renewal', 'other');
 CREATE TYPE activity_type AS ENUM ('call', 'email', 'meeting', 'note', 'task', 'demo', 'proposal');
 CREATE TYPE proposal_status AS ENUM ('draft', 'sent', 'viewed', 'accepted', 'rejected', 'expired');
-
 -- Venues
 CREATE TYPE venue_type AS ENUM ('indoor', 'outdoor', 'hybrid', 'virtual');
-
 -- Content
 CREATE TYPE media_status AS ENUM ('processing', 'active', 'archived');
 CREATE TYPE brand_guideline_status AS ENUM ('draft', 'active', 'archived');
@@ -95,7 +85,6 @@ CREATE TYPE material_status AS ENUM ('draft', 'pending_review', 'approved', 'pub
 CREATE TYPE social_platform AS ENUM ('instagram', 'facebook', 'twitter', 'linkedin', 'tiktok', 'youtube', 'pinterest', 'threads');
 CREATE TYPE social_post_status AS ENUM ('draft', 'scheduled', 'published', 'failed', 'deleted');
 CREATE TYPE approval_status AS ENUM ('pending', 'approved', 'rejected', 'revision_requested');
-
 -- Talent
 CREATE TYPE talent_type AS ENUM ('dj', 'band', 'solo_artist', 'speaker', 'mc', 'performer', 'comedian', 'other');
 CREATE TYPE booking_status AS ENUM ('available', 'limited', 'unavailable');
@@ -112,7 +101,6 @@ CREATE TYPE talent_payment_method AS ENUM ('wire', 'check', 'paypal', 'cash', 'c
 CREATE TYPE talent_payment_status AS ENUM ('pending', 'processing', 'completed', 'failed', 'cancelled');
 CREATE TYPE setlist_status AS ENUM ('draft', 'submitted', 'approved', 'performed');
 CREATE TYPE schedule_status AS ENUM ('draft', 'published', 'locked');
-
 -- Tickets & Experience
 CREATE TYPE ticket_status AS ENUM ('reserved', 'purchased', 'checked_in', 'cancelled', 'refunded', 'transferred');
 CREATE TYPE ticket_tier AS ENUM ('general', 'vip', 'premium', 'backstage', 'artist', 'media', 'staff', 'comp');
@@ -130,17 +118,14 @@ CREATE TYPE catering_status AS ENUM ('pending', 'confirmed', 'delivered', 'cance
 CREATE TYPE community_member_type AS ENUM ('fan', 'artist', 'creator', 'influencer', 'brand');
 CREATE TYPE post_type AS ENUM ('text', 'image', 'video', 'poll', 'event', 'article');
 CREATE TYPE post_visibility AS ENUM ('public', 'followers', 'private');
-
 -- Documents
 CREATE TYPE document_type AS ENUM ('document', 'template', 'wiki', 'note');
 CREATE TYPE document_status AS ENUM ('draft', 'published', 'archived');
-
 -- Workflows
 CREATE TYPE workflow_trigger_type AS ENUM ('entity_created', 'entity_updated', 'entity_deleted', 'field_changed', 'status_changed', 'schedule', 'webhook', 'manual', 'api_call', 'form_submitted', 'approval_decision', 'scan_event');
 CREATE TYPE workflow_run_status AS ENUM ('pending', 'running', 'completed', 'failed', 'cancelled');
 CREATE TYPE approval_workflow_type AS ENUM ('single_approver', 'any_of_list', 'all_of_list', 'sequential_chain', 'parallel_chain', 'manager_hierarchy', 'role_based');
 CREATE TYPE approval_request_status AS ENUM ('pending', 'approved', 'rejected', 'escalated', 'cancelled');
-
 -- ============================================================================
 -- CORE TABLES
 -- ============================================================================
@@ -173,10 +158,8 @@ CREATE TABLE organizations (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ
 );
-
 CREATE INDEX IF NOT EXISTS idx_organizations_slug ON organizations(slug);
 CREATE INDEX IF NOT EXISTS idx_organizations_subscription ON organizations(subscription_tier, subscription_status);
-
 -- Users (extends Supabase auth.users)
 CREATE TABLE users (
     id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -193,9 +176,7 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ
 );
-
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-
 -- Roles
 CREATE TABLE roles (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -211,9 +192,7 @@ CREATE TABLE roles (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_roles_organization ON roles(organization_id);
-
 -- Departments
 CREATE TABLE departments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -230,10 +209,8 @@ CREATE TABLE departments (
     deleted_at TIMESTAMPTZ,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_departments_organization ON departments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_departments_parent ON departments(parent_id);
-
 -- Positions
 CREATE TABLE positions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -248,10 +225,8 @@ CREATE TABLE positions (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_positions_organization ON positions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_positions_department ON positions(department_id);
-
 -- Organization Members
 CREATE TABLE organization_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -268,11 +243,9 @@ CREATE TABLE organization_members (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_org_members_organization ON organization_members(organization_id);
 CREATE INDEX IF NOT EXISTS idx_org_members_user ON organization_members(user_id);
 CREATE INDEX IF NOT EXISTS idx_org_members_role ON organization_members(role_id);
-
 -- Workspaces
 CREATE TABLE workspaces (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -289,9 +262,7 @@ CREATE TABLE workspaces (
     deleted_at TIMESTAMPTZ,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_workspaces_organization ON workspaces(organization_id);
-
 -- ============================================================================
 -- PROJECT MANAGEMENT TABLES
 -- ============================================================================
@@ -322,12 +293,10 @@ CREATE TABLE projects (
     deleted_at TIMESTAMPTZ,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_projects_organization ON projects(organization_id);
 CREATE INDEX IF NOT EXISTS idx_projects_workspace ON projects(workspace_id);
 CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status);
 CREATE INDEX IF NOT EXISTS idx_projects_dates ON projects(start_date, end_date);
-
 -- Project Members
 CREATE TABLE project_members (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -339,10 +308,8 @@ CREATE TABLE project_members (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(project_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_project_members_project ON project_members(project_id);
 CREATE INDEX IF NOT EXISTS idx_project_members_user ON project_members(user_id);
-
 -- Task Lists
 CREATE TABLE task_lists (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -357,9 +324,7 @@ CREATE TABLE task_lists (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ
 );
-
 CREATE INDEX IF NOT EXISTS idx_task_lists_project ON task_lists(project_id);
-
 -- Tasks
 CREATE TABLE tasks (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -386,14 +351,12 @@ CREATE TABLE tasks (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     deleted_at TIMESTAMPTZ
 );
-
 CREATE INDEX IF NOT EXISTS idx_tasks_organization ON tasks(organization_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_project ON tasks(project_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
 CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);
 CREATE INDEX IF NOT EXISTS idx_tasks_parent ON tasks(parent_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_tags ON tasks USING GIN(tags);
-
 -- Task Assignments
 CREATE TABLE task_assignments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -403,10 +366,8 @@ CREATE TABLE task_assignments (
     assigned_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(task_id, user_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_task_assignments_task ON task_assignments(task_id);
 CREATE INDEX IF NOT EXISTS idx_task_assignments_user ON task_assignments(user_id);
-
 -- Task Dependencies
 CREATE TABLE task_dependencies (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -417,10 +378,8 @@ CREATE TABLE task_dependencies (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(task_id, depends_on_task_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_task_deps_task ON task_dependencies(task_id);
 CREATE INDEX IF NOT EXISTS idx_task_deps_depends ON task_dependencies(depends_on_task_id);
-
 -- Milestones
 CREATE TABLE milestones (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -434,10 +393,8 @@ CREATE TABLE milestones (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_milestones_project ON milestones(project_id);
 CREATE INDEX IF NOT EXISTS idx_milestones_due_date ON milestones(due_date);
-
 -- ============================================================================
 -- AUDIT & NOTIFICATIONS
 -- ============================================================================
@@ -456,11 +413,9 @@ CREATE TABLE audit_logs (
     user_agent TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_audit_logs_organization ON audit_logs(organization_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at);
-
 -- Notifications
 CREATE TABLE notifications (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -476,11 +431,9 @@ CREATE TABLE notifications (
     read_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(user_id, is_read) WHERE is_read = FALSE;
 CREATE INDEX IF NOT EXISTS idx_notifications_created ON notifications(created_at);
-
 -- ============================================================================
 -- TRIGGERS FOR UPDATED_AT
 -- ============================================================================
@@ -492,7 +445,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Apply trigger to all tables with updated_at
 DO $$
 DECLARE

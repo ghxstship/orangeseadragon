@@ -1,2 +1,7 @@
 export * from './types';
-export { reportTemplates, getReportTemplate, getReportsByCategory, searchReportTemplates } from './report-templates';
+export {
+  ALL_REPORT_TEMPLATES as reportTemplates,
+  getReportTemplate,
+  getReportsByCategory,
+  searchReportTemplates,
+} from '@/lib/report-templates/catalog';

@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * VENUE ENTITY SCHEMA (SSOT)
@@ -187,6 +188,7 @@ export const venueSchema = defineSchema({
   actions: {
     row: [
       { key: 'view', label: 'View', handler: { type: 'navigate', path: (record) => `/operations/venues/${record.id}` } },
+      generateReportAction('venue'),
     ],
     bulk: [],
     global: [

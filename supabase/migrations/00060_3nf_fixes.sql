@@ -16,7 +16,6 @@ SELECT
     (h.check_out_date - h.check_in_date) AS nights,
     COALESCE(h.nightly_rate * (h.check_out_date - h.check_in_date), h.total_cost) AS computed_total_cost
 FROM hotels h;
-
 -- Add trigger to auto-compute total_cost on insert/update
 CREATE OR REPLACE FUNCTION compute_hotel_total_cost()
 RETURNS TRIGGER AS $$
@@ -27,12 +26,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_compute_hotel_total_cost ON hotels;
 CREATE TRIGGER trg_compute_hotel_total_cost
     BEFORE INSERT OR UPDATE ON hotels
     FOR EACH ROW EXECUTE FUNCTION compute_hotel_total_cost();
-
 -- 1.2 service_history.total_cost - Add generated column behavior via trigger
 CREATE OR REPLACE FUNCTION compute_service_history_total_cost()
 RETURNS TRIGGER AS $$
@@ -41,19 +38,16 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_compute_service_history_total_cost ON service_history;
 CREATE TRIGGER trg_compute_service_history_total_cost
     BEFORE INSERT OR UPDATE ON service_history
     FOR EACH ROW EXECUTE FUNCTION compute_service_history_total_cost();
-
 -- Create view for service history with explicit computation
 CREATE OR REPLACE VIEW service_history_with_totals AS
 SELECT 
     sh.*,
     (COALESCE(sh.labor_cost, 0) + COALESCE(sh.parts_cost, 0)) AS computed_total_cost
 FROM service_history sh;
-
 -- 1.3 per_diems.total_amount - Add trigger for computation
 CREATE OR REPLACE FUNCTION compute_per_diem_total()
 RETURNS TRIGGER AS $$
@@ -67,12 +61,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_compute_per_diem_total ON per_diems;
 CREATE TRIGGER trg_compute_per_diem_total
     BEFORE INSERT OR UPDATE ON per_diems
     FOR EACH ROW EXECUTE FUNCTION compute_per_diem_total();
-
 -- ============================================================================
 -- PHASE 2: FIX MISSING FOREIGN KEY CONSTRAINTS
 -- ============================================================================
@@ -99,7 +91,6 @@ BEGIN
             FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- 2.2 purchase_orders - Add FK constraint for vendor_id
 DO $$
 BEGIN
@@ -112,7 +103,6 @@ BEGIN
             FOREIGN KEY (vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- 2.3 purchase_requisition_items - Add FK constraint for preferred_vendor_id
 DO $$
 BEGIN
@@ -125,7 +115,6 @@ BEGIN
             FOREIGN KEY (preferred_vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- 2.4 service_history - Add FK constraint for vendor_id
 DO $$
 BEGIN
@@ -138,7 +127,6 @@ BEGIN
             FOREIGN KEY (vendor_id) REFERENCES companies(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- PHASE 3: FIX REFERENCE TYPE ISSUES
 -- ============================================================================
@@ -149,10 +137,8 @@ END $$;
 -- Add new column referencing staff_members
 ALTER TABLE payroll_items 
     ADD COLUMN IF NOT EXISTS staff_member_id UUID REFERENCES staff_members(id) ON DELETE CASCADE;
-
 -- Create index for new column
 CREATE INDEX IF NOT EXISTS idx_payroll_items_staff_member ON payroll_items(staff_member_id);
-
 -- Migrate existing data where possible (contacts that are also staff members)
 UPDATE payroll_items pi
 SET staff_member_id = sm.id
@@ -161,23 +147,18 @@ JOIN users u ON sm.user_id = u.id
 JOIN contacts c ON c.email = u.email AND c.organization_id = sm.organization_id
 WHERE pi.employee_id = c.id
 AND pi.staff_member_id IS NULL;
-
 -- Drop the old employee_id column
 ALTER TABLE payroll_items DROP COLUMN IF EXISTS employee_id;
-
 -- Make staff_member_id NOT NULL now that data is migrated
 ALTER TABLE payroll_items ALTER COLUMN staff_member_id SET NOT NULL;
-
 -- 3.2 project_resources.contact_id should reference users for internal resources
 -- Replace contact_id with user_id
 
 -- Add new column for user reference
 ALTER TABLE project_resources 
     ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES users(id) ON DELETE CASCADE;
-
 -- Create index for new column
 CREATE INDEX IF NOT EXISTS idx_project_resources_user ON project_resources(user_id);
-
 -- Migrate existing data where possible
 UPDATE project_resources pr
 SET user_id = u.id
@@ -185,13 +166,10 @@ FROM users u
 JOIN contacts c ON c.email = u.email
 WHERE pr.contact_id = c.id
 AND pr.user_id IS NULL;
-
 -- Drop the old contact_id column
 ALTER TABLE project_resources DROP COLUMN IF EXISTS contact_id;
-
 -- Make user_id NOT NULL now that data is migrated
 ALTER TABLE project_resources ALTER COLUMN user_id SET NOT NULL;
-
 -- ============================================================================
 -- PHASE 4: CURRENCY FK CONSTRAINTS
 -- ============================================================================
@@ -207,7 +185,6 @@ INSERT INTO currencies (code, name, symbol, decimal_places) VALUES
     ('CAD', 'Canadian Dollar', 'C$', 2),
     ('AUD', 'Australian Dollar', 'A$', 2)
 ON CONFLICT (code) DO NOTHING;
-
 -- Add FK constraints (only if data is clean)
 DO $$
 BEGIN
@@ -227,7 +204,6 @@ BEGIN
         END IF;
     END IF;
 END $$;
-
 -- ============================================================================
 -- INDEXES FOR IMPROVED QUERY PERFORMANCE
 -- ============================================================================
@@ -236,11 +212,9 @@ END $$;
 CREATE INDEX IF NOT EXISTS idx_events_org_phase_date ON events(organization_id, phase, start_date);
 CREATE INDEX IF NOT EXISTS idx_invoices_company_status ON invoices(company_id, status);
 CREATE INDEX IF NOT EXISTS idx_expenses_user_status_date ON expenses(user_id, status, expense_date);
-
 -- Partial indexes for active/available records
 CREATE INDEX IF NOT EXISTS idx_companies_active ON companies(organization_id) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_assets_available ON assets(organization_id, status) WHERE status = 'available';
-
 -- ============================================================================
 -- RLS POLICIES FOR NEW VIEWS
 -- ============================================================================

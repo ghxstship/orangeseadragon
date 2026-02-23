@@ -9,7 +9,6 @@
 
 create schema if not exists extensions;
 create extension if not exists "pgcrypto" with schema extensions;
-
 -- Canonical helper to compute sha256 hash regardless of pgcrypto schema placement.
 create or replace function public.audit_sha256(p_input text)
 returns text
@@ -26,20 +25,16 @@ begin
   end if;
 end;
 $$;
-
-alter table audit_logs add column if not exists "timestamp" timestamptz;
 alter table audit_logs add column if not exists request_id text;
 alter table audit_logs add column if not exists correlation_id text;
 alter table audit_logs add column if not exists retention_until timestamptz;
 alter table audit_logs add column if not exists previous_hash text;
 alter table audit_logs add column if not exists integrity_hash text;
 alter table audit_logs add column if not exists hash_algorithm text not null default 'sha256';
-
 create index if not exists idx_audit_logs_request_id on audit_logs(request_id);
 create index if not exists idx_audit_logs_correlation_id on audit_logs(correlation_id);
 create index if not exists idx_audit_logs_integrity_hash on audit_logs(integrity_hash);
 create index if not exists idx_audit_logs_org_ts on audit_logs(organization_id, coalesce("timestamp", created_at) desc);
-
 create or replace function public.prevent_audit_log_mutation()
 returns trigger
 language plpgsql
@@ -48,19 +43,16 @@ begin
   raise exception 'audit_logs is append-only; updates and deletes are prohibited';
 end;
 $$;
-
 drop trigger if exists trg_prevent_audit_log_update on audit_logs;
 create trigger trg_prevent_audit_log_update
 before update on audit_logs
 for each row
 execute function public.prevent_audit_log_mutation();
-
 drop trigger if exists trg_prevent_audit_log_delete on audit_logs;
 create trigger trg_prevent_audit_log_delete
 before delete on audit_logs
 for each row
 execute function public.prevent_audit_log_mutation();
-
 create or replace function public.append_audit_log(
   p_organization_id uuid,
   p_user_id uuid,
@@ -168,7 +160,6 @@ begin
   return next;
 end;
 $$;
-
 grant execute on function public.append_audit_log(
   uuid, uuid, text, text, text, uuid, jsonb, jsonb, inet, text, jsonb, text, text, timestamptz
 ) to authenticated, service_role;

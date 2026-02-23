@@ -43,11 +43,9 @@ CREATE TABLE IF NOT EXISTS invoice_deliveries (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_invoice_deliveries_org ON invoice_deliveries(organization_id);
 CREATE INDEX IF NOT EXISTS idx_invoice_deliveries_invoice ON invoice_deliveries(invoice_id);
 CREATE INDEX IF NOT EXISTS idx_invoice_deliveries_status ON invoice_deliveries(status);
-
 -- ============================================================================
 -- STEP 2: QUOTE-TO-INVOICE CONVERSION FUNCTION
 -- ============================================================================
@@ -127,7 +125,6 @@ BEGIN
     RETURN v_invoice_id;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 3: SETTLEMENT-TO-INVOICE GENERATION
 -- ============================================================================
@@ -199,7 +196,6 @@ BEGIN
     RETURN v_invoice_id;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 4: INVOICE AUTOMATION RULES
 -- ============================================================================
@@ -241,12 +237,10 @@ CREATE TABLE IF NOT EXISTS invoice_automation_rules (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_invoice_auto_rules_org ON invoice_automation_rules(organization_id);
 CREATE INDEX IF NOT EXISTS idx_invoice_auto_rules_active ON invoice_automation_rules(organization_id, is_active)
     WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_invoice_auto_rules_trigger ON invoice_automation_rules(trigger_type);
-
 -- ============================================================================
 -- STEP 5: ABSENCE-TO-RESOURCE PLANNER SYNC
 -- ============================================================================
@@ -321,7 +315,6 @@ BEGIN
     RETURN NEW;
 END;
 $$;
-
 -- Apply trigger to leave_requests table
 DO $$
 BEGIN
@@ -335,7 +328,6 @@ DROP TRIGGER IF EXISTS trg_sync_absence_resource ON leave_requests;
             EXECUTE FUNCTION sync_absence_to_resource_planner();
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 6: MULTI-ENTITY / PASS-THROUGH INVOICING
 -- ============================================================================
@@ -353,7 +345,6 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS pass_through_markup_pct NUMERIC(5,2) DEFAULT 0;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 7: VENDOR SPEND ANALYSIS FUNCTION
 -- ============================================================================
@@ -413,19 +404,16 @@ BEGIN
     ORDER BY total_invoice_amount DESC;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 8: RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE invoice_deliveries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE invoice_automation_rules ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY invoice_deliveries_org_isolation ON invoice_deliveries
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY invoice_auto_rules_org_isolation ON invoice_automation_rules
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

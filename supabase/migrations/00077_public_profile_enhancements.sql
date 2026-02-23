@@ -7,11 +7,9 @@
 ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS seo_title VARCHAR(70);
 ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS seo_description VARCHAR(160);
 ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS og_image_url TEXT;
-
 COMMENT ON COLUMN public_profiles.seo_title IS 'Custom meta title for search engines (max 70 chars)';
 COMMENT ON COLUMN public_profiles.seo_description IS 'Custom meta description for search engines (max 160 chars)';
 COMMENT ON COLUMN public_profiles.og_image_url IS 'Custom Open Graph image URL for social sharing';
-
 -- ============================================================================
 -- 2. CUSTOM LINK BLOCKS (Priority 2)
 -- ============================================================================
@@ -33,18 +31,14 @@ CREATE TABLE IF NOT EXISTS profile_links (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ
 );
-
 CREATE INDEX IF NOT EXISTS idx_profile_links_profile ON profile_links(profile_id);
 CREATE INDEX IF NOT EXISTS idx_profile_links_order ON profile_links(profile_id, display_order);
-
 ALTER TABLE profile_links ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY profile_links_public_read ON profile_links
     FOR SELECT USING (
         deleted_at IS NULL AND
         profile_id IN (SELECT id FROM public_profiles WHERE is_public = TRUE AND deleted_at IS NULL)
     );
-
 CREATE POLICY profile_links_org_manage ON profile_links
     FOR ALL USING (
         profile_id IN (
@@ -53,14 +47,11 @@ CREATE POLICY profile_links_org_manage ON profile_links
             WHERE om.user_id = auth.uid()
         )
     );
-
 DROP TRIGGER IF EXISTS trg_profile_links_updated_at ON profile_links;
 CREATE TRIGGER trg_profile_links_updated_at
     BEFORE UPDATE ON profile_links
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 COMMENT ON TABLE profile_links IS 'Custom link blocks for public profiles (like Linktree links)';
-
 -- ============================================================================
 -- 3. PROFILE ANALYTICS (Priority 5)
 -- ============================================================================
@@ -82,12 +73,9 @@ CREATE TABLE IF NOT EXISTS profile_analytics_events (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_analytics_profile_date ON profile_analytics_events(profile_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_analytics_event_type ON profile_analytics_events(profile_id, event_type);
-
 ALTER TABLE profile_analytics_events ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY analytics_org_read ON profile_analytics_events
     FOR SELECT USING (
         profile_id IN (
@@ -96,17 +84,15 @@ CREATE POLICY analytics_org_read ON profile_analytics_events
             WHERE om.user_id = auth.uid()
         )
     );
-
 CREATE POLICY analytics_insert_anon ON profile_analytics_events
     FOR INSERT WITH CHECK (TRUE);
-
 COMMENT ON TABLE profile_analytics_events IS 'Analytics events for public profile views and interactions';
-
 -- ============================================================================
 -- 4. LEAD CAPTURE (Priority 6)
 -- ============================================================================
 ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS lead_capture_enabled BOOLEAN DEFAULT FALSE;
-ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS lead_capture_type VARCHAR(20) DEFAULT 'contact'; -- 'contact', 'newsletter', 'both'
+ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS lead_capture_type VARCHAR(20) DEFAULT 'contact';
+-- 'contact', 'newsletter', 'both'
 
 CREATE TABLE IF NOT EXISTS profile_leads (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -128,12 +114,9 @@ CREATE TABLE IF NOT EXISTS profile_leads (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_profile_leads_profile ON profile_leads(profile_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_profile_leads_status ON profile_leads(profile_id, status);
-
 ALTER TABLE profile_leads ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY leads_org_manage ON profile_leads
     FOR ALL USING (
         profile_id IN (
@@ -142,17 +125,13 @@ CREATE POLICY leads_org_manage ON profile_leads
             WHERE om.user_id = auth.uid()
         )
     );
-
 CREATE POLICY leads_insert_anon ON profile_leads
     FOR INSERT WITH CHECK (TRUE);
-
 DROP TRIGGER IF EXISTS trg_profile_leads_updated_at ON profile_leads;
 CREATE TRIGGER trg_profile_leads_updated_at
     BEFORE UPDATE ON profile_leads
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 COMMENT ON TABLE profile_leads IS 'Lead captures from public profile contact forms';
-
 -- ============================================================================
 -- 5. THEME CUSTOMIZATION (Priority 7)
 -- ============================================================================
@@ -164,9 +143,7 @@ ALTER TABLE public_profiles ADD COLUMN IF NOT EXISTS theme_config JSONB DEFAULT 
     "card_style": "rounded",
     "layout": "default"
 }'::jsonb;
-
 COMMENT ON COLUMN public_profiles.theme_config IS 'Theme customization: colors, fonts, layout preferences';
-
 -- ============================================================================
 -- 6. HELPER FUNCTIONS
 -- ============================================================================
@@ -193,7 +170,6 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to log link clicks
 CREATE OR REPLACE FUNCTION log_link_click(
     p_link_id UUID,
@@ -224,11 +200,9 @@ BEGIN
     END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Grant execute to anon for public tracking
 GRANT EXECUTE ON FUNCTION log_profile_view TO anon;
 GRANT EXECUTE ON FUNCTION log_link_click TO anon;
-
 -- ============================================================================
 -- 7. ANALYTICS AGGREGATION VIEW
 -- ============================================================================
@@ -247,5 +221,4 @@ LEFT JOIN profile_analytics_events pae ON pp.id = pae.profile_id
 LEFT JOIN profile_leads pl ON pp.id = pl.profile_id
 WHERE pp.deleted_at IS NULL
 GROUP BY pp.id, pp.slug, pp.views_count;
-
 COMMENT ON VIEW profile_analytics_summary IS 'Aggregated analytics summary for profile dashboards';

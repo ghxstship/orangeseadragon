@@ -20,7 +20,6 @@ BEGIN
         );
     END IF;
 END $$;
-
 -- Add budget_type to budgets table
 DO $$
 BEGIN
@@ -31,7 +30,6 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS budget_type budget_pricing_type DEFAULT 'fixed_price';
     END IF;
 END $$;
-
 -- Add parent_budget_id for hierarchical budgets (per-show vs. tour roll-ups)
 DO $$
 BEGIN
@@ -42,7 +40,6 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS parent_budget_id UUID REFERENCES budgets(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add alert threshold columns
 DO $$
 BEGIN
@@ -55,7 +52,6 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS alert_threshold_exceeded DECIMAL(5,2) DEFAULT 100.00;
     END IF;
 END $$;
-
 -- Add markup/agency fee fields
 DO $$
 BEGIN
@@ -69,7 +65,6 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS agency_fee_amount DECIMAL(14,2) DEFAULT 0;
     END IF;
 END $$;
-
 -- Add retainer fields
 DO $$
 BEGIN
@@ -84,7 +79,6 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS retainer_rollover BOOLEAN DEFAULT FALSE;
     END IF;
 END $$;
-
 -- Add revenue/profitability tracking
 DO $$
 BEGIN
@@ -98,7 +92,6 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS profit_margin DECIMAL(5,2);
     END IF;
 END $$;
-
 -- Add invoicing status tracking
 DO $$
 BEGIN
@@ -110,10 +103,8 @@ BEGIN
         ALTER TABLE budgets ADD COLUMN IF NOT EXISTS draft_invoice_amount DECIMAL(14,2) DEFAULT 0;
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_budgets_parent ON budgets(parent_budget_id);
 CREATE INDEX IF NOT EXISTS idx_budgets_type ON budgets(budget_type);
-
 -- ============================================================================
 -- STEP 2: BUDGET PHASES
 -- ============================================================================
@@ -135,11 +126,9 @@ CREATE TABLE IF NOT EXISTS budget_phases (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_phases_budget ON budget_phases(budget_id);
 CREATE INDEX IF NOT EXISTS idx_budget_phases_status ON budget_phases(status);
 CREATE INDEX IF NOT EXISTS idx_budget_phases_order ON budget_phases(budget_id, phase_order);
-
 -- ============================================================================
 -- STEP 3: BUDGET TEMPLATES
 -- ============================================================================
@@ -157,10 +146,8 @@ CREATE TABLE IF NOT EXISTS budget_templates (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_templates_org ON budget_templates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_budget_templates_type ON budget_templates(production_type);
-
 -- Budget template line items
 CREATE TABLE IF NOT EXISTS budget_template_line_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -176,9 +163,7 @@ CREATE TABLE IF NOT EXISTS budget_template_line_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_template_items_template ON budget_template_line_items(template_id);
-
 -- ============================================================================
 -- STEP 4: PAYMENT MILESTONES (Progressive Billing)
 -- ============================================================================
@@ -203,11 +188,9 @@ CREATE TABLE IF NOT EXISTS payment_milestones (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_payment_milestones_budget ON payment_milestones(budget_id);
 CREATE INDEX IF NOT EXISTS idx_payment_milestones_status ON payment_milestones(status);
 CREATE INDEX IF NOT EXISTS idx_payment_milestones_invoice ON payment_milestones(invoice_id);
-
 -- ============================================================================
 -- STEP 5: PRODUCTION-SPECIFIC BUDGET CATEGORIES (Seed Data)
 -- ============================================================================
@@ -246,7 +229,6 @@ WHERE NOT EXISTS (
     SELECT 1 FROM budget_categories bc 
     WHERE bc.organization_id = o.id AND bc.slug = cat.slug
 );
-
 -- ============================================================================
 -- STEP 6: BUDGET PROFITABILITY VIEW
 -- ============================================================================
@@ -286,7 +268,6 @@ SELECT
 FROM budgets b
 LEFT JOIN budget_line_items bli ON bli.budget_id = b.id
 GROUP BY b.id;
-
 -- ============================================================================
 -- STEP 7: BUDGET BURN RATE TRACKING TABLE
 -- ============================================================================
@@ -302,18 +283,15 @@ CREATE TABLE IF NOT EXISTS budget_snapshots (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_budget_snapshots_budget ON budget_snapshots(budget_id);
 CREATE INDEX IF NOT EXISTS idx_budget_snapshots_date ON budget_snapshots(budget_id, snapshot_date);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_budget_snapshots_unique ON budget_snapshots(budget_id, snapshot_date);
-
 -- ============================================================================
 -- STEP 8: RLS POLICIES
 -- ============================================================================
 
 -- Budget phases
 ALTER TABLE budget_phases ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY budget_phases_org_isolation ON budget_phases
     USING (
         budget_id IN (
@@ -322,20 +300,16 @@ CREATE POLICY budget_phases_org_isolation ON budget_phases
             )
         )
     );
-
 -- Budget templates
 ALTER TABLE budget_templates ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY budget_templates_org_isolation ON budget_templates
     USING (
         organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     );
-
 -- Budget template line items
 ALTER TABLE budget_template_line_items ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY budget_template_items_org_isolation ON budget_template_line_items
     USING (
         template_id IN (
@@ -344,10 +318,8 @@ CREATE POLICY budget_template_items_org_isolation ON budget_template_line_items
             )
         )
     );
-
 -- Payment milestones
 ALTER TABLE payment_milestones ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY payment_milestones_org_isolation ON payment_milestones
     USING (
         budget_id IN (
@@ -356,10 +328,8 @@ CREATE POLICY payment_milestones_org_isolation ON payment_milestones
             )
         )
     );
-
 -- Budget snapshots
 ALTER TABLE budget_snapshots ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY budget_snapshots_org_isolation ON budget_snapshots
     USING (
         budget_id IN (
@@ -368,7 +338,6 @@ CREATE POLICY budget_snapshots_org_isolation ON budget_snapshots
             )
         )
     );
-
 -- ============================================================================
 -- STEP 9: TRIGGERS FOR BUDGET HEALTH MONITORING
 -- ============================================================================
@@ -389,12 +358,10 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_budget_line_item_totals ON budget_line_items;
 CREATE TRIGGER trg_budget_line_item_totals
     AFTER INSERT OR UPDATE OR DELETE ON budget_line_items
     FOR EACH ROW EXECUTE FUNCTION update_budget_totals();
-
 -- Function to update budget invoiced amounts when invoices change
 CREATE OR REPLACE FUNCTION update_budget_invoiced_amounts()
 RETURNS TRIGGER AS $$
@@ -429,7 +396,6 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_invoice_budget_sync ON invoices;
 CREATE TRIGGER trg_invoice_budget_sync
     AFTER INSERT OR UPDATE OR DELETE ON invoices

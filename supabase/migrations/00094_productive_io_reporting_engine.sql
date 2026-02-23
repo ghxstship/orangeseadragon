@@ -18,11 +18,9 @@ ALTER TABLE report_definitions ADD COLUMN IF NOT EXISTS default_date_range VARCH
 ALTER TABLE report_definitions ADD COLUMN IF NOT EXISTS date_field VARCHAR(100);
 ALTER TABLE report_definitions ADD COLUMN IF NOT EXISTS visibility VARCHAR(20) DEFAULT 'private';
 ALTER TABLE report_definitions ADD COLUMN IF NOT EXISTS is_favorite BOOLEAN DEFAULT FALSE;
-
 CREATE INDEX IF NOT EXISTS idx_report_defs_org ON report_definitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_report_defs_category ON report_definitions(organization_id, category);
 CREATE INDEX IF NOT EXISTS idx_report_defs_creator ON report_definitions(created_by);
-
 -- ============================================================================
 -- STEP 2: SAVED REPORT SNAPSHOTS
 -- ============================================================================
@@ -51,10 +49,8 @@ CREATE TABLE IF NOT EXISTS report_snapshots (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_report_snapshots_def ON report_snapshots(report_definition_id);
 CREATE INDEX IF NOT EXISTS idx_report_snapshots_date ON report_snapshots(snapshot_date);
-
 -- ============================================================================
 -- STEP 3: SCHEDULED REPORTS
 -- ============================================================================
@@ -93,10 +89,8 @@ CREATE TABLE IF NOT EXISTS scheduled_reports (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_scheduled_reports_org ON scheduled_reports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_scheduled_reports_next ON scheduled_reports(next_send_at) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- STEP 4: DASHBOARDS
 -- ============================================================================
@@ -131,10 +125,8 @@ CREATE TABLE IF NOT EXISTS dashboards (
 
     CONSTRAINT uq_dashboard_slug UNIQUE (organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_dashboards_org ON dashboards(organization_id);
 CREATE INDEX IF NOT EXISTS idx_dashboards_creator ON dashboards(created_by);
-
 -- ============================================================================
 -- STEP 5: DASHBOARD WIDGETS
 -- ============================================================================
@@ -155,10 +147,8 @@ ALTER TABLE dashboard_widgets ADD COLUMN IF NOT EXISTS last_refreshed_at TIMESTA
 ALTER TABLE dashboard_widgets ADD COLUMN IF NOT EXISTS cached_data JSONB;
 ALTER TABLE dashboard_widgets ADD COLUMN IF NOT EXISTS position INTEGER DEFAULT 0;
 ALTER TABLE dashboard_widgets ADD COLUMN IF NOT EXISTS is_visible BOOLEAN DEFAULT TRUE;
-
 CREATE INDEX IF NOT EXISTS idx_dashboard_widgets_dashboard ON dashboard_widgets(dashboard_id);
 CREATE INDEX IF NOT EXISTS idx_dashboard_widgets_report ON dashboard_widgets(report_definition_id);
-
 -- ============================================================================
 -- STEP 6: KPI DEFINITIONS & TRACKING
 -- ============================================================================
@@ -196,10 +186,8 @@ CREATE TABLE IF NOT EXISTS kpi_definitions (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_kpi_defs_org ON kpi_definitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_kpi_defs_category ON kpi_definitions(organization_id, category);
-
 -- KPI history for trend tracking
 CREATE TABLE IF NOT EXISTS kpi_history (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -210,10 +198,8 @@ CREATE TABLE IF NOT EXISTS kpi_history (
     period_end DATE,
     metadata JSONB DEFAULT '{}'
 );
-
 CREATE INDEX IF NOT EXISTS idx_kpi_history_kpi ON kpi_history(kpi_definition_id);
 CREATE INDEX IF NOT EXISTS idx_kpi_history_date ON kpi_history(kpi_definition_id, recorded_at);
-
 -- ============================================================================
 -- STEP 7: PRE-BUILT REPORT FUNCTIONS
 -- ============================================================================
@@ -274,7 +260,6 @@ BEGIN
     ORDER BY profit DESC;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Team utilization report
 CREATE OR REPLACE FUNCTION report_team_utilization(
     p_org_id UUID,
@@ -340,7 +325,6 @@ BEGIN
     ORDER BY utilization_percent DESC;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Sales pipeline report
 CREATE OR REPLACE FUNCTION report_sales_pipeline(
     p_org_id UUID
@@ -380,7 +364,6 @@ BEGIN
         END;
 END;
 $$ LANGUAGE plpgsql;
-
 -- Invoice aging report
 CREATE OR REPLACE FUNCTION report_invoice_aging(
     p_org_id UUID
@@ -424,7 +407,6 @@ BEGIN
         END;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 8: RLS POLICIES
 -- ============================================================================
@@ -436,39 +418,32 @@ ALTER TABLE dashboards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE dashboard_widgets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kpi_definitions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE kpi_history ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY report_defs_org_isolation ON report_definitions
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY report_snapshots_org_isolation ON report_snapshots
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY scheduled_reports_org_isolation ON scheduled_reports
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY dashboards_org_isolation ON dashboards
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY dashboard_widgets_org_isolation ON dashboard_widgets
     USING (dashboard_id IN (
         SELECT id FROM dashboards WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY kpi_defs_org_isolation ON kpi_definitions
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY kpi_history_org_isolation ON kpi_history
     USING (kpi_definition_id IN (
         SELECT id FROM kpi_definitions WHERE organization_id IN (

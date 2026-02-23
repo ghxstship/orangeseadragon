@@ -2,6 +2,7 @@
 // /lib/schemas/event.ts
 
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * EVENT ENTITY SCHEMA (SSOT)
@@ -202,7 +203,8 @@ export const eventSchema = defineSchema({
   // Actions
   actions: {
     row: [
-      { key: 'view', label: 'View', handler: { type: 'navigate', path: (record: any) => `/productions/events/${record.id}` } }
+      { key: 'view', label: 'View', handler: { type: 'navigate', path: (record: any) => `/productions/events/${record.id}` } },
+      generateReportAction('event'),
     ],
     bulk: [],
     global: [

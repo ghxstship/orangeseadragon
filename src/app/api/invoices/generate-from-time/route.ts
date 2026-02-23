@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
       .eq('project_id', projectId)
       .eq('billable', true)
       .is('invoice_id', null)
-      .eq('org_id', membership.organization_id);
+      .eq('organization_id', membership.organization_id);
 
     if (startDate) timeQuery = timeQuery.gte('date', startDate);
     if (endDate) timeQuery = timeQuery.lte('date', endDate);

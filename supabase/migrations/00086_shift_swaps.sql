@@ -25,7 +25,6 @@ CREATE TABLE IF NOT EXISTS shift_swap_requests (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create open shifts table (shifts available for claiming)
 CREATE TABLE IF NOT EXISTS open_shifts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -48,7 +47,6 @@ CREATE TABLE IF NOT EXISTS open_shifts (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Create shift claim requests table (for when approval is needed)
 CREATE TABLE IF NOT EXISTS shift_claim_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -63,13 +61,11 @@ CREATE TABLE IF NOT EXISTS shift_claim_requests (
   review_notes TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 -- Add swap-related fields to shifts table
 ALTER TABLE shifts
 ADD COLUMN IF NOT EXISTS is_swappable BOOLEAN DEFAULT TRUE,
 ADD COLUMN IF NOT EXISTS original_employee_id UUID REFERENCES employee_profiles(id),
 ADD COLUMN IF NOT EXISTS swap_request_id UUID REFERENCES shift_swap_requests(id);
-
 -- Create indexes
 CREATE INDEX IF NOT EXISTS idx_shift_swap_requests_original_shift ON shift_swap_requests(original_shift_id);
 CREATE INDEX IF NOT EXISTS idx_shift_swap_requests_requester ON shift_swap_requests(requesting_employee_id);
@@ -80,12 +76,10 @@ CREATE INDEX IF NOT EXISTS idx_open_shifts_status ON open_shifts(status);
 CREATE INDEX IF NOT EXISTS idx_open_shifts_expires ON open_shifts(expires_at);
 CREATE INDEX IF NOT EXISTS idx_shift_claim_requests_open_shift ON shift_claim_requests(open_shift_id);
 CREATE INDEX IF NOT EXISTS idx_shift_claim_requests_employee ON shift_claim_requests(employee_id);
-
 -- RLS policies
 ALTER TABLE shift_swap_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE open_shifts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE shift_claim_requests ENABLE ROW LEVEL SECURITY;
-
 DROP POLICY IF EXISTS "Users can view swap requests they're involved in" ON shift_swap_requests;
 CREATE POLICY "Users can view swap requests they're involved in"
   ON shift_swap_requests FOR SELECT
@@ -97,7 +91,6 @@ CREATE POLICY "Users can view swap requests they're involved in"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "Users can create swap requests" ON shift_swap_requests;
 CREATE POLICY "Users can create swap requests"
   ON shift_swap_requests FOR INSERT
@@ -105,7 +98,6 @@ CREATE POLICY "Users can create swap requests"
     organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid())
     AND requesting_employee_id IN (SELECT id FROM employee_profiles WHERE user_id = auth.uid())
   );
-
 DROP POLICY IF EXISTS "Users can update their own swap requests" ON shift_swap_requests;
 CREATE POLICY "Users can update their own swap requests"
   ON shift_swap_requests FOR UPDATE
@@ -117,17 +109,14 @@ CREATE POLICY "Users can update their own swap requests"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "Users can view open shifts for their tenant" ON open_shifts;
 CREATE POLICY "Users can view open shifts for their tenant"
   ON open_shifts FOR SELECT
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Managers can manage open shifts" ON open_shifts;
 CREATE POLICY "Managers can manage open shifts"
   ON open_shifts FOR ALL
   USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 DROP POLICY IF EXISTS "Users can view their own claim requests" ON shift_claim_requests;
 CREATE POLICY "Users can view their own claim requests"
   ON shift_claim_requests FOR SELECT
@@ -138,7 +127,6 @@ CREATE POLICY "Users can view their own claim requests"
       OR EXISTS (SELECT 1 FROM organization_members WHERE user_id = auth.uid())
     )
   );
-
 DROP POLICY IF EXISTS "Users can create claim requests" ON shift_claim_requests;
 CREATE POLICY "Users can create claim requests"
   ON shift_claim_requests FOR INSERT
@@ -146,7 +134,6 @@ CREATE POLICY "Users can create claim requests"
     organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid())
     AND employee_id IN (SELECT id FROM employee_profiles WHERE user_id = auth.uid())
   );
-
 -- Function to request a shift swap
 CREATE OR REPLACE FUNCTION request_shift_swap(
   p_shift_id UUID,
@@ -231,7 +218,6 @@ BEGIN
   RETURN v_request_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to respond to a swap request (target employee)
 CREATE OR REPLACE FUNCTION respond_to_swap_request(
   p_request_id UUID,
@@ -279,7 +265,6 @@ BEGIN
   END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to approve/reject a swap request (manager)
 CREATE OR REPLACE FUNCTION process_swap_request(
   p_request_id UUID,
@@ -353,7 +338,6 @@ BEGIN
   END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function to claim an open shift
 CREATE OR REPLACE FUNCTION claim_open_shift(
   p_open_shift_id UUID,
@@ -400,7 +384,6 @@ BEGIN
   RETURN v_claim_id;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 COMMENT ON TABLE shift_swap_requests IS 'Requests to swap or give away shifts between employees';
 COMMENT ON TABLE open_shifts IS 'Shifts available for claiming by qualified employees';
 COMMENT ON TABLE shift_claim_requests IS 'Employee requests to claim open shifts';

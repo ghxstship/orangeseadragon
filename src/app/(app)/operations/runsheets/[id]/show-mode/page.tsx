@@ -76,20 +76,20 @@ export default function ShowModePage() {
   }, [runsheetId, startTime]);
 
   const handleCueGo = async (cueId: string) => {
-    const supabase = createClient();
-    await supabase
-      .from('runsheet_items')
-      .update({ status: 'in_progress', actual_start: new Date().toISOString() })
-      .eq('id', cueId);
+    await fetch(`/api/runsheet_cues/${cueId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'in_progress', actual_start: new Date().toISOString() }),
+    });
     setCues(prev => prev.map(c => c.id === cueId ? { ...c, status: 'complete' as const } : c));
   };
 
   const handleCueSkip = async (cueId: string) => {
-    const supabase = createClient();
-    await supabase
-      .from('runsheet_items')
-      .update({ status: 'skipped' })
-      .eq('id', cueId);
+    await fetch(`/api/runsheet_cues/${cueId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'skipped' }),
+    });
     setCues(prev => prev.map(c => c.id === cueId ? { ...c, status: 'skipped' as const } : c));
   };
 

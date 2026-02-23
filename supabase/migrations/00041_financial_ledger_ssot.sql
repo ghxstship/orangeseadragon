@@ -75,7 +75,6 @@ CREATE TABLE IF NOT EXISTS financial_ledger (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_financial_ledger_organization ON financial_ledger(organization_id);
 CREATE INDEX IF NOT EXISTS idx_financial_ledger_type ON financial_ledger(transaction_type);
@@ -88,7 +87,6 @@ CREATE INDEX IF NOT EXISTS idx_financial_ledger_project ON financial_ledger(proj
 CREATE INDEX IF NOT EXISTS idx_financial_ledger_event ON financial_ledger(event_id) WHERE event_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_financial_ledger_company ON financial_ledger(company_id) WHERE company_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_financial_ledger_counterparty ON financial_ledger(counterparty_type, counterparty_id);
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert financial ledger entry
 -- ============================================================================
@@ -213,7 +211,6 @@ BEGIN
     RETURN v_ledger_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete financial ledger entries for entity
 -- ============================================================================
@@ -228,7 +225,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Invoices → financial_ledger
 -- ============================================================================
@@ -294,12 +290,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_invoice_to_ledger ON invoices;
 CREATE TRIGGER trg_sync_invoice_to_ledger
     AFTER INSERT OR UPDATE OR DELETE ON invoices
     FOR EACH ROW EXECUTE FUNCTION sync_invoice_to_ledger();
-
 -- ============================================================================
 -- TRIGGER: Payments → financial_ledger
 -- ============================================================================
@@ -367,12 +361,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_payment_to_ledger ON payments;
 CREATE TRIGGER trg_sync_payment_to_ledger
     AFTER INSERT OR UPDATE OR DELETE ON payments
     FOR EACH ROW EXECUTE FUNCTION sync_payment_to_ledger();
-
 -- ============================================================================
 -- TRIGGER: Expenses → financial_ledger
 -- ============================================================================
@@ -429,12 +421,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_expense_to_ledger ON expenses;
 CREATE TRIGGER trg_sync_expense_to_ledger
     AFTER INSERT OR UPDATE OR DELETE ON expenses
     FOR EACH ROW EXECUTE FUNCTION sync_expense_to_ledger();
-
 -- ============================================================================
 -- TRIGGER: Purchase Orders → financial_ledger
 -- ============================================================================
@@ -489,25 +479,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_purchase_order_to_ledger ON purchase_orders;
 CREATE TRIGGER trg_sync_purchase_order_to_ledger
     AFTER INSERT OR UPDATE OR DELETE ON purchase_orders
     FOR EACH ROW EXECUTE FUNCTION sync_purchase_order_to_ledger();
-
 -- ============================================================================
 -- RLS POLICIES FOR FINANCIAL_LEDGER
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE financial_ledger ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS financial_ledger_select_policy ON financial_ledger;
 DROP POLICY IF EXISTS financial_ledger_insert_policy ON financial_ledger;
 DROP POLICY IF EXISTS financial_ledger_update_policy ON financial_ledger;
 DROP POLICY IF EXISTS financial_ledger_delete_policy ON financial_ledger;
-
 -- SELECT: Users can see financial data based on organization membership
 CREATE POLICY financial_ledger_select_policy ON financial_ledger
 FOR SELECT USING (
@@ -521,7 +507,6 @@ FOR SELECT USING (
         OR (visibility = 'private' AND created_by = auth.uid())
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY financial_ledger_insert_policy ON financial_ledger
 FOR INSERT WITH CHECK (
@@ -529,7 +514,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY financial_ledger_update_policy ON financial_ledger
 FOR UPDATE USING (
@@ -537,7 +521,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM user_profiles WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY financial_ledger_delete_policy ON financial_ledger
 FOR DELETE USING (
@@ -546,7 +529,6 @@ FOR DELETE USING (
     )
     AND created_by = auth.uid()
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing invoices
 -- ============================================================================
@@ -591,7 +573,6 @@ FROM invoices i
 LEFT JOIN companies c ON c.id = i.company_id
 WHERE i.status != 'cancelled'
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill payments
 INSERT INTO financial_ledger (
     organization_id, transaction_type, direction, entity_type, entity_id,
@@ -622,7 +603,6 @@ SELECT
     NOW()
 FROM payments p
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill expenses
 INSERT INTO financial_ledger (
     organization_id, transaction_type, direction, entity_type, entity_id,
@@ -663,7 +643,6 @@ FROM expenses e
 LEFT JOIN users u ON u.id = e.user_id
 WHERE e.status NOT IN ('rejected')
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

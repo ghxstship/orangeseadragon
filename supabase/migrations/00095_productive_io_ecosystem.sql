@@ -42,12 +42,10 @@ CREATE TABLE IF NOT EXISTS client_portal_access (
 
     CONSTRAINT uq_portal_access UNIQUE (organization_id, contact_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_portal_access_org ON client_portal_access(organization_id);
 CREATE INDEX IF NOT EXISTS idx_portal_access_company ON client_portal_access(company_id);
 CREATE INDEX IF NOT EXISTS idx_portal_access_contact ON client_portal_access(contact_id);
 CREATE INDEX IF NOT EXISTS idx_portal_access_active ON client_portal_access(organization_id, is_active) WHERE is_active = TRUE;
-
 -- Shared items (what the client can see)
 CREATE TABLE IF NOT EXISTS client_shared_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -64,10 +62,8 @@ CREATE TABLE IF NOT EXISTS client_shared_items (
 
     CONSTRAINT uq_shared_item UNIQUE (portal_access_id, entity_type, entity_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_shared_items_portal ON client_shared_items(portal_access_id);
 CREATE INDEX IF NOT EXISTS idx_shared_items_entity ON client_shared_items(entity_type, entity_id);
-
 -- Client comments (separate from internal comments)
 CREATE TABLE IF NOT EXISTS client_comments (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -82,10 +78,8 @@ CREATE TABLE IF NOT EXISTS client_comments (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_client_comments_entity ON client_comments(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_client_comments_portal ON client_comments(portal_access_id);
-
 -- ============================================================================
 -- STEP 2: INTEGRATIONS FRAMEWORK
 -- ============================================================================
@@ -120,30 +114,24 @@ CREATE TABLE IF NOT EXISTS webhook_endpoints (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_webhooks_org ON webhook_endpoints(organization_id);
 CREATE INDEX IF NOT EXISTS idx_webhooks_active ON webhook_endpoints(organization_id, is_active) WHERE is_active = TRUE;
-
 -- Webhook delivery log
 -- Extend existing webhook_deliveries table (originally from 00015_account_platform.sql)
 ALTER TABLE webhook_deliveries ADD COLUMN IF NOT EXISTS webhook_endpoint_id UUID;
 ALTER TABLE webhook_deliveries ADD COLUMN IF NOT EXISTS response_code INTEGER;
 ALTER TABLE webhook_deliveries ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;
-
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_endpoint ON webhook_deliveries(webhook_endpoint_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_deliveries_status ON webhook_deliveries(status);
-
 -- API keys
 -- Extend existing api_keys table (originally from 00015_account_platform.sql)
 ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
 ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS usage_count INTEGER DEFAULT 0;
 ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS rate_limit_per_minute INTEGER DEFAULT 60;
 ALTER TABLE api_keys ADD COLUMN IF NOT EXISTS allowed_ips TEXT[];
-
 CREATE INDEX IF NOT EXISTS idx_api_keys_org ON api_keys(organization_id);
 CREATE INDEX IF NOT EXISTS idx_api_keys_prefix ON api_keys(key_prefix);
 CREATE INDEX IF NOT EXISTS idx_api_keys_active ON api_keys(organization_id, is_active) WHERE is_active = TRUE;
-
 -- OAuth connections (third-party integrations)
 CREATE TABLE IF NOT EXISTS oauth_connections (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -167,10 +155,8 @@ CREATE TABLE IF NOT EXISTS oauth_connections (
 
     CONSTRAINT uq_oauth_connection UNIQUE (organization_id, user_id, provider)
 );
-
 CREATE INDEX IF NOT EXISTS idx_oauth_connections_org ON oauth_connections(organization_id);
 CREATE INDEX IF NOT EXISTS idx_oauth_connections_provider ON oauth_connections(provider);
-
 -- ============================================================================
 -- STEP 3: DOCUMENT VERSIONING
 -- ============================================================================
@@ -180,9 +166,7 @@ ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS version_number INTEGER;
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS file_url TEXT;
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS file_size_bytes BIGINT;
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS mime_type VARCHAR(100);
-
 CREATE INDEX IF NOT EXISTS idx_document_versions_doc ON document_versions(document_id);
-
 -- ============================================================================
 -- STEP 4: CLIENT APPROVAL WORKFLOWS ON DOCUMENTS
 -- ============================================================================
@@ -214,11 +198,9 @@ CREATE TABLE IF NOT EXISTS client_approvals (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_client_approvals_entity ON client_approvals(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_client_approvals_status ON client_approvals(status);
 CREATE INDEX IF NOT EXISTS idx_client_approvals_org ON client_approvals(organization_id);
-
 -- ============================================================================
 -- STEP 5: FOLDER VISIBILITY CONTROLS
 -- ============================================================================
@@ -236,7 +218,6 @@ BEGIN
         ALTER TABLE folders ADD COLUMN IF NOT EXISTS password_hash TEXT;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 6: RLS POLICIES
 -- ============================================================================
@@ -250,51 +231,42 @@ ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE oauth_connections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE document_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE client_approvals ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY portal_access_org_isolation ON client_portal_access
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY shared_items_org_isolation ON client_shared_items
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY client_comments_org_isolation ON client_comments
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY webhooks_org_isolation ON webhook_endpoints
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY webhook_deliveries_org_isolation ON webhook_deliveries
     USING (webhook_endpoint_id IN (
         SELECT id FROM webhook_endpoints WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY api_keys_org_isolation ON api_keys
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY oauth_connections_org_isolation ON oauth_connections
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY document_versions_org_isolation ON document_versions
     USING (document_id IN (
         SELECT id FROM documents WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY client_approvals_org_isolation ON client_approvals
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

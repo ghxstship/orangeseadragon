@@ -1,4 +1,5 @@
 import { defineSchema } from '../../schema-engine/defineSchema';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 export const leaveRequestSchema = defineSchema({
   identity: {
@@ -195,6 +196,7 @@ export const leaveRequestSchema = defineSchema({
       { key: 'approve', label: 'Approve', variant: 'primary', handler: { type: 'api', endpoint: '/api/leave-requests/{id}/approve', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending' },
       { key: 'reject', label: 'Reject', variant: 'destructive', handler: { type: 'api', endpoint: '/api/leave-requests/{id}/reject', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending' },
       { key: 'cancel', label: 'Cancel', handler: { type: 'api', endpoint: '/api/leave-requests/{id}/cancel', method: 'POST' }, condition: (r: Record<string, unknown>) => r.status === 'pending' || r.status === 'approved' },
+      generateReportAction('leave_request'),
     ],
     bulk: [
       { key: 'bulk_approve', label: 'Approve Selected', handler: { type: 'api', endpoint: '/api/leave-requests/bulk-approve', method: 'POST' } },

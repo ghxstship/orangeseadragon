@@ -37,13 +37,11 @@ CREATE TABLE events (
     deleted_at TIMESTAMPTZ,
     UNIQUE(organization_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_events_organization ON events(organization_id);
 CREATE INDEX IF NOT EXISTS idx_events_project ON events(project_id);
 CREATE INDEX IF NOT EXISTS idx_events_dates ON events(start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_events_phase ON events(phase);
 CREATE INDEX IF NOT EXISTS idx_events_type ON events(event_type);
-
 -- Event Days
 CREATE TABLE event_days (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -60,10 +58,8 @@ CREATE TABLE event_days (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(event_id, date)
 );
-
 CREATE INDEX IF NOT EXISTS idx_event_days_event ON event_days(event_id);
 CREATE INDEX IF NOT EXISTS idx_event_days_date ON event_days(date);
-
 -- Stages
 CREATE TABLE stages (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -82,10 +78,8 @@ CREATE TABLE stages (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ
 );
-
 CREATE INDEX IF NOT EXISTS idx_stages_organization ON stages(organization_id);
 CREATE INDEX IF NOT EXISTS idx_stages_event ON stages(event_id);
-
 -- Show Calls
 CREATE TABLE show_calls (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -101,10 +95,8 @@ CREATE TABLE show_calls (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_show_calls_event ON show_calls(event_id);
 CREATE INDEX IF NOT EXISTS idx_show_calls_day ON show_calls(event_day_id);
-
 -- Runsheets
 CREATE TABLE runsheets (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -125,11 +117,9 @@ CREATE TABLE runsheets (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_runsheets_event ON runsheets(event_id);
 CREATE INDEX IF NOT EXISTS idx_runsheets_date ON runsheets(date);
 CREATE INDEX IF NOT EXISTS idx_runsheets_stage ON runsheets(stage_id);
-
 -- Runsheet Items
 CREATE TABLE runsheet_items (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -152,10 +142,8 @@ CREATE TABLE runsheet_items (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_runsheet_items_runsheet ON runsheet_items(runsheet_id);
 CREATE INDEX IF NOT EXISTS idx_runsheet_items_position ON runsheet_items(runsheet_id, position);
-
 -- Cue Sheets
 CREATE TABLE cue_sheets (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -172,11 +160,9 @@ CREATE TABLE cue_sheets (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_cue_sheets_event ON cue_sheets(event_id);
 CREATE INDEX IF NOT EXISTS idx_cue_sheets_runsheet ON cue_sheets(runsheet_id);
 CREATE INDEX IF NOT EXISTS idx_cue_sheets_department ON cue_sheets(department);
-
 -- Cues
 CREATE TABLE cues (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -200,11 +186,9 @@ CREATE TABLE cues (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_cues_cue_sheet ON cues(cue_sheet_id);
 CREATE INDEX IF NOT EXISTS idx_cues_runsheet_item ON cues(runsheet_item_id);
 CREATE INDEX IF NOT EXISTS idx_cues_position ON cues(cue_sheet_id, position);
-
 -- Production Notes
 CREATE TABLE production_notes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -224,11 +208,9 @@ CREATE TABLE production_notes (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_production_notes_event ON production_notes(event_id);
 CREATE INDEX IF NOT EXISTS idx_production_notes_runsheet ON production_notes(runsheet_id);
 CREATE INDEX IF NOT EXISTS idx_production_notes_unresolved ON production_notes(event_id, is_resolved) WHERE is_resolved = FALSE;
-
 -- Incident Reports
 CREATE TABLE incident_reports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -255,7 +237,6 @@ CREATE TABLE incident_reports (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, incident_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_incident_reports_organization ON incident_reports(organization_id);
 CREATE INDEX IF NOT EXISTS idx_incident_reports_event ON incident_reports(event_id);
 CREATE INDEX IF NOT EXISTS idx_incident_reports_status ON incident_reports(status);

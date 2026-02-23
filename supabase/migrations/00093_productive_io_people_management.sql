@@ -20,9 +20,7 @@ CREATE TABLE IF NOT EXISTS holiday_calendars (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_holiday_calendars_org ON holiday_calendars(organization_id);
-
 CREATE TABLE IF NOT EXISTS holidays (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     calendar_id UUID NOT NULL REFERENCES holiday_calendars(id) ON DELETE CASCADE,
@@ -34,10 +32,8 @@ CREATE TABLE IF NOT EXISTS holidays (
         CHECK (holiday_type IN ('public', 'company', 'regional', 'optional')),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_holidays_calendar ON holidays(calendar_id);
 CREATE INDEX IF NOT EXISTS idx_holidays_date ON holidays(date);
-
 -- ============================================================================
 -- STEP 2: APPROVAL POLICIES
 -- ============================================================================
@@ -68,10 +64,8 @@ CREATE TABLE IF NOT EXISTS approval_policies (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_approval_policies_org ON approval_policies(organization_id);
 CREATE INDEX IF NOT EXISTS idx_approval_policies_entity ON approval_policies(organization_id, entity_type);
-
 -- ============================================================================
 -- STEP 3: TIME-OFF ENTITLEMENTS
 -- ============================================================================
@@ -108,11 +102,9 @@ CREATE TABLE IF NOT EXISTS time_off_entitlements (
 
     CONSTRAINT uq_entitlement UNIQUE (organization_id, user_id, leave_type, fiscal_year)
 );
-
 CREATE INDEX IF NOT EXISTS idx_entitlements_user ON time_off_entitlements(user_id);
 CREATE INDEX IF NOT EXISTS idx_entitlements_org ON time_off_entitlements(organization_id);
 CREATE INDEX IF NOT EXISTS idx_entitlements_type ON time_off_entitlements(leave_type);
-
 -- ============================================================================
 -- STEP 4: CREW PREFERENCE FIELDS ON EMPLOYEE PROFILES
 -- ============================================================================
@@ -133,7 +125,6 @@ BEGIN
         ALTER TABLE employee_profiles ADD COLUMN IF NOT EXISTS preferred_name VARCHAR(255);
     END IF;
 END $$;
-
 -- Add blackout dates / availability preferences
 DO $$
 BEGIN
@@ -150,7 +141,6 @@ BEGIN
         ALTER TABLE employee_profiles ADD COLUMN IF NOT EXISTS nda_signed_at TIMESTAMPTZ;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 5: UPDATE ENTITLEMENT ON LEAVE APPROVAL
 -- ============================================================================
@@ -203,13 +193,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_update_entitlement_on_leave ON leave_requests;
 CREATE TRIGGER trg_update_entitlement_on_leave
     AFTER INSERT OR UPDATE ON leave_requests
     FOR EACH ROW
     EXECUTE FUNCTION update_entitlement_on_leave();
-
 -- ============================================================================
 -- STEP 6: WORKING DAYS CALCULATION FUNCTION
 -- ============================================================================
@@ -247,7 +235,6 @@ BEGIN
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 7: RLS POLICIES
 -- ============================================================================
@@ -256,24 +243,20 @@ ALTER TABLE holiday_calendars ENABLE ROW LEVEL SECURITY;
 ALTER TABLE holidays ENABLE ROW LEVEL SECURITY;
 ALTER TABLE approval_policies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE time_off_entitlements ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY holiday_calendars_org_isolation ON holiday_calendars
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY holidays_org_isolation ON holidays
     USING (calendar_id IN (
         SELECT id FROM holiday_calendars WHERE organization_id IN (
             SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
         )
     ));
-
 CREATE POLICY approval_policies_org_isolation ON approval_policies
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY entitlements_org_isolation ON time_off_entitlements
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

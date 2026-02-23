@@ -5,7 +5,6 @@
 create schema if not exists extensions;
 create extension if not exists "uuid-ossp" with schema extensions;
 create extension if not exists "pgcrypto" with schema extensions;
-
 do $$
 begin
   if to_regprocedure('public.uuid_generate_v4()') is null then

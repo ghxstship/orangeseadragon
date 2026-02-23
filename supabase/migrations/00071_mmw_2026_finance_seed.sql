@@ -20,7 +20,6 @@ INSERT INTO budget_categories (id, organization_id, name, slug, description, cat
 ('10000000-0000-0000-0060-000000000013', '10000000-0000-0000-0000-000000000001', 'Merchandise', 'merchandise', 'Merchandise sales', 'income', true),
 ('10000000-0000-0000-0060-000000000014', '10000000-0000-0000-0000-000000000001', 'F&B Revenue', 'fb-revenue', 'Food and beverage revenue share', 'income', true)
 ON CONFLICT (id) DO NOTHING;
-
 -- Budgets
 INSERT INTO budgets (id, organization_id, project_id, name, description, period_type, start_date, end_date, total_amount, currency, status) VALUES
 ('10000000-0000-0000-0061-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0010-000000000001', 'Ultra 2026 Master Budget', 'Master budget for Ultra Music Festival 2026', 'project', '2026-01-01', '2026-04-30', 25000000, 'USD', 'approved'),
@@ -29,7 +28,6 @@ INSERT INTO budgets (id, organization_id, project_id, name, description, period_
 ('10000000-0000-0000-0061-000000000004', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0010-000000000004', 'Space Miami MMW Budget', 'Space Miami MMW series budget', 'project', '2026-01-01', '2026-04-30', 800000, 'USD', 'approved'),
 ('10000000-0000-0000-0061-000000000005', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0010-000000000005', 'Pool Parties Budget', 'MMW Pool Party series budget', 'project', '2026-01-01', '2026-04-30', 600000, 'USD', 'draft')
 ON CONFLICT (id) DO NOTHING;
-
 -- Companies (Vendors/Partners - sponsors use 'partner' type)
 INSERT INTO companies (id, organization_id, name, company_type, industry, website, email, phone, is_active) VALUES
 ('10000000-0000-0000-0069-000000000001', '10000000-0000-0000-0000-000000000001', 'PRG Lighting', 'vendor', 'Production Services', 'https://prg.com', 'info@prg.com', '+1 (305) 555-1001', true),
@@ -40,7 +38,6 @@ INSERT INTO companies (id, organization_id, name, company_type, industry, websit
 ('10000000-0000-0000-0069-000000000006', '10000000-0000-0000-0000-000000000001', 'Heineken', 'partner', 'Beverages', 'https://heineken.com', 'sponsorship@heineken.com', '+1 (305) 555-1009', true),
 ('10000000-0000-0000-0069-000000000007', '10000000-0000-0000-0000-000000000001', 'Red Bull', 'partner', 'Beverages', 'https://redbull.com', 'sponsorship@redbull.com', '+1 (305) 555-1010', true)
 ON CONFLICT (id) DO NOTHING;
-
 -- Contacts (linked to companies)
 INSERT INTO contacts (id, organization_id, company_id, first_name, last_name, email, phone, job_title, is_active) VALUES
 ('10000000-0000-0000-0070-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0069-000000000001', 'Mike', 'Johnson', 'mike@prg.com', '+1 (305) 555-1001', 'Account Manager', true),
@@ -51,7 +48,6 @@ INSERT INTO contacts (id, organization_id, company_id, first_name, last_name, em
 ('10000000-0000-0000-0070-000000000006', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0069-000000000006', 'Mark', 'Anderson', 'mark@heineken.com', '+1 (305) 555-1009', 'Sponsorship Manager', true),
 ('10000000-0000-0000-0070-000000000007', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0069-000000000007', 'Amy', 'Taylor', 'amy@redbull.com', '+1 (305) 555-1010', 'Brand Partnerships', true)
 ON CONFLICT (id) DO NOTHING;
-
 -- Invoices (direction: payable = we pay, receivable = we receive)
 INSERT INTO invoices (id, organization_id, contact_id, company_id, invoice_number, direction, status, issue_date, due_date, subtotal, tax_amount, total_amount, currency, notes) VALUES
 ('10000000-0000-0000-0071-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0070-000000000001', '10000000-0000-0000-0069-000000000001', 'INV-2026-001', 'payable', 'draft', '2026-01-15', '2026-02-15', 850000, 0, 850000, 'USD', 'Main Stage lighting package'),
@@ -61,6 +57,5 @@ INSERT INTO invoices (id, organization_id, contact_id, company_id, invoice_numbe
 ('10000000-0000-0000-0071-000000000005', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0070-000000000006', '10000000-0000-0000-0069-000000000006', 'INV-2026-005', 'receivable', 'sent', '2026-01-01', '2026-03-01', 500000, 0, 500000, 'USD', 'Heineken title sponsorship - Q1'),
 ('10000000-0000-0000-0071-000000000006', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0070-000000000007', '10000000-0000-0000-0069-000000000007', 'INV-2026-006', 'receivable', 'sent', '2026-01-01', '2026-03-01', 350000, 0, 350000, 'USD', 'Red Bull activation sponsorship')
 ON CONFLICT (id) DO NOTHING;
-
 -- Note: Expenses table requires user_id which we don't have seeded yet
--- Skipping expenses seed for now - would need users first
+-- Skipping expenses seed for now - would need users first;

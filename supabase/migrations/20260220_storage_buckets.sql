@@ -16,13 +16,11 @@ VALUES (
   ARRAY['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']
 )
 ON CONFLICT (id) DO NOTHING;
-
 -- Anyone can view avatars (public bucket)
 DROP POLICY IF EXISTS "Public avatar read" ON storage.objects;
 CREATE POLICY "Public avatar read"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'avatars');
-
 -- Authenticated users can upload their own avatar
 DROP POLICY IF EXISTS "Users upload own avatar" ON storage.objects;
 CREATE POLICY "Users upload own avatar"
@@ -32,7 +30,6 @@ CREATE POLICY "Users upload own avatar"
     bucket_id = 'avatars'
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
-
 -- Users can update their own avatar
 DROP POLICY IF EXISTS "Users update own avatar" ON storage.objects;
 CREATE POLICY "Users update own avatar"
@@ -42,7 +39,6 @@ CREATE POLICY "Users update own avatar"
     bucket_id = 'avatars'
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
-
 -- Users can delete their own avatar
 DROP POLICY IF EXISTS "Users delete own avatar" ON storage.objects;
 CREATE POLICY "Users delete own avatar"
@@ -52,7 +48,6 @@ CREATE POLICY "Users delete own avatar"
     bucket_id = 'avatars'
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
-
 -- ============================================================================
 -- 2. ORG-ASSETS BUCKET — organization logos, branding
 -- ============================================================================
@@ -66,13 +61,11 @@ VALUES (
   ARRAY['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml']
 )
 ON CONFLICT (id) DO NOTHING;
-
 -- Anyone can view org assets (public bucket)
 DROP POLICY IF EXISTS "Public org asset read" ON storage.objects;
 CREATE POLICY "Public org asset read"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'org-assets');
-
 -- Org members can upload to their org folder
 DROP POLICY IF EXISTS "Org members upload assets" ON storage.objects;
 CREATE POLICY "Org members upload assets"
@@ -85,7 +78,6 @@ CREATE POLICY "Org members upload assets"
       WHERE user_id = auth.uid() AND status = 'active'
     )
   );
-
 -- Org members can update their org's assets
 DROP POLICY IF EXISTS "Org members update assets" ON storage.objects;
 CREATE POLICY "Org members update assets"
@@ -98,7 +90,6 @@ CREATE POLICY "Org members update assets"
       WHERE user_id = auth.uid() AND status = 'active'
     )
   );
-
 -- Org members can delete their org's assets
 DROP POLICY IF EXISTS "Org members delete assets" ON storage.objects;
 CREATE POLICY "Org members delete assets"

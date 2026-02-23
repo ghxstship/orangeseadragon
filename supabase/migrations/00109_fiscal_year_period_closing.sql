@@ -22,7 +22,6 @@ CREATE TABLE IF NOT EXISTS fiscal_years (
     deleted_at TIMESTAMPTZ,
     UNIQUE(organization_id, name)
 );
-
 -- Financial periods (months within a fiscal year)
 CREATE TABLE IF NOT EXISTS financial_periods (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -41,7 +40,6 @@ CREATE TABLE IF NOT EXISTS financial_periods (
     deleted_at TIMESTAMPTZ,
     UNIQUE(fiscal_year_id, period_number)
 );
-
 -- Period close checklist items
 CREATE TABLE IF NOT EXISTS period_close_checklist (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -58,7 +56,6 @@ CREATE TABLE IF NOT EXISTS period_close_checklist (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE(financial_period_id, item_key)
 );
-
 -- Indexes
 CREATE INDEX IF NOT EXISTS idx_fiscal_years_org ON fiscal_years(organization_id);
 CREATE INDEX IF NOT EXISTS idx_fiscal_years_current ON fiscal_years(organization_id, is_current) WHERE is_current = true;
@@ -66,21 +63,16 @@ CREATE INDEX IF NOT EXISTS idx_financial_periods_fy ON financial_periods(fiscal_
 CREATE INDEX IF NOT EXISTS idx_financial_periods_org ON financial_periods(organization_id);
 CREATE INDEX IF NOT EXISTS idx_financial_periods_dates ON financial_periods(organization_id, start_date, end_date);
 CREATE INDEX IF NOT EXISTS idx_period_close_checklist_period ON period_close_checklist(financial_period_id);
-
 -- RLS policies
 ALTER TABLE fiscal_years ENABLE ROW LEVEL SECURITY;
 ALTER TABLE financial_periods ENABLE ROW LEVEL SECURITY;
 ALTER TABLE period_close_checklist ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY "fiscal_years_org_isolation" ON fiscal_years
     USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 CREATE POLICY "financial_periods_org_isolation" ON financial_periods
     USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 CREATE POLICY "period_close_checklist_org_isolation" ON period_close_checklist
     USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));
-
 -- Function: Generate monthly periods for a fiscal year
 CREATE OR REPLACE FUNCTION generate_fiscal_year_periods(p_fiscal_year_id UUID)
 RETURNS VOID AS $$
@@ -116,7 +108,6 @@ BEGIN
     END LOOP;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Function: Close a financial period with validation
 CREATE OR REPLACE FUNCTION close_financial_period(
     p_period_id UUID,
@@ -165,7 +156,6 @@ BEGIN
     RETURN v_result;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 -- Seed default close checklist template items
 -- These get cloned when a period enters 'closing' status
 CREATE TABLE IF NOT EXISTS period_close_template_items (
@@ -178,8 +168,6 @@ CREATE TABLE IF NOT EXISTS period_close_template_items (
     sort_order INT NOT NULL DEFAULT 0,
     UNIQUE(organization_id, item_key)
 );
-
 ALTER TABLE period_close_template_items ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY "period_close_template_items_org_isolation" ON period_close_template_items
     USING (organization_id IN (SELECT organization_id FROM organization_members WHERE user_id = auth.uid()));

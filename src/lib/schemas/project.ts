@@ -2,6 +2,8 @@
 // /lib/schemas/project.ts
 
 import { defineSchema } from '../schema-engine/defineSchema';
+import { generateDocumentAction } from '@/lib/document-templates/schema-action-binding';
+import { generateReportAction } from '@/lib/report-templates/schema-action-binding';
 
 /**
  * PROJECT ENTITY SCHEMA (SSOT)
@@ -366,6 +368,8 @@ export const projectSchema = defineSchema({
       },
       { key: 'duplicate', label: 'Duplicate', handler: { type: 'api', endpoint: '/api/projects/{id}/duplicate', method: 'POST' } },
       { key: 'update-status', label: 'Update Status', handler: { type: 'api', endpoint: '/api/projects/{id}/status', method: 'PATCH' } },
+      generateDocumentAction('project'),
+      generateReportAction('project'),
     ],
     bulk: [],
     global: [

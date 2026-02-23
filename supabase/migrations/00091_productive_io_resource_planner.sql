@@ -65,7 +65,6 @@ CREATE TABLE IF NOT EXISTS resource_bookings (
     CONSTRAINT chk_booking_has_person CHECK (user_id IS NOT NULL OR contact_id IS NOT NULL OR placeholder_name IS NOT NULL),
     CONSTRAINT chk_date_range CHECK (end_date >= start_date)
 );
-
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_org ON resource_bookings(organization_id);
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_user ON resource_bookings(user_id);
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_contact ON resource_bookings(contact_id);
@@ -75,7 +74,6 @@ CREATE INDEX IF NOT EXISTS idx_resource_bookings_dates ON resource_bookings(star
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_type ON resource_bookings(booking_type);
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_status ON resource_bookings(status) WHERE status = 'active';
 CREATE INDEX IF NOT EXISTS idx_resource_bookings_budget ON resource_bookings(budget_id);
-
 -- ============================================================================
 -- STEP 2: BOOKING CONFLICTS TABLE
 -- ============================================================================
@@ -101,12 +99,10 @@ CREATE TABLE IF NOT EXISTS booking_conflicts (
 
     CONSTRAINT chk_different_bookings CHECK (booking_a_id != booking_b_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_booking_conflicts_org ON booking_conflicts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_booking_conflicts_a ON booking_conflicts(booking_a_id);
 CREATE INDEX IF NOT EXISTS idx_booking_conflicts_b ON booking_conflicts(booking_b_id);
 CREATE INDEX IF NOT EXISTS idx_booking_conflicts_unresolved ON booking_conflicts(organization_id, resolution) WHERE resolution = 'unresolved';
-
 -- ============================================================================
 -- STEP 3: CAPACITY SNAPSHOTS (for utilization reporting)
 -- ============================================================================
@@ -125,10 +121,8 @@ CREATE TABLE IF NOT EXISTS capacity_snapshots (
 
     CONSTRAINT uq_capacity_snapshot UNIQUE (organization_id, user_id, snapshot_date)
 );
-
 CREATE INDEX IF NOT EXISTS idx_capacity_snapshots_user_date ON capacity_snapshots(user_id, snapshot_date);
 CREATE INDEX IF NOT EXISTS idx_capacity_snapshots_org_date ON capacity_snapshots(organization_id, snapshot_date);
-
 -- ============================================================================
 -- STEP 4: ENHANCE project_resources TABLE
 -- ============================================================================
@@ -149,7 +143,6 @@ BEGIN
         ALTER TABLE project_resources ADD COLUMN IF NOT EXISTS confirmed_by UUID REFERENCES users(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 5: CONFLICT DETECTION FUNCTION
 -- ============================================================================
@@ -216,7 +209,6 @@ BEGIN
     RETURN v_conflict_count;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 6: AUTO-DETECT CONFLICTS ON INSERT/UPDATE
 -- ============================================================================
@@ -228,14 +220,12 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_resource_booking_conflict_check ON resource_bookings;
 CREATE TRIGGER trg_resource_booking_conflict_check
     AFTER INSERT OR UPDATE ON resource_bookings
     FOR EACH ROW
     WHEN (NEW.status = 'active')
     EXECUTE FUNCTION trg_detect_booking_conflicts();
-
 -- ============================================================================
 -- STEP 7: CALCULATE BOOKING COST
 -- ============================================================================
@@ -259,13 +249,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_calculate_booking_cost ON resource_bookings;
 CREATE TRIGGER trg_calculate_booking_cost
     BEFORE INSERT OR UPDATE ON resource_bookings
     FOR EACH ROW
     EXECUTE FUNCTION calculate_booking_cost();
-
 -- ============================================================================
 -- STEP 8: UTILIZATION SNAPSHOT FUNCTION
 -- ============================================================================
@@ -333,7 +321,6 @@ BEGIN
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 9: RLS POLICIES
 -- ============================================================================
@@ -341,17 +328,14 @@ $$ LANGUAGE plpgsql;
 ALTER TABLE resource_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE booking_conflicts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE capacity_snapshots ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY resource_bookings_org_isolation ON resource_bookings
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY booking_conflicts_org_isolation ON booking_conflicts
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY capacity_snapshots_org_isolation ON capacity_snapshots
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

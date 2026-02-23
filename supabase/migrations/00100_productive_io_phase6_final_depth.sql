@@ -23,10 +23,8 @@ CREATE TABLE IF NOT EXISTS document_templates (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     created_by UUID REFERENCES auth.users(id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_document_templates_org ON document_templates(organization_id);
 CREATE INDEX IF NOT EXISTS idx_document_templates_category ON document_templates(category);
-
 INSERT INTO document_templates (id, organization_id, name, description, category, content, is_system, created_at)
 SELECT
     uuid_generate_v4(),
@@ -355,7 +353,6 @@ Incident report forms are located at: [Location]
 WHERE NOT EXISTS (
     SELECT 1 FROM document_templates WHERE is_system = TRUE AND name = t.name
 );
-
 -- ============================================================================
 -- STEP 2: REAL-TIME SHOW-COST DASHBOARD FUNCTION
 -- ============================================================================
@@ -511,7 +508,6 @@ BEGIN
     WHERE p.id = p_project_id AND p.organization_id = p_organization_id;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 3: MEDIA ASSET LIBRARY
 -- ============================================================================
@@ -564,13 +560,11 @@ CREATE TABLE IF NOT EXISTS media_assets (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     uploaded_by UUID REFERENCES users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_media_assets_org ON media_assets(organization_id);
 CREATE INDEX IF NOT EXISTS idx_media_assets_project ON media_assets(project_id);
 CREATE INDEX IF NOT EXISTS idx_media_assets_type ON media_assets(asset_type);
 CREATE INDEX IF NOT EXISTS idx_media_assets_tags ON media_assets USING GIN (tags);
 CREATE INDEX IF NOT EXISTS idx_media_assets_folder ON media_assets(organization_id, folder);
-
 -- ============================================================================
 -- STEP 4: BILLABLE HOURS UTILIZATION RATE
 -- ============================================================================
@@ -645,7 +639,6 @@ BEGIN
     ORDER BY utilization_rate DESC;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 5: FINANCIAL FORECASTING
 -- ============================================================================
@@ -730,7 +723,6 @@ BEGIN
     ORDER BY n;
 END;
 $$;
-
 -- Scenario builder: compare budget scenarios
 CREATE OR REPLACE FUNCTION compare_budget_scenarios(
     p_project_id UUID,
@@ -778,7 +770,6 @@ BEGIN
     END LOOP;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 6: TRAVEL TRANSIT TIME ESTIMATION
 -- ============================================================================
@@ -806,10 +797,8 @@ CREATE TABLE IF NOT EXISTS transit_time_cache (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_transit_cache_org ON transit_time_cache(organization_id);
 CREATE INDEX IF NOT EXISTS idx_transit_cache_venues ON transit_time_cache(origin_venue_id, destination_venue_id);
-
 -- Function to estimate travel day scheduling
 CREATE OR REPLACE FUNCTION estimate_travel_schedule(
     p_employee_id UUID,
@@ -880,19 +869,16 @@ BEGIN
         (v_hotel_nights * COALESCE(v_rate.hotel_allowance, 0)) AS total_travel_cost;
 END;
 $$;
-
 -- ============================================================================
 -- STEP 7: RLS POLICIES
 -- ============================================================================
 
 ALTER TABLE media_assets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE transit_time_cache ENABLE ROW LEVEL SECURITY;
-
 CREATE POLICY media_assets_org_isolation ON media_assets
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     ));
-
 CREATE POLICY transit_cache_org_isolation ON transit_time_cache
     USING (organization_id IN (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()

@@ -58,7 +58,6 @@ CREATE TABLE IF NOT EXISTS status_tracker (
     -- Upsert key
     external_id VARCHAR(100) UNIQUE
 );
-
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_status_tracker_organization ON status_tracker(organization_id);
 CREATE INDEX IF NOT EXISTS idx_status_tracker_entity ON status_tracker(entity_type, entity_id);
@@ -68,7 +67,6 @@ CREATE INDEX IF NOT EXISTS idx_status_tracker_project ON status_tracker(project_
 CREATE INDEX IF NOT EXISTS idx_status_tracker_event ON status_tracker(event_id) WHERE event_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_status_tracker_due_date ON status_tracker(due_date) WHERE due_date IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_status_tracker_changed_at ON status_tracker(changed_at DESC);
-
 -- ============================================================================
 -- HELPER FUNCTION: Categorize status
 -- ============================================================================
@@ -85,7 +83,6 @@ BEGIN
     END;
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;
-
 -- ============================================================================
 -- HELPER FUNCTION: Upsert status tracker entry
 -- ============================================================================
@@ -182,7 +179,6 @@ BEGIN
     RETURN v_tracker_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- HELPER FUNCTION: Delete status tracker entry
 -- ============================================================================
@@ -197,7 +193,6 @@ BEGIN
     AND entity_id = p_entity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- TRIGGER: Tasks → status_tracker
 -- ============================================================================
@@ -227,12 +222,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_task_status_to_tracker ON tasks;
 CREATE TRIGGER trg_sync_task_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON tasks
     FOR EACH ROW EXECUTE FUNCTION sync_task_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Invoices → status_tracker
 -- ============================================================================
@@ -263,12 +256,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_invoice_status_to_tracker ON invoices;
 CREATE TRIGGER trg_sync_invoice_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON invoices
     FOR EACH ROW EXECUTE FUNCTION sync_invoice_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Expenses → status_tracker
 -- ============================================================================
@@ -298,12 +289,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_expense_status_to_tracker ON expenses;
 CREATE TRIGGER trg_sync_expense_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON expenses
     FOR EACH ROW EXECUTE FUNCTION sync_expense_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Contracts → status_tracker
 -- ============================================================================
@@ -334,12 +323,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_contract_status_to_tracker ON contracts;
 CREATE TRIGGER trg_sync_contract_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON contracts
     FOR EACH ROW EXECUTE FUNCTION sync_contract_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Documents → status_tracker
 -- ============================================================================
@@ -374,12 +361,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_document_status_to_tracker ON documents;
 CREATE TRIGGER trg_sync_document_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON documents
     FOR EACH ROW EXECUTE FUNCTION sync_document_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Approval Requests → status_tracker
 -- ============================================================================
@@ -409,12 +394,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_approval_status_to_tracker ON approval_requests;
 CREATE TRIGGER trg_sync_approval_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON approval_requests
     FOR EACH ROW EXECUTE FUNCTION sync_approval_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Support Tickets → status_tracker
 -- ============================================================================
@@ -442,12 +425,10 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_ticket_status_to_tracker ON support_tickets;
 CREATE TRIGGER trg_sync_ticket_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON support_tickets
     FOR EACH ROW EXECUTE FUNCTION sync_ticket_status_to_tracker();
-
 -- ============================================================================
 -- TRIGGER: Shifts → status_tracker
 -- ============================================================================
@@ -476,25 +457,21 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_sync_shift_status_to_tracker ON shifts;
 CREATE TRIGGER trg_sync_shift_status_to_tracker
     AFTER INSERT OR UPDATE OF status OR DELETE ON shifts
     FOR EACH ROW EXECUTE FUNCTION sync_shift_status_to_tracker();
-
 -- ============================================================================
 -- RLS POLICIES FOR STATUS_TRACKER
 -- ============================================================================
 
 -- Enable RLS
 ALTER TABLE status_tracker ENABLE ROW LEVEL SECURITY;
-
 -- Drop existing policies if any
 DROP POLICY IF EXISTS status_tracker_select_policy ON status_tracker;
 DROP POLICY IF EXISTS status_tracker_insert_policy ON status_tracker;
 DROP POLICY IF EXISTS status_tracker_update_policy ON status_tracker;
 DROP POLICY IF EXISTS status_tracker_delete_policy ON status_tracker;
-
 -- SELECT: Users can see status based on organization membership
 CREATE POLICY status_tracker_select_policy ON status_tracker
 FOR SELECT USING (
@@ -507,7 +484,6 @@ FOR SELECT USING (
         OR visibility = 'team'
     )
 );
-
 -- INSERT: System/triggers can insert
 CREATE POLICY status_tracker_insert_policy ON status_tracker
 FOR INSERT WITH CHECK (
@@ -515,7 +491,6 @@ FOR INSERT WITH CHECK (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- UPDATE: Limited to system
 CREATE POLICY status_tracker_update_policy ON status_tracker
 FOR UPDATE USING (
@@ -523,7 +498,6 @@ FOR UPDATE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- DELETE: Limited to system
 CREATE POLICY status_tracker_delete_policy ON status_tracker
 FOR DELETE USING (
@@ -531,7 +505,6 @@ FOR DELETE USING (
         SELECT organization_id FROM organization_members WHERE user_id = auth.uid()
     )
 );
-
 -- ============================================================================
 -- BACKFILL: Sync existing tasks
 -- ============================================================================
@@ -559,7 +532,6 @@ SELECT
 FROM tasks t
 WHERE t.deleted_at IS NULL
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill invoices
 INSERT INTO status_tracker (
     organization_id, entity_type, entity_id, entity_name, entity_path,
@@ -584,7 +556,6 @@ SELECT
     NOW()
 FROM invoices i
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill contracts
 INSERT INTO status_tracker (
     organization_id, entity_type, entity_id, entity_name, entity_path,
@@ -609,7 +580,6 @@ SELECT
     NOW()
 FROM contracts c
 ON CONFLICT (external_id) DO NOTHING;
-
 -- Backfill documents
 INSERT INTO status_tracker (
     organization_id, entity_type, entity_id, entity_name, entity_path,
@@ -633,7 +603,6 @@ SELECT
 FROM documents d
 WHERE d.archived_at IS NULL
 ON CONFLICT (external_id) DO NOTHING;
-
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================

@@ -14,7 +14,6 @@ INSERT INTO projects (id, organization_id, workspace_id, name, slug, description
 ('10000000-0000-0000-0010-000000000007', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0004-000000000003', 'MMW Networking Events', 'mmw-networking-2026', 'Industry networking breakfasts, lunches, and mixers', 'planning', 'medium', '2026-03-24', '2026-03-28', 150000),
 ('10000000-0000-0000-0010-000000000008', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0004-000000000003', 'MMW Production Workshops', 'mmw-workshops-2026', 'Music production masterclasses and DJ workshops', 'planning', 'medium', '2026-03-24', '2026-03-28', 200000)
 ON CONFLICT (id) DO NOTHING;
-
 -- Events (Individual Shows/Days)
 INSERT INTO events (id, organization_id, project_id, venue_id, name, slug, description, event_type, phase, start_date, end_date, capacity, expected_attendance, visibility) VALUES
 -- ULTRA MUSIC FESTIVAL DAYS
@@ -51,7 +50,6 @@ INSERT INTO events (id, organization_id, project_id, venue_id, name, slug, descr
 ('10000000-0000-0000-0020-000000000080', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0010-000000000004', '10000000-0000-0000-0005-000000000006', 'Disclosure at Story', 'disclosure-story-2026', 'Disclosure live performance', 'concert', 'planning', '2026-03-25', '2026-03-26', 1800, 1800, 'public'),
 ('10000000-0000-0000-0020-000000000081', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0010-000000000004', '10000000-0000-0000-0005-000000000006', 'Fisher at Story', 'fisher-story-2026', 'Fisher headline performance', 'concert', 'planning', '2026-03-27', '2026-03-28', 1800, 1800, 'public')
 ON CONFLICT (id) DO NOTHING;
-
 -- Stages (Ultra Music Festival)
 INSERT INTO stages (id, organization_id, event_id, venue_id, name, slug, description, capacity, technical_specs) VALUES
 ('10000000-0000-0000-0030-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0020-000000000001', '10000000-0000-0000-0005-000000000001', 'Main Stage', 'main-stage', 'Iconic Ultra Main Stage with massive LED structure', 30000, '{"dimensions": "200ft x 80ft x 60ft", "power": "2MW primary, 500kW backup", "rigging": "200 points, 2-ton capacity each"}'),

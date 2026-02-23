@@ -27,15 +27,12 @@ CREATE TABLE IF NOT EXISTS asset_tags (
     metadata JSONB DEFAULT '{}',
     UNIQUE(organization_id, tag_value)
 );
-
 COMMENT ON TABLE asset_tags IS 'QR codes, barcodes, RFID tags for inventory tracking';
 COMMENT ON COLUMN asset_tags.tag_value IS 'The actual code value (QR content, barcode number, etc.)';
-
 CREATE INDEX IF NOT EXISTS idx_asset_tags_org ON asset_tags(organization_id);
 CREATE INDEX IF NOT EXISTS idx_asset_tags_item ON asset_tags(item_id);
 CREATE INDEX IF NOT EXISTS idx_asset_tags_value ON asset_tags(tag_value);
 CREATE INDEX IF NOT EXISTS idx_asset_tags_type ON asset_tags(tag_type);
-
 -- ============================================================================
 -- 2. SCAN EVENTS (Scan History/Audit)
 -- ============================================================================
@@ -58,18 +55,15 @@ CREATE TABLE IF NOT EXISTS scan_events (
     photo_urls JSONB DEFAULT '[]',
     metadata JSONB DEFAULT '{}'
 );
-
 COMMENT ON TABLE scan_events IS 'Audit trail of all asset scans';
 COMMENT ON COLUMN scan_events.geo_lat IS 'GPS latitude if available';
 COMMENT ON COLUMN scan_events.geo_lng IS 'GPS longitude if available';
-
 CREATE INDEX IF NOT EXISTS idx_scan_events_org ON scan_events(organization_id);
 CREATE INDEX IF NOT EXISTS idx_scan_events_tag ON scan_events(asset_tag_id);
 CREATE INDEX IF NOT EXISTS idx_scan_events_user ON scan_events(scanned_by);
 CREATE INDEX IF NOT EXISTS idx_scan_events_time ON scan_events(scanned_at DESC);
 CREATE INDEX IF NOT EXISTS idx_scan_events_action ON scan_events(action);
 CREATE INDEX IF NOT EXISTS idx_scan_events_event ON scan_events(event_id);
-
 -- ============================================================================
 -- 3. INVENTORY CONFLICTS
 -- ============================================================================
@@ -111,17 +105,14 @@ CREATE TABLE IF NOT EXISTS inventory_conflicts (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     metadata JSONB DEFAULT '{}'
 );
-
 COMMENT ON TABLE inventory_conflicts IS 'Detected scheduling and resource conflicts';
 COMMENT ON COLUMN inventory_conflicts.suggested_resolutions IS 'Array of resolution options: [{action: "substitute", label: "Use Item B", data: {...}}]';
-
 CREATE INDEX IF NOT EXISTS idx_conflicts_org ON inventory_conflicts(organization_id);
 CREATE INDEX IF NOT EXISTS idx_conflicts_status ON inventory_conflicts(status);
 CREATE INDEX IF NOT EXISTS idx_conflicts_severity ON inventory_conflicts(severity);
 CREATE INDEX IF NOT EXISTS idx_conflicts_entity ON inventory_conflicts(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_conflicts_event ON inventory_conflicts(event_id);
 CREATE INDEX IF NOT EXISTS idx_conflicts_item ON inventory_conflicts(item_id);
-
 -- ============================================================================
 -- 4. ACTIVITY EVENTS (Audit Trail)
 -- ============================================================================
@@ -155,17 +146,14 @@ CREATE TABLE IF NOT EXISTS activity_events (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     metadata JSONB DEFAULT '{}'
 );
-
 COMMENT ON TABLE activity_events IS 'Comprehensive audit trail for all entity changes';
 COMMENT ON COLUMN activity_events.field_changes IS 'Array of changed fields: [{field: "status", from: "pending", to: "confirmed"}]';
-
 CREATE INDEX IF NOT EXISTS idx_activity_org ON activity_events(organization_id);
 CREATE INDEX IF NOT EXISTS idx_activity_entity ON activity_events(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_activity_actor ON activity_events(actor_id);
 CREATE INDEX IF NOT EXISTS idx_activity_action ON activity_events(action);
 CREATE INDEX IF NOT EXISTS idx_activity_time ON activity_events(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_activity_event ON activity_events(event_id);
-
 -- ============================================================================
 -- 5. COMMENTS SYSTEM
 -- ============================================================================
@@ -197,17 +185,14 @@ CREATE TABLE IF NOT EXISTS comments (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     deleted_at TIMESTAMPTZ
 );
-
 COMMENT ON TABLE comments IS 'Threaded comments on any entity';
 COMMENT ON COLUMN comments.mentions IS 'Array of mentioned user IDs: ["uuid1", "uuid2"]';
 COMMENT ON COLUMN comments.reactions IS 'Reaction counts: {"👍": ["user1", "user2"], "🎉": ["user3"]}';
-
 CREATE INDEX IF NOT EXISTS idx_comments_org ON comments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_comments_entity ON comments(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_comments_author ON comments(author_id);
 CREATE INDEX IF NOT EXISTS idx_comments_parent ON comments(parent_comment_id);
 CREATE INDEX IF NOT EXISTS idx_comments_time ON comments(created_at DESC);
-
 -- ============================================================================
 -- 6. REMINDERS SYSTEM
 -- ============================================================================
@@ -245,17 +230,14 @@ CREATE TABLE IF NOT EXISTS reminders (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 COMMENT ON TABLE reminders IS 'Scheduled reminders for entities';
 COMMENT ON COLUMN reminders.recipients IS 'Array of user IDs or special values: ["uuid1", "assigned_to", "team:uuid"]';
 COMMENT ON COLUMN reminders.channels IS 'Delivery channels: ["in_app", "email", "push", "sms"]';
-
 CREATE INDEX IF NOT EXISTS idx_reminders_org ON reminders(organization_id);
 CREATE INDEX IF NOT EXISTS idx_reminders_entity ON reminders(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_reminders_remind_at ON reminders(remind_at) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_reminders_status ON reminders(status);
 CREATE INDEX IF NOT EXISTS idx_reminders_creator ON reminders(created_by);
-
 -- ============================================================================
 -- 7. CREW MEMBERS (Staff Scheduling Foundation)
 -- ============================================================================
@@ -298,17 +280,14 @@ CREATE TABLE IF NOT EXISTS crew_members (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(organization_id, email)
 );
-
 COMMENT ON TABLE crew_members IS 'Crew/staff profiles for scheduling';
 COMMENT ON COLUMN crew_members.skills IS 'Array of skill tags: ["audio", "lighting", "rigging", "video"]';
 COMMENT ON COLUMN crew_members.certifications IS 'Array: [{name: "Forklift", expires: "2025-12-31", verified: true}]';
 COMMENT ON COLUMN crew_members.default_availability IS 'Weekly availability: {monday: {start: "09:00", end: "17:00"}, ...}';
-
 CREATE INDEX IF NOT EXISTS idx_crew_org ON crew_members(organization_id);
 CREATE INDEX IF NOT EXISTS idx_crew_user ON crew_members(user_id);
 CREATE INDEX IF NOT EXISTS idx_crew_status ON crew_members(status);
 CREATE INDEX IF NOT EXISTS idx_crew_email ON crew_members(email);
-
 -- ============================================================================
 -- 8. CREW AVAILABILITY
 -- ============================================================================
@@ -334,14 +313,11 @@ CREATE TABLE IF NOT EXISTS crew_availability (
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(crew_member_id, date, start_time)
 );
-
 COMMENT ON TABLE crew_availability IS 'Daily availability calendar for crew members';
-
 CREATE INDEX IF NOT EXISTS idx_crew_avail_org ON crew_availability(organization_id);
 CREATE INDEX IF NOT EXISTS idx_crew_avail_member ON crew_availability(crew_member_id);
 CREATE INDEX IF NOT EXISTS idx_crew_avail_date ON crew_availability(date);
 CREATE INDEX IF NOT EXISTS idx_crew_avail_status ON crew_availability(status);
-
 -- ============================================================================
 -- 9. CREW ASSIGNMENTS
 -- ============================================================================
@@ -360,16 +336,13 @@ ALTER TABLE crew_assignments ADD COLUMN IF NOT EXISTS actual_start TIMESTAMPTZ;
 ALTER TABLE crew_assignments ADD COLUMN IF NOT EXISTS actual_end TIMESTAMPTZ;
 ALTER TABLE crew_assignments ADD COLUMN IF NOT EXISTS break_minutes INTEGER DEFAULT 0;
 ALTER TABLE crew_assignments ADD COLUMN IF NOT EXISTS special_instructions TEXT;
-
 COMMENT ON TABLE crew_assignments IS 'Crew scheduling assignments to events/advances';
-
 CREATE INDEX IF NOT EXISTS idx_crew_assign_org ON crew_assignments(organization_id);
 CREATE INDEX IF NOT EXISTS idx_crew_assign_member ON crew_assignments(crew_member_id);
 CREATE INDEX IF NOT EXISTS idx_crew_assign_event ON crew_assignments(event_id);
 CREATE INDEX IF NOT EXISTS idx_crew_assign_advance ON crew_assignments(advance_id);
 CREATE INDEX IF NOT EXISTS idx_crew_assign_status ON crew_assignments(status);
 CREATE INDEX IF NOT EXISTS idx_crew_assign_shift ON crew_assignments(shift_start, shift_end);
-
 -- ============================================================================
 -- 10. EXTEND ADVANCE_ITEMS FOR AVAILABILITY TRACKING
 -- ============================================================================
@@ -377,13 +350,11 @@ ALTER TABLE advance_items ADD COLUMN IF NOT EXISTS buffer_hours_before INTEGER D
 ALTER TABLE advance_items ADD COLUMN IF NOT EXISTS buffer_hours_after INTEGER DEFAULT 0;
 ALTER TABLE advance_items ADD COLUMN IF NOT EXISTS asset_tag_id UUID REFERENCES asset_tags(id) ON DELETE SET NULL;
 ALTER TABLE advance_items ADD COLUMN IF NOT EXISTS conflict_count INTEGER DEFAULT 0;
-
 -- ============================================================================
 -- 11. EXTEND PRODUCTION_ADVANCES FOR CONFLICT TRACKING
 -- ============================================================================
 ALTER TABLE production_advances ADD COLUMN IF NOT EXISTS conflict_count INTEGER DEFAULT 0;
 ALTER TABLE production_advances ADD COLUMN IF NOT EXISTS comment_count INTEGER DEFAULT 0;
-
 -- ============================================================================
 -- 12. TRIGGERS FOR UPDATED_AT
 -- ============================================================================
@@ -391,32 +362,26 @@ DROP TRIGGER IF EXISTS trg_asset_tags_updated_at ON asset_tags;
 CREATE TRIGGER trg_asset_tags_updated_at
     BEFORE UPDATE ON asset_tags
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_comments_updated_at ON comments;
 CREATE TRIGGER trg_comments_updated_at
     BEFORE UPDATE ON comments
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_reminders_updated_at ON reminders;
 CREATE TRIGGER trg_reminders_updated_at
     BEFORE UPDATE ON reminders
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_crew_members_updated_at ON crew_members;
 CREATE TRIGGER trg_crew_members_updated_at
     BEFORE UPDATE ON crew_members
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_crew_availability_updated_at ON crew_availability;
 CREATE TRIGGER trg_crew_availability_updated_at
     BEFORE UPDATE ON crew_availability
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 DROP TRIGGER IF EXISTS trg_crew_assignments_updated_at ON crew_assignments;
 CREATE TRIGGER trg_crew_assignments_updated_at
     BEFORE UPDATE ON crew_assignments
     FOR EACH ROW EXECUTE FUNCTION update_advancing_updated_at();
-
 -- ============================================================================
 -- 13. FUNCTION: CREATE ACTIVITY EVENT
 -- ============================================================================
@@ -451,7 +416,6 @@ BEGIN
     RETURN v_activity_id;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- 14. FUNCTION: DETECT ITEM CONFLICTS
 -- ============================================================================
@@ -512,7 +476,6 @@ BEGIN
     RETURN;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- 15. VIEW: ITEM AVAILABILITY TIMELINE
 -- ============================================================================
@@ -546,7 +509,6 @@ JOIN production_advances pa ON pa.id = ai.production_advance_id
 JOIN events e ON e.id = pa.event_id
 LEFT JOIN advancing_catalog_items aci ON aci.id = ai.catalog_item_id
 WHERE pa.deleted_at IS NULL;
-
 -- ============================================================================
 -- 16. VIEW: CREW SCHEDULE OVERVIEW
 -- ============================================================================

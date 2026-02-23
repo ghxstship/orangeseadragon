@@ -28,7 +28,6 @@ BEGIN
     );
   END LOOP;
 END $$;
-
 -- programs -> projects
 DO $$
 BEGIN
@@ -57,7 +56,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 -- programs child tables
 DO $$
 BEGIN
@@ -84,7 +82,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 DO $$
 BEGIN
   IF to_regclass('public.program_objectives') IS NOT NULL THEN
@@ -110,7 +107,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 DO $$
 BEGIN
   IF to_regclass('public.program_metrics') IS NOT NULL THEN
@@ -136,7 +132,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 -- portfolios -> programs
 DO $$
 BEGIN
@@ -165,7 +160,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 -- forecasts child tables
 DO $$
 BEGIN
@@ -192,7 +186,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 DO $$
 BEGIN
   IF to_regclass('public.forecast_items') IS NOT NULL THEN
@@ -220,7 +213,6 @@ BEGIN
       );
   END IF;
 END $$;
-
 DO $$
 BEGIN
   IF to_regclass('public.forecast_scenarios') IS NOT NULL THEN
@@ -232,7 +224,6 @@ BEGIN
       WITH CHECK (is_organization_member(organization_id));
   END IF;
 END $$;
-
 -- capacity plan items inherit organization boundary from parent capacity plan
 DO $$
 BEGIN

@@ -13,16 +13,13 @@ ALTER TABLE fiscal_periods ADD COLUMN IF NOT EXISTS locked_by UUID;
 ALTER TABLE fiscal_periods ADD COLUMN IF NOT EXISTS notes TEXT;
 ALTER TABLE fiscal_periods ADD COLUMN IF NOT EXISTS created_by UUID;
 ALTER TABLE fiscal_periods ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
-
 ALTER TABLE fiscal_periods ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "fiscal_periods_org_isolation" ON fiscal_periods;
 CREATE POLICY "fiscal_periods_org_isolation" ON fiscal_periods
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_fiscal_periods_org_status ON fiscal_periods(organization_id, status);
-
 -- ============================================================================
 -- 2. REVENUE RECOGNITION / ACCOUNTING PERIOD BOOKING
 -- ============================================================================
@@ -44,18 +41,15 @@ CREATE TABLE IF NOT EXISTS revenue_recognitions (
   created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   deleted_at TIMESTAMPTZ
 );
-
 ALTER TABLE revenue_recognitions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "revenue_recognitions_org_isolation" ON revenue_recognitions;
 CREATE POLICY "revenue_recognitions_org_isolation" ON revenue_recognitions
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_revenue_recognitions_org ON revenue_recognitions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_revenue_recognitions_invoice ON revenue_recognitions(invoice_id);
 CREATE INDEX IF NOT EXISTS idx_revenue_recognitions_period ON revenue_recognitions(fiscal_period_id);
-
 -- ============================================================================
 -- 3. TENTATIVE HOLD MANAGEMENT
 -- ============================================================================
@@ -64,17 +58,14 @@ CREATE INDEX IF NOT EXISTS idx_revenue_recognitions_period ON revenue_recognitio
 ALTER TABLE venue_holds ADD COLUMN IF NOT EXISTS converted_to_booking_id UUID;
 ALTER TABLE venue_holds ADD COLUMN IF NOT EXISTS created_by UUID;
 ALTER TABLE venue_holds ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
-
 ALTER TABLE venue_holds ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "venue_holds_org_isolation" ON venue_holds;
 CREATE POLICY "venue_holds_org_isolation" ON venue_holds
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_venue_holds_venue ON venue_holds(venue_id, hold_date);
 CREATE INDEX IF NOT EXISTS idx_venue_holds_status ON venue_holds(status) WHERE status = 'active';
-
 -- ============================================================================
 -- 4. SPLIT BOOKING SUPPORT
 -- ============================================================================
@@ -93,17 +84,14 @@ CREATE TABLE IF NOT EXISTS booking_splits (
   created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   deleted_at TIMESTAMPTZ
 );
-
 ALTER TABLE booking_splits ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "booking_splits_org_isolation" ON booking_splits;
 CREATE POLICY "booking_splits_org_isolation" ON booking_splits
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_booking_splits_parent ON booking_splits(parent_booking_id);
 CREATE INDEX IF NOT EXISTS idx_booking_splits_project ON booking_splits(project_id);
-
 -- ============================================================================
 -- 5. CREW CONFIRMATION WORKFLOW
 -- ============================================================================
@@ -127,18 +115,15 @@ CREATE TABLE IF NOT EXISTS crew_offers (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ
 );
-
 ALTER TABLE crew_offers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "crew_offers_org_isolation" ON crew_offers;
 CREATE POLICY "crew_offers_org_isolation" ON crew_offers
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_crew_offers_booking ON crew_offers(booking_id);
 CREATE INDEX IF NOT EXISTS idx_crew_offers_user ON crew_offers(user_id, status);
 CREATE INDEX IF NOT EXISTS idx_crew_offers_status ON crew_offers(status) WHERE status = 'pending';
-
 -- ============================================================================
 -- 6. DAY-OF ROSTER GENERATION
 -- ============================================================================
@@ -158,7 +143,6 @@ CREATE TABLE IF NOT EXISTS day_of_rosters (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ
 );
-
 CREATE TABLE IF NOT EXISTS day_of_roster_entries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   roster_id UUID NOT NULL REFERENCES day_of_rosters(id) ON DELETE CASCADE,
@@ -173,14 +157,12 @@ CREATE TABLE IF NOT EXISTS day_of_roster_entries (
   checked_in_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 ALTER TABLE day_of_rosters ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "day_of_rosters_org_isolation" ON day_of_rosters;
 CREATE POLICY "day_of_rosters_org_isolation" ON day_of_rosters
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 ALTER TABLE day_of_roster_entries ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "day_of_roster_entries_via_roster" ON day_of_roster_entries;
 CREATE POLICY "day_of_roster_entries_via_roster" ON day_of_roster_entries
@@ -189,10 +171,8 @@ CREATE POLICY "day_of_roster_entries_via_roster" ON day_of_roster_entries
       SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
     )
   ));
-
 CREATE INDEX IF NOT EXISTS idx_day_of_rosters_event ON day_of_rosters(event_id, roster_date);
 CREATE INDEX IF NOT EXISTS idx_day_of_roster_entries_roster ON day_of_roster_entries(roster_id);
-
 -- ============================================================================
 -- 7. DIGITAL SIGN-OFF / SIGNATURES
 -- ============================================================================
@@ -218,17 +198,14 @@ CREATE TABLE IF NOT EXISTS digital_signatures (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   deleted_at TIMESTAMPTZ
 );
-
 ALTER TABLE digital_signatures ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "digital_signatures_org_isolation" ON digital_signatures;
 CREATE POLICY "digital_signatures_org_isolation" ON digital_signatures
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_digital_signatures_document ON digital_signatures(document_id, document_type);
 CREATE INDEX IF NOT EXISTS idx_digital_signatures_signer ON digital_signatures(signer_id);
-
 -- ============================================================================
 -- 8. WIN/LOSS REASON CODES FOR DEALS
 -- ============================================================================
@@ -240,7 +217,6 @@ ALTER TABLE deals
   ADD COLUMN IF NOT EXISTS win_reason_code TEXT CHECK (win_reason_code IN ('price', 'relationship', 'quality', 'reputation', 'speed', 'scope', 'referral', 'other')),
   ADD COLUMN IF NOT EXISTS competitor_name TEXT,
   ADD COLUMN IF NOT EXISTS competitor_notes TEXT;
-
 -- ============================================================================
 -- 9. OVERDUE INVOICE REMINDER SEQUENCES
 -- ============================================================================
@@ -256,7 +232,6 @@ CREATE TABLE IF NOT EXISTS invoice_reminder_sequences (
   created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   deleted_at TIMESTAMPTZ
 );
-
 CREATE TABLE IF NOT EXISTS invoice_reminder_steps (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   sequence_id UUID NOT NULL REFERENCES invoice_reminder_sequences(id) ON DELETE CASCADE,
@@ -268,7 +243,6 @@ CREATE TABLE IF NOT EXISTS invoice_reminder_steps (
   cc_account_manager BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 CREATE TABLE IF NOT EXISTS invoice_reminder_log (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE RESTRICT,
@@ -280,14 +254,12 @@ CREATE TABLE IF NOT EXISTS invoice_reminder_log (
   status TEXT NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'delivered', 'opened', 'bounced', 'failed')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 ALTER TABLE invoice_reminder_sequences ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "invoice_reminder_sequences_org" ON invoice_reminder_sequences;
 CREATE POLICY "invoice_reminder_sequences_org" ON invoice_reminder_sequences
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 ALTER TABLE invoice_reminder_steps ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "invoice_reminder_steps_via_seq" ON invoice_reminder_steps;
 CREATE POLICY "invoice_reminder_steps_via_seq" ON invoice_reminder_steps
@@ -296,14 +268,12 @@ CREATE POLICY "invoice_reminder_steps_via_seq" ON invoice_reminder_steps
       SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
     )
   ));
-
 ALTER TABLE invoice_reminder_log ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "invoice_reminder_log_org" ON invoice_reminder_log;
 CREATE POLICY "invoice_reminder_log_org" ON invoice_reminder_log
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 -- ============================================================================
 -- 10. REPORT FORMULA FIELDS
 -- ============================================================================
@@ -323,14 +293,12 @@ CREATE TABLE IF NOT EXISTS report_formula_fields (
   created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   deleted_at TIMESTAMPTZ
 );
-
 ALTER TABLE report_formula_fields ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "report_formula_fields_org" ON report_formula_fields;
 CREATE POLICY "report_formula_fields_org" ON report_formula_fields
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 -- ============================================================================
 -- 11. AUTOMATED REPORT DELIVERY (PULSE)
 -- ============================================================================
@@ -340,14 +308,12 @@ ALTER TABLE report_schedules ADD COLUMN IF NOT EXISTS organization_id UUID;
 ALTER TABLE report_schedules ADD COLUMN IF NOT EXISTS cron_expression TEXT;
 ALTER TABLE report_schedules ADD COLUMN IF NOT EXISTS last_run_status TEXT CHECK (last_run_status IN ('success', 'failed', 'skipped'));
 ALTER TABLE report_schedules ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
-
 ALTER TABLE report_schedules ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "report_schedules_org" ON report_schedules;
 CREATE POLICY "report_schedules_org" ON report_schedules
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 -- ============================================================================
 -- 12. AUTOMATION ERROR HANDLING / RETRY QUEUE
 -- ============================================================================
@@ -370,17 +336,14 @@ CREATE TABLE IF NOT EXISTS automation_run_log (
   next_retry_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-
 ALTER TABLE automation_run_log ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "automation_run_log_org" ON automation_run_log;
 CREATE POLICY "automation_run_log_org" ON automation_run_log
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 CREATE INDEX IF NOT EXISTS idx_automation_run_log_status ON automation_run_log(status) WHERE status IN ('failed', 'retrying');
 CREATE INDEX IF NOT EXISTS idx_automation_run_log_retry ON automation_run_log(next_retry_at) WHERE status = 'retrying';
-
 -- ============================================================================
 -- 13. CALENDAR SYNC TOKENS
 -- ============================================================================
@@ -392,12 +355,10 @@ ALTER TABLE calendar_sync_connections ADD COLUMN IF NOT EXISTS sync_token TEXT;
 ALTER TABLE calendar_sync_connections ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'active' CHECK (status IN ('active', 'paused', 'error', 'disconnected'));
 ALTER TABLE calendar_sync_connections ADD COLUMN IF NOT EXISTS error_message TEXT;
 ALTER TABLE calendar_sync_connections ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
-
 ALTER TABLE calendar_sync_connections ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "calendar_sync_own" ON calendar_sync_connections;
 CREATE POLICY "calendar_sync_own" ON calendar_sync_connections
   FOR ALL USING (user_id = auth.uid());
-
 -- ============================================================================
 -- 14. ACCOUNTING INTEGRATION SYNC LOG
 -- ============================================================================
@@ -419,14 +380,12 @@ CREATE TABLE IF NOT EXISTS accounting_sync_mappings (
   deleted_at TIMESTAMPTZ,
   UNIQUE(organization_id, provider, internal_entity_type, internal_entity_id)
 );
-
 ALTER TABLE accounting_sync_mappings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "accounting_sync_org" ON accounting_sync_mappings;
 CREATE POLICY "accounting_sync_org" ON accounting_sync_mappings
   FOR ALL USING (organization_id IN (
     SELECT organization_id FROM organization_members WHERE user_id = auth.uid() AND status = 'active'
   ));
-
 -- ============================================================================
 -- 15. EMERGENCY CONTACT ACCESS CONTROL
 -- ============================================================================
@@ -434,7 +393,6 @@ CREATE POLICY "accounting_sync_org" ON accounting_sync_mappings
 ALTER TABLE employee_profiles
   ADD COLUMN IF NOT EXISTS emergency_contact_visibility TEXT DEFAULT 'restricted'
     CHECK (emergency_contact_visibility IN ('restricted', 'managers_only', 'hr_only', 'all'));
-
 -- ============================================================================
 -- 16. SESSION INVALIDATION ON PERMISSION CHANGE
 -- ============================================================================
@@ -446,9 +404,7 @@ CREATE TABLE IF NOT EXISTS session_invalidations (
   invalidated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   invalidated_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
 );
-
 CREATE INDEX IF NOT EXISTS idx_session_invalidations_user ON session_invalidations(user_id, invalidated_at DESC);
-
 -- ============================================================================
 -- 17. PROJECT DUPLICATION TRACKING
 -- ============================================================================
@@ -456,7 +412,6 @@ CREATE INDEX IF NOT EXISTS idx_session_invalidations_user ON session_invalidatio
 ALTER TABLE projects
   ADD COLUMN IF NOT EXISTS duplicated_from_id UUID REFERENCES projects(id) ON DELETE SET NULL,
   ADD COLUMN IF NOT EXISTS duplicated_at TIMESTAMPTZ;
-
 -- ============================================================================
 -- 18. AUTO-TRIGGER: PROJECT COMPLETION → SETTLEMENT
 -- ============================================================================
@@ -475,14 +430,12 @@ BEGIN
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
-
 DROP TRIGGER IF EXISTS trg_project_completion_settlement ON projects;
 CREATE TRIGGER trg_project_completion_settlement
   AFTER UPDATE OF status ON projects
   FOR EACH ROW
   WHEN (NEW.status = 'completed')
   EXECUTE FUNCTION trg_project_completion_settlement();
-
 -- ============================================================================
 -- DONE
--- ============================================================================
+-- ============================================================================;

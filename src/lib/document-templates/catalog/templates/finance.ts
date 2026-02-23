@@ -1,0 +1,276 @@
+import type { DocumentTemplateDefinition } from '../template-registry';
+
+const defaultLayout = {
+  pageSize: 'letter' as const,
+  orientation: 'portrait' as const,
+  margins: { top: 72, right: 72, bottom: 72, left: 72 },
+  header: true,
+  footer: true,
+  pageNumbers: true,
+};
+
+const noApproval = { required: false, approverRoles: [], requiredApprovals: 0 };
+const finApproval = { required: true, approverRoles: ['finance_manager', 'admin'], requiredApprovals: 1 };
+
+function s(key: string, label: string, required = true, lockable = true) {
+  return { key, label, required, lockable, contentType: 'richtext' as const, defaultContent: `<p>[${label} content]</p>` };
+}
+
+function v(key: string, label: string, type: 'text' | 'date' | 'number' | 'currency' | 'entity_ref' = 'text', required = true) {
+  return { key, label, type, required, lockable: false };
+}
+
+export const financeTemplates: DocumentTemplateDefinition[] = [
+  {
+    id: 'invoice-document', catalogNumber: 25, slug: 'finance/invoice',
+    name: 'Invoice', description: 'Standard invoice for billing clients.',
+    department: 'finance', team: 'Accounts Receivable', category: 'invoice_doc',
+    tags: ['invoice', 'billing', 'accounts-receivable'], icon: 'FileText',
+    outputFormats: ['pdf', 'email'], readinessStatus: 'ready',
+    entityBindings: ['invoice'],
+    contentSchema: {
+      sections: [s('header', 'Invoice Header'), s('billing_details', 'Billing Details'), s('line_items', 'Line Items'), s('totals', 'Totals & Tax'), s('payment_terms', 'Payment Terms'), s('notes', 'Notes', false)],
+      variables: [v('invoice_number', 'Invoice Number'), v('invoice_date', 'Invoice Date', 'date'), v('due_date', 'Due Date', 'date'), v('client_name', 'Client Name'), v('client_address', 'Client Address'), v('subtotal', 'Subtotal', 'currency'), v('tax_amount', 'Tax Amount', 'currency'), v('total', 'Total', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'credit-note', catalogNumber: 26, slug: 'finance/credit-note',
+    name: 'Credit Note', description: 'Credit note for refunds or billing adjustments.',
+    department: 'finance', team: 'Accounts Receivable', category: 'invoice_doc',
+    tags: ['credit-note', 'refund', 'adjustment'], icon: 'FileOutput',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['credit_note'],
+    contentSchema: {
+      sections: [s('header', 'Credit Note Header'), s('reference', 'Original Invoice Reference'), s('line_items', 'Credit Items'), s('totals', 'Credit Total'), s('reason', 'Reason for Credit')],
+      variables: [v('credit_note_number', 'Credit Note #'), v('issue_date', 'Issue Date', 'date'), v('original_invoice', 'Original Invoice #'), v('client_name', 'Client Name'), v('credit_amount', 'Credit Amount', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'quote-estimate', catalogNumber: 27, slug: 'finance/quote',
+    name: 'Quote / Estimate', description: 'Price quotation or cost estimate for prospective work.',
+    department: 'finance', team: 'Sales', category: 'proposal',
+    tags: ['quote', 'estimate', 'pricing'], icon: 'FileSignature',
+    outputFormats: ['pdf', 'email'], readinessStatus: 'ready',
+    entityBindings: ['quote'],
+    contentSchema: {
+      sections: [s('header', 'Quote Header'), s('scope', 'Scope of Work'), s('line_items', 'Line Items'), s('totals', 'Pricing Summary'), s('terms', 'Terms & Conditions'), s('validity', 'Quote Validity')],
+      variables: [v('quote_number', 'Quote #'), v('quote_date', 'Quote Date', 'date'), v('valid_until', 'Valid Until', 'date'), v('client_name', 'Client Name'), v('total', 'Total', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'purchase-order', catalogNumber: 28, slug: 'finance/purchase-order',
+    name: 'Purchase Order', description: 'Formal purchase order for goods or services.',
+    department: 'finance', team: 'Accounts Payable', category: 'form',
+    tags: ['purchase-order', 'procurement', 'po'], icon: 'ShoppingCart',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['purchase_order'],
+    contentSchema: {
+      sections: [s('header', 'PO Header'), s('vendor_info', 'Vendor Information'), s('line_items', 'Order Items'), s('totals', 'Order Total'), s('delivery', 'Delivery Instructions'), s('terms', 'Terms & Conditions')],
+      variables: [v('po_number', 'PO Number'), v('po_date', 'PO Date', 'date'), v('vendor_name', 'Vendor Name'), v('delivery_date', 'Delivery Date', 'date'), v('total', 'Total', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'expense-report', catalogNumber: 29, slug: 'finance/expense-report',
+    name: 'Expense Report', description: 'Employee expense report with receipts and categorization.',
+    department: 'finance', team: 'Expense Mgmt', category: 'report',
+    tags: ['expense', 'report', 'reimbursement'], icon: 'Wallet',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['expense'],
+    contentSchema: {
+      sections: [s('header', 'Expense Report Header'), s('expenses', 'Expense Items'), s('totals', 'Total Summary'), s('receipts', 'Receipt Attachments'), s('approval', 'Approval')],
+      variables: [v('employee_name', 'Employee Name'), v('report_period', 'Report Period'), v('department', 'Department'), v('total_amount', 'Total Amount', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'budget-summary', catalogNumber: 30, slug: 'finance/budget-summary',
+    name: 'Budget Summary', description: 'Budget overview with allocations, actuals, and variances.',
+    department: 'finance', team: 'Budget Mgmt', category: 'report',
+    tags: ['budget', 'summary', 'variance'], icon: 'PieChart',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['budget'],
+    contentSchema: {
+      sections: [s('header', 'Budget Summary Header'), s('allocations', 'Budget Allocations'), s('actuals', 'Actual Spend'), s('variance', 'Variance Analysis'), s('forecast', 'Forecast')],
+      variables: [v('budget_name', 'Budget Name'), v('period', 'Budget Period'), v('total_budget', 'Total Budget', 'currency'), v('total_spent', 'Total Spent', 'currency'), v('variance', 'Variance', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 3, industryRelevance: ['all'],
+  },
+  {
+    id: 'profit-loss-statement', catalogNumber: 31, slug: 'finance/profit-loss',
+    name: 'Profit & Loss Statement', description: 'Project or period P&L with revenue, costs, and net income.',
+    department: 'finance', team: 'Financial Reporting', category: 'statement',
+    tags: ['p&l', 'profit', 'loss', 'financial'], icon: 'TrendingUp',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['project'],
+    contentSchema: {
+      sections: [s('header', 'P&L Header'), s('revenue', 'Revenue'), s('cost_of_goods', 'Cost of Goods/Services'), s('gross_profit', 'Gross Profit'), s('operating_expenses', 'Operating Expenses'), s('net_income', 'Net Income')],
+      variables: [v('entity_name', 'Project / Period Name'), v('period_start', 'Period Start', 'date'), v('period_end', 'Period End', 'date'), v('total_revenue', 'Total Revenue', 'currency'), v('total_expenses', 'Total Expenses', 'currency'), v('net_income', 'Net Income', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'cash-flow-forecast', catalogNumber: 32, slug: 'finance/cash-flow-forecast',
+    name: 'Cash Flow Forecast', description: 'Projected cash inflows and outflows over a period.',
+    department: 'finance', team: 'Financial Planning', category: 'report',
+    tags: ['cash-flow', 'forecast', 'projection'], icon: 'ArrowRightLeft',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: [],
+    contentSchema: {
+      sections: [s('header', 'Forecast Header'), s('inflows', 'Cash Inflows'), s('outflows', 'Cash Outflows'), s('net_position', 'Net Cash Position'), s('assumptions', 'Key Assumptions')],
+      variables: [v('forecast_period', 'Forecast Period'), v('opening_balance', 'Opening Balance', 'currency'), v('projected_inflows', 'Projected Inflows', 'currency'), v('projected_outflows', 'Projected Outflows', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'payment-receipt', catalogNumber: 33, slug: 'finance/payment-receipt',
+    name: 'Payment Receipt', description: 'Confirmation of payment received.',
+    department: 'finance', team: 'Accounts Receivable', category: 'receipt',
+    tags: ['receipt', 'payment', 'confirmation'], icon: 'CheckCircle',
+    outputFormats: ['pdf', 'email'], readinessStatus: 'ready',
+    entityBindings: ['payment'],
+    contentSchema: {
+      sections: [s('header', 'Receipt Header'), s('payment_details', 'Payment Details'), s('invoice_reference', 'Invoice Reference')],
+      variables: [v('receipt_number', 'Receipt #'), v('payment_date', 'Payment Date', 'date'), v('client_name', 'Client Name'), v('amount', 'Amount Received', 'currency'), v('payment_method', 'Payment Method')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'statement-of-account', catalogNumber: 34, slug: 'finance/statement-of-account',
+    name: 'Statement of Account', description: 'Summary of all transactions and outstanding balance for a client.',
+    department: 'finance', team: 'Accounts Receivable', category: 'statement',
+    tags: ['statement', 'account', 'balance'], icon: 'FileSpreadsheet',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['company'],
+    contentSchema: {
+      sections: [s('header', 'Statement Header'), s('transactions', 'Transaction History'), s('aging', 'Aging Summary'), s('balance', 'Outstanding Balance')],
+      variables: [v('client_name', 'Client Name'), v('statement_date', 'Statement Date', 'date'), v('period_start', 'Period Start', 'date'), v('period_end', 'Period End', 'date'), v('outstanding_balance', 'Outstanding Balance', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'payment-reminder', catalogNumber: 35, slug: 'finance/payment-reminder',
+    name: 'Payment Reminder', description: 'Overdue payment reminder letter.',
+    department: 'finance', team: 'Collections', category: 'letter',
+    tags: ['reminder', 'overdue', 'collections'], icon: 'Bell',
+    outputFormats: ['pdf', 'email'], readinessStatus: 'ready',
+    entityBindings: ['invoice'],
+    contentSchema: {
+      sections: [s('header', 'Letter Header'), s('body', 'Reminder Body'), s('invoice_details', 'Invoice Details'), s('payment_instructions', 'Payment Instructions')],
+      variables: [v('client_name', 'Client Name'), v('invoice_number', 'Invoice #'), v('invoice_date', 'Invoice Date', 'date'), v('due_date', 'Due Date', 'date'), v('amount_due', 'Amount Due', 'currency'), v('days_overdue', 'Days Overdue', 'number')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'tax-invoice', catalogNumber: 36, slug: 'finance/tax-invoice',
+    name: 'Tax Invoice', description: 'Tax-compliant invoice with GST/VAT breakdown.',
+    department: 'finance', team: 'Tax & Compliance', category: 'invoice_doc',
+    tags: ['tax', 'invoice', 'gst', 'vat'], icon: 'Receipt',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['invoice'],
+    contentSchema: {
+      sections: [s('header', 'Tax Invoice Header'), s('billing', 'Billing Details'), s('line_items', 'Line Items'), s('tax_breakdown', 'Tax Breakdown'), s('totals', 'Totals'), s('tax_info', 'Tax Registration Info')],
+      variables: [v('invoice_number', 'Invoice #'), v('invoice_date', 'Date', 'date'), v('client_name', 'Client'), v('tax_id', 'Tax ID / ABN / VAT #'), v('subtotal', 'Subtotal', 'currency'), v('tax_rate', 'Tax Rate'), v('tax_amount', 'Tax Amount', 'currency'), v('total', 'Total', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['all'], complianceRelevance: ['tax'],
+  },
+  {
+    id: 'pro-forma-invoice', catalogNumber: 37, slug: 'finance/pro-forma-invoice',
+    name: 'Pro Forma Invoice', description: 'Preliminary invoice issued before work is completed.',
+    department: 'finance', team: 'Sales', category: 'invoice_doc',
+    tags: ['pro-forma', 'preliminary', 'invoice'], icon: 'FileClock',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['quote', 'deal'],
+    contentSchema: {
+      sections: [s('header', 'Pro Forma Header'), s('scope', 'Scope of Work'), s('line_items', 'Estimated Items'), s('totals', 'Estimated Total'), s('terms', 'Terms')],
+      variables: [v('proforma_number', 'Pro Forma #'), v('issue_date', 'Issue Date', 'date'), v('client_name', 'Client'), v('total', 'Estimated Total', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: noApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'debit-note', catalogNumber: 38, slug: 'finance/debit-note',
+    name: 'Debit Note', description: 'Debit note for additional charges or corrections.',
+    department: 'finance', team: 'Accounts Payable', category: 'invoice_doc',
+    tags: ['debit-note', 'correction', 'charge'], icon: 'FileInput',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: [],
+    contentSchema: {
+      sections: [s('header', 'Debit Note Header'), s('reference', 'Reference Details'), s('items', 'Debit Items'), s('total', 'Total'), s('reason', 'Reason')],
+      variables: [v('debit_note_number', 'Debit Note #'), v('issue_date', 'Issue Date', 'date'), v('vendor_name', 'Vendor'), v('amount', 'Amount', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'petty-cash-voucher', catalogNumber: 39, slug: 'finance/petty-cash-voucher',
+    name: 'Petty Cash Voucher', description: 'Petty cash disbursement and reimbursement form.',
+    department: 'finance', team: 'Expense Mgmt', category: 'receipt',
+    tags: ['petty-cash', 'voucher', 'reimbursement'], icon: 'Banknote',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['expense'],
+    contentSchema: {
+      sections: [s('header', 'Voucher Header'), s('details', 'Expense Details'), s('approval', 'Approval Signatures')],
+      variables: [v('voucher_number', 'Voucher #'), v('date', 'Date', 'date'), v('requested_by', 'Requested By'), v('amount', 'Amount', 'currency'), v('purpose', 'Purpose')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['all'],
+  },
+  {
+    id: 'bank-reconciliation-report', catalogNumber: 40, slug: 'finance/bank-reconciliation',
+    name: 'Bank Reconciliation Report', description: 'Bank statement reconciliation with book balance.',
+    department: 'finance', team: 'Treasury', category: 'report',
+    tags: ['bank', 'reconciliation', 'treasury'], icon: 'Building2',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: [],
+    contentSchema: {
+      sections: [s('header', 'Reconciliation Header'), s('bank_balance', 'Bank Balance'), s('book_balance', 'Book Balance'), s('adjustments', 'Reconciling Items'), s('summary', 'Summary')],
+      variables: [v('account_name', 'Account Name'), v('period_end', 'Period End Date', 'date'), v('bank_balance', 'Bank Balance', 'currency'), v('book_balance', 'Book Balance', 'currency')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'payroll-summary', catalogNumber: 41, slug: 'finance/payroll-summary',
+    name: 'Payroll Summary', description: 'Payroll run summary with earnings, deductions, and net pay.',
+    department: 'finance', team: 'Payroll', category: 'report',
+    tags: ['payroll', 'summary', 'wages'], icon: 'Users',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: ['payroll_run'],
+    contentSchema: {
+      sections: [s('header', 'Payroll Header'), s('earnings', 'Earnings Summary'), s('deductions', 'Deductions'), s('employer_costs', 'Employer Costs'), s('net_pay', 'Net Pay Summary')],
+      variables: [v('pay_period', 'Pay Period'), v('pay_date', 'Pay Date', 'date'), v('total_gross', 'Total Gross', 'currency'), v('total_deductions', 'Total Deductions', 'currency'), v('total_net', 'Total Net Pay', 'currency'), v('employee_count', 'Employee Count', 'number')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 2, industryRelevance: ['all'],
+  },
+  {
+    id: 'per-diem-authorization', catalogNumber: 42, slug: 'finance/per-diem-authorization',
+    name: 'Per Diem Authorization', description: 'Per diem allowance authorization for travel.',
+    department: 'finance', team: 'Travel & Expense', category: 'form',
+    tags: ['per-diem', 'travel', 'authorization'], icon: 'Plane',
+    outputFormats: ['pdf'], readinessStatus: 'ready',
+    entityBindings: [],
+    contentSchema: {
+      sections: [s('header', 'Authorization Header'), s('travel_details', 'Travel Details'), s('per_diem_rates', 'Per Diem Rates'), s('total', 'Total Authorization'), s('approval', 'Approval')],
+      variables: [v('employee_name', 'Employee Name'), v('destination', 'Destination'), v('departure_date', 'Departure Date', 'date'), v('return_date', 'Return Date', 'date'), v('daily_rate', 'Daily Rate', 'currency'), v('total_days', 'Total Days', 'number')],
+      layout: defaultLayout,
+    },
+    approvalConfig: finApproval, estimatedPages: 1, industryRelevance: ['live_events', 'corporate'],
+  },
+];

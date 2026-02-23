@@ -16,19 +16,16 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Production health indicators
 DO $$ BEGIN
     CREATE TYPE production_health AS ENUM ('on_track', 'at_risk', 'critical', 'blocked');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Production types
 DO $$ BEGIN
     CREATE TYPE production_type AS ENUM ('stage', 'scenic', 'touring', 'installation', 'activation', 'hybrid');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Shipment statuses
 DO $$ BEGIN
     CREATE TYPE shipment_status AS ENUM (
@@ -37,19 +34,16 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Shipment direction
 DO $$ BEGIN
     CREATE TYPE shipment_direction AS ENUM ('outbound', 'inbound', 'transfer');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Work order types
 DO $$ BEGIN
     CREATE TYPE work_order_type AS ENUM ('install', 'strike', 'maintenance', 'repair', 'inspection');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Work order statuses
 DO $$ BEGIN
     CREATE TYPE work_order_status AS ENUM (
@@ -58,7 +52,6 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Permit statuses
 DO $$ BEGIN
     CREATE TYPE permit_status AS ENUM (
@@ -67,7 +60,6 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Permit types
 DO $$ BEGIN
     CREATE TYPE permit_type AS ENUM (
@@ -76,13 +68,11 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Availability statuses
 DO $$ BEGIN
     CREATE TYPE availability_status AS ENUM ('available', 'unavailable', 'tentative', 'preferred', 'blackout');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Travel request statuses
 DO $$ BEGIN
     CREATE TYPE travel_status AS ENUM (
@@ -91,7 +81,6 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Recruitment pipeline statuses
 DO $$ BEGIN
     CREATE TYPE candidate_status AS ENUM (
@@ -100,25 +89,21 @@ DO $$ BEGIN
     );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Punch item statuses
 DO $$ BEGIN
     CREATE TYPE punch_item_status AS ENUM ('open', 'in_progress', 'pending_review', 'resolved', 'deferred');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Inspection types
 DO $$ BEGIN
     CREATE TYPE inspection_type AS ENUM ('qc', 'safety', 'client_walkthrough', 'final_signoff', 'regulatory');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- Inspection statuses
 DO $$ BEGIN
     CREATE TYPE inspection_status AS ENUM ('scheduled', 'in_progress', 'passed', 'failed', 'conditional', 'cancelled');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
-
 -- ============================================================================
 -- PROJECTS DOMAIN - PRODUCTIONS (SSOT)
 -- ============================================================================
@@ -150,12 +135,10 @@ CREATE TABLE IF NOT EXISTS productions (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, production_code)
 );
-
 CREATE INDEX IF NOT EXISTS idx_productions_org ON productions(organization_id);
 CREATE INDEX IF NOT EXISTS idx_productions_status ON productions(status);
 CREATE INDEX IF NOT EXISTS idx_productions_client ON productions(client_id);
 CREATE INDEX IF NOT EXISTS idx_productions_dates ON productions(event_start, event_end);
-
 -- ============================================================================
 -- PROJECTS DOMAIN - ACTIVATIONS (SSOT)
 -- ============================================================================
@@ -183,10 +166,8 @@ CREATE TABLE IF NOT EXISTS activations (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, activation_code)
 );
-
 CREATE INDEX IF NOT EXISTS idx_activations_org ON activations(organization_id);
 CREATE INDEX IF NOT EXISTS idx_activations_status ON activations(status);
-
 -- ============================================================================
 -- PROJECTS DOMAIN - COMPLIANCE DOCUMENTS
 -- ============================================================================
@@ -219,11 +200,9 @@ CREATE TABLE IF NOT EXISTS permits (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, permit_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_permits_org ON permits(organization_id);
 CREATE INDEX IF NOT EXISTS idx_permits_production ON permits(production_id);
 CREATE INDEX IF NOT EXISTS idx_permits_status ON permits(status);
-
 -- Certificates of Insurance
 CREATE TABLE IF NOT EXISTS certificates_of_insurance (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -249,10 +228,8 @@ CREATE TABLE IF NOT EXISTS certificates_of_insurance (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, certificate_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_coi_org ON certificates_of_insurance(organization_id);
 CREATE INDEX IF NOT EXISTS idx_coi_production ON certificates_of_insurance(production_id);
-
 -- Safety Plans
 CREATE TABLE IF NOT EXISTS safety_plans (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -279,6 +256,5 @@ CREATE TABLE IF NOT EXISTS safety_plans (
     created_by UUID REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE(organization_id, plan_number)
 );
-
 CREATE INDEX IF NOT EXISTS idx_safety_plans_org ON safety_plans(organization_id);
 CREATE INDEX IF NOT EXISTS idx_safety_plans_production ON safety_plans(production_id);

@@ -18,7 +18,6 @@ BEGIN
             CHECK (rate_card_type IN ('workforce', 'service', 'rental', 'custom'));
     END IF;
 END $$;
-
 -- Add is_active if not exists (00034 has it, 00004 doesn't)
 DO $$
 BEGIN
@@ -29,7 +28,6 @@ BEGIN
         ALTER TABLE rate_cards ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
     END IF;
 END $$;
-
 -- Rename end_date to expiration_date for consistency (if end_date exists)
 DO $$
 BEGIN
@@ -43,7 +41,6 @@ BEGIN
         ALTER TABLE rate_cards RENAME COLUMN end_date TO expiration_date;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 2: Consolidate rate_card_items with polymorphic references
 -- ============================================================================
@@ -58,7 +55,6 @@ BEGIN
         ALTER TABLE rate_card_items ADD COLUMN IF NOT EXISTS service_id UUID REFERENCES services(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add item_code for service rate cards
 DO $$
 BEGIN
@@ -69,7 +65,6 @@ BEGIN
         ALTER TABLE rate_card_items ADD COLUMN IF NOT EXISTS item_code VARCHAR(50);
     END IF;
 END $$;
-
 -- Add description for service rate cards
 DO $$
 BEGIN
@@ -80,7 +75,6 @@ BEGIN
         ALTER TABLE rate_card_items ADD COLUMN IF NOT EXISTS description VARCHAR(255);
     END IF;
 END $$;
-
 -- Add unit_price (maps to regular_rate for workforce, unit_price for service)
 DO $$
 BEGIN
@@ -93,7 +87,6 @@ BEGIN
         UPDATE rate_card_items SET unit_price = regular_rate WHERE unit_price IS NULL AND regular_rate IS NOT NULL;
     END IF;
 END $$;
-
 -- Add unit for service rate cards
 DO $$
 BEGIN
@@ -104,7 +97,6 @@ BEGIN
         ALTER TABLE rate_card_items ADD COLUMN IF NOT EXISTS unit VARCHAR(50);
     END IF;
 END $$;
-
 -- Add minimum_quantity for service rate cards
 DO $$
 BEGIN
@@ -115,10 +107,8 @@ BEGIN
         ALTER TABLE rate_card_items ADD COLUMN IF NOT EXISTS minimum_quantity INTEGER DEFAULT 1;
     END IF;
 END $$;
-
 -- Create index on service_id
 CREATE INDEX IF NOT EXISTS idx_rate_card_items_service ON rate_card_items(service_id);
-
 -- ============================================================================
 -- STEP 3: Create unified view for rate cards with type
 -- ============================================================================
@@ -140,7 +130,6 @@ SELECT
 FROM rate_cards rc
 LEFT JOIN rate_card_items rci ON rci.rate_card_id = rc.id
 GROUP BY rc.id;
-
 -- ============================================================================
 -- STEP 4: Create view for workforce rate card items
 -- ============================================================================
@@ -166,7 +155,6 @@ JOIN rate_cards rc ON rc.id = rci.rate_card_id
 LEFT JOIN positions p ON p.id = rci.position_id
 LEFT JOIN skills s ON s.id = rci.skill_id
 WHERE rc.rate_card_type = 'workforce';
-
 -- ============================================================================
 -- STEP 5: Create view for service rate card items
 -- ============================================================================

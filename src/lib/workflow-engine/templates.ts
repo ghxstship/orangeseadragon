@@ -7,6 +7,7 @@ import type { WorkflowTemplate } from "./types";
 
 // Lazy-loaded template modules — loaded on first access to avoid 340KB static bundle cost
 const lazyTemplateModules = {
+  pluginCatalog: () => import("@/lib/workflows/catalog/plugin-templates").then(m => m.pluginCatalogTemplates),
   salesCrm: () => import("./templates-sales-crm").then(m => m.salesCrmTemplates),
   marketing: () => import("./templates-marketing").then(m => m.marketingTemplates),
   financeExtended: () => import("./templates-finance").then(m => m.financeExtendedTemplates),

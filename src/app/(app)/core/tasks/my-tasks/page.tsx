@@ -20,6 +20,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { getStatusDisplayMap } from "@/lib/schema-engine";
+import { taskSchema } from "@/lib/schemas";
 import {
   CheckSquare,
   Clock,
@@ -84,19 +86,39 @@ const groupLabels: Record<string, string> = {
 
 const groupOrder = ["overdue", "today", "tomorrow", "this_week", "next_week", "later"];
 
-const priorityColors: Record<string, string> = {
-  urgent: "text-destructive",
-  high: "text-semantic-warning",
-  medium: "text-primary",
-  low: "text-muted-foreground",
+// Schema-derived display configs (SSOT — see task.ts schema options)
+const statusDisplayMap = getStatusDisplayMap(taskSchema, 'status');
+const priorityDisplayMap = getStatusDisplayMap(taskSchema, 'priority');
+
+const statusColorMap: Record<string, string> = {
+  gray: 'text-muted-foreground',
+  blue: 'text-primary',
+  yellow: 'text-semantic-warning',
+  green: 'text-semantic-success',
+  red: 'text-destructive',
 };
 
-const statusConfig: Record<string, { icon: React.ReactNode; label: string; color: string }> = {
-  todo: { icon: <Circle className="h-4 w-4" />, label: "To Do", color: "text-muted-foreground" },
-  in_progress: { icon: <Timer className="h-4 w-4" />, label: "In Progress", color: "text-primary" },
-  in_review: { icon: <Clock className="h-4 w-4" />, label: "In Review", color: "text-semantic-warning" },
-  done: { icon: <CheckSquare className="h-4 w-4" />, label: "Done", color: "text-semantic-success" },
+const statusIconMap: Record<string, React.ReactNode> = {
+  Circle: <Circle className="h-4 w-4" />,
+  Timer: <Timer className="h-4 w-4" />,
+  Clock: <Clock className="h-4 w-4" />,
+  CheckSquare: <CheckSquare className="h-4 w-4" />,
 };
+
+function getStatusConfig(status: string): { icon: React.ReactNode; label: string; color: string } {
+  const cfg = statusDisplayMap[status];
+  if (!cfg) return { icon: <Circle className="h-4 w-4" />, label: status, color: 'text-muted-foreground' };
+  return {
+    icon: cfg.icon ? (statusIconMap[cfg.icon] ?? <Circle className="h-4 w-4" />) : <Circle className="h-4 w-4" />,
+    label: cfg.label,
+    color: statusColorMap[cfg.color] ?? 'text-muted-foreground',
+  };
+}
+
+function getPriorityColor(priority: string): string {
+  const cfg = priorityDisplayMap[priority];
+  return cfg ? (statusColorMap[cfg.color] ?? 'text-muted-foreground') : 'text-muted-foreground';
+}
 
 export default function MyTasksPage() {
   const router = useRouter();
@@ -408,13 +430,13 @@ export default function MyTasksPage() {
                             </div>
                             <div className="flex items-center gap-2 flex-wrap">
                               {task.priority && task.priority !== "medium" && (
-                                <Badge variant="outline" className={cn("text-[9px] h-4 px-1 border-none font-bold uppercase", priorityColors[task.priority])}>
+                                <Badge variant="outline" className={cn("text-[9px] h-4 px-1 border-none font-bold uppercase", getPriorityColor(task.priority))}>
                                   {task.priority}
                                 </Badge>
                               )}
-                              {task.status && statusConfig[task.status] && (
-                                <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 gap-0.5", statusConfig[task.status]?.color)}>
-                                  {statusConfig[task.status]?.label}
+                              {task.status && (
+                                <Badge variant="outline" className={cn("text-[9px] h-4 px-1.5 gap-0.5", getStatusConfig(task.status).color)}>
+                                  {getStatusConfig(task.status).label}
                                 </Badge>
                               )}
                               {task.due_date && (
@@ -462,7 +484,7 @@ function TaskRow({
   onClick: () => void;
   onLogTime: () => void;
 }) {
-  const config = statusConfig[task.status] || statusConfig.todo;
+  const config = getStatusConfig(task.status);
 
   return (
     <Card className={cn(
@@ -489,7 +511,7 @@ function TaskRow({
             {task.priority && task.priority !== "medium" && (
               <Badge
                 variant="outline"
-                className={cn("text-[9px] h-4 px-1 border-none font-bold uppercase", priorityColors[task.priority])}
+                className={cn("text-[9px] h-4 px-1 border-none font-bold uppercase", getPriorityColor(task.priority))}
               >
                 {task.priority}
               </Badge>

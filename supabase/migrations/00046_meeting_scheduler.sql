@@ -52,11 +52,9 @@ CREATE TABLE IF NOT EXISTS meeting_types (
     
     UNIQUE(owner_id, slug)
 );
-
 CREATE INDEX IF NOT EXISTS idx_meeting_types_organization ON meeting_types(organization_id);
 CREATE INDEX IF NOT EXISTS idx_meeting_types_owner ON meeting_types(owner_id);
 CREATE INDEX IF NOT EXISTS idx_meeting_types_active ON meeting_types(is_active) WHERE is_active = TRUE;
-
 -- ============================================================================
 -- MEETING BOOKINGS (Scheduled meetings)
 -- ============================================================================
@@ -112,7 +110,6 @@ CREATE TABLE IF NOT EXISTS meeting_bookings (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_meeting_bookings_organization ON meeting_bookings(organization_id);
 CREATE INDEX IF NOT EXISTS idx_meeting_bookings_type ON meeting_bookings(meeting_type_id);
 CREATE INDEX IF NOT EXISTS idx_meeting_bookings_host ON meeting_bookings(host_id);
@@ -122,7 +119,6 @@ CREATE INDEX IF NOT EXISTS idx_meeting_bookings_starts ON meeting_bookings(start
 CREATE INDEX IF NOT EXISTS idx_meeting_bookings_status ON meeting_bookings(status);
 CREATE INDEX IF NOT EXISTS idx_meeting_bookings_upcoming ON meeting_bookings(host_id, starts_at) 
     WHERE status IN ('pending', 'confirmed');
-
 -- ============================================================================
 -- CALENDAR CONNECTIONS (OAuth to Google/Outlook calendars)
 -- ============================================================================
@@ -156,10 +152,8 @@ CREATE TABLE IF NOT EXISTS calendar_connections (
     
     UNIQUE(user_id, provider, calendar_id)
 );
-
 CREATE INDEX IF NOT EXISTS idx_calendar_connections_user ON calendar_connections(user_id);
 CREATE INDEX IF NOT EXISTS idx_calendar_connections_sync ON calendar_connections(sync_enabled, last_sync_at);
-
 -- ============================================================================
 -- AVAILABILITY OVERRIDES (Block specific times)
 -- ============================================================================
@@ -179,10 +173,8 @@ CREATE TABLE IF NOT EXISTS availability_overrides (
     
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
-
 CREATE INDEX IF NOT EXISTS idx_availability_overrides_user ON availability_overrides(user_id);
 CREATE INDEX IF NOT EXISTS idx_availability_overrides_dates ON availability_overrides(starts_at, ends_at);
-
 -- ============================================================================
 -- TRIGGER: Auto-associate booking with contact
 -- ============================================================================
@@ -213,13 +205,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_auto_associate_booking ON meeting_bookings;
 CREATE TRIGGER trigger_auto_associate_booking
     BEFORE INSERT ON meeting_bookings
     FOR EACH ROW
     EXECUTE FUNCTION auto_associate_booking();
-
 -- ============================================================================
 -- TRIGGER: Create activity on meeting booking
 -- ============================================================================
@@ -269,13 +259,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trigger_create_meeting_activity ON meeting_bookings;
 CREATE TRIGGER trigger_create_meeting_activity
     AFTER INSERT OR UPDATE OF status ON meeting_bookings
     FOR EACH ROW
     EXECUTE FUNCTION create_meeting_activity();
-
 -- ============================================================================
 -- RLS POLICIES
 -- ============================================================================
@@ -284,7 +272,6 @@ ALTER TABLE meeting_types ENABLE ROW LEVEL SECURITY;
 ALTER TABLE meeting_bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE calendar_connections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE availability_overrides ENABLE ROW LEVEL SECURITY;
-
 -- Meeting types: organization members can view, owners can edit
 DROP POLICY IF EXISTS meeting_types_org_read ON meeting_types;
 CREATE POLICY meeting_types_org_read ON meeting_types
@@ -293,12 +280,10 @@ CREATE POLICY meeting_types_org_read ON meeting_types
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 DROP POLICY IF EXISTS meeting_types_owner_write ON meeting_types;
 CREATE POLICY meeting_types_owner_write ON meeting_types
     FOR ALL
     USING (owner_id = auth.uid());
-
 -- Meeting bookings: organization isolation
 DROP POLICY IF EXISTS meeting_bookings_org_isolation ON meeting_bookings;
 CREATE POLICY meeting_bookings_org_isolation ON meeting_bookings
@@ -307,19 +292,16 @@ CREATE POLICY meeting_bookings_org_isolation ON meeting_bookings
         SELECT organization_id FROM organization_members 
         WHERE user_id = auth.uid()
     ));
-
 -- Calendar connections: user isolation
 DROP POLICY IF EXISTS calendar_connections_user_isolation ON calendar_connections;
 CREATE POLICY calendar_connections_user_isolation ON calendar_connections
     FOR ALL
     USING (user_id = auth.uid());
-
 -- Availability overrides: user isolation
 DROP POLICY IF EXISTS availability_overrides_user_isolation ON availability_overrides;
 CREATE POLICY availability_overrides_user_isolation ON availability_overrides
     FOR ALL
     USING (user_id = auth.uid());
-
 -- ============================================================================
 -- VIEW: Upcoming meetings with details
 -- ============================================================================
@@ -338,9 +320,7 @@ JOIN auth.users u ON mb.host_id = u.id
 WHERE mb.status IN ('pending', 'confirmed')
   AND mb.starts_at > NOW()
 ORDER BY mb.starts_at;
-
 COMMENT ON VIEW upcoming_meetings IS 'Upcoming confirmed meetings with type and host details';
-
 -- ============================================================================
 -- FUNCTION: Check availability for a time slot
 -- ============================================================================

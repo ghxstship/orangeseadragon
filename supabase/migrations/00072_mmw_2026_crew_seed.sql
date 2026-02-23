@@ -16,7 +16,6 @@ INSERT INTO asset_categories (id, organization_id, name, slug, description) VALU
 ('10000000-0000-0000-0080-000000000009', '10000000-0000-0000-0000-000000000001', 'Communications', 'communications', 'Radios, intercoms, networking'),
 ('10000000-0000-0000-0080-000000000010', '10000000-0000-0000-0000-000000000001', 'Vehicles', 'vehicles', 'Golf carts, trucks, forklifts')
 ON CONFLICT (id) DO NOTHING;
-
 -- Assets (uses asset_tag, manufacturer, model, purchase_price instead of slug, quantity, etc.)
 INSERT INTO assets (id, organization_id, category_id, asset_tag, name, description, manufacturer, model, status, purchase_price, purchase_currency) VALUES
 ('10000000-0000-0000-0081-000000000001', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0080-000000000005', 'DJ-CDJ-001', 'Pioneer CDJ-3000', 'Professional DJ multi-player', 'Pioneer DJ', 'CDJ-3000', 'available', 2299, 'USD'),
@@ -30,7 +29,6 @@ INSERT INTO assets (id, organization_id, category_id, asset_tag, name, descripti
 ('10000000-0000-0000-0081-000000000009', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0080-000000000007', 'PWR-GEN-001', 'CAT 500kW Generator', 'Diesel generator', 'Caterpillar', '500kW', 'available', 150000, 'USD'),
 ('10000000-0000-0000-0081-000000000010', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0080-000000000009', 'COM-RAD-001', 'Motorola XPR 7550e', 'Two-way radio', 'Motorola', 'XPR 7550e', 'available', 650, 'USD')
 ON CONFLICT (id) DO NOTHING;
-
 -- Skills (no is_active column)
 INSERT INTO skills (id, organization_id, name, slug, description, category) VALUES
 ('10000000-0000-0000-0082-000000000001', '10000000-0000-0000-0000-000000000001', 'FOH Audio Engineer', 'foh-audio', 'Front of house audio mixing', 'technical'),
@@ -44,5 +42,4 @@ INSERT INTO skills (id, organization_id, name, slug, description, category) VALU
 ('10000000-0000-0000-0082-000000000009', '10000000-0000-0000-0000-000000000001', 'Security', 'security', 'Event security', 'operations'),
 ('10000000-0000-0000-0082-000000000010', '10000000-0000-0000-0000-000000000001', 'Medical', 'medical', 'Medical and first aid', 'operations')
 ON CONFLICT (id) DO NOTHING;
-
--- Note: crew_members table doesn't exist - crew is managed through users table
+-- Note: crew_members table doesn't exist - crew is managed through users table;

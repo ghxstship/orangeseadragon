@@ -19,7 +19,6 @@ BEGIN
             CHECK (invoice_type IN ('standard', 'credit', 'proforma', 'recurring'));
     END IF;
 END $$;
-
 -- Add direction (receivable vs payable)
 DO $$
 BEGIN
@@ -31,7 +30,6 @@ BEGIN
             CHECK (direction IN ('receivable', 'payable'));
     END IF;
 END $$;
-
 -- Add enhanced financial fields
 DO $$
 BEGIN
@@ -46,7 +44,6 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS amount_paid DECIMAL(14,2) DEFAULT 0;
     END IF;
 END $$;
-
 -- Add payment terms
 DO $$
 BEGIN
@@ -58,7 +55,6 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS currency VARCHAR(3) DEFAULT 'USD';
     END IF;
 END $$;
-
 -- Add billing address
 DO $$
 BEGIN
@@ -70,7 +66,6 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS internal_notes TEXT;
     END IF;
 END $$;
-
 -- Add tracking timestamps
 DO $$
 BEGIN
@@ -83,7 +78,6 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
     END IF;
 END $$;
-
 -- Add budget/milestone linking
 DO $$
 BEGIN
@@ -95,7 +89,6 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS payment_milestone_id UUID REFERENCES payment_milestones(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- Add company/contact relations if missing
 DO $$
 BEGIN
@@ -112,13 +105,11 @@ BEGIN
         ALTER TABLE invoices ADD COLUMN IF NOT EXISTS contact_id UUID REFERENCES contacts(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 CREATE INDEX IF NOT EXISTS idx_invoices_type ON invoices(invoice_type);
 CREATE INDEX IF NOT EXISTS idx_invoices_direction ON invoices(direction);
 CREATE INDEX IF NOT EXISTS idx_invoices_budget ON invoices(budget_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_milestone ON invoices(payment_milestone_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_company ON invoices(company_id);
-
 -- ============================================================================
 -- STEP 2: INVOICE LINE ITEMS TABLE ENHANCEMENTS
 -- ============================================================================
@@ -137,7 +128,6 @@ BEGIN
         ALTER TABLE invoice_line_items ADD COLUMN IF NOT EXISTS line_total DECIMAL(14,2) DEFAULT 0;
     END IF;
 END $$;
-
 -- Add budget category linking
 DO $$
 BEGIN
@@ -148,7 +138,6 @@ BEGIN
         ALTER TABLE invoice_line_items ADD COLUMN IF NOT EXISTS budget_category_id UUID REFERENCES budget_categories(id) ON DELETE SET NULL;
     END IF;
 END $$;
-
 -- ============================================================================
 -- STEP 3: INVOICE TOTALS RECALCULATION TRIGGER
 -- ============================================================================
@@ -181,13 +170,11 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_recalculate_invoice_totals ON invoice_line_items;
 CREATE TRIGGER trg_recalculate_invoice_totals
     AFTER INSERT OR UPDATE OR DELETE ON invoice_line_items
     FOR EACH ROW
     EXECUTE FUNCTION recalculate_invoice_totals();
-
 -- ============================================================================
 -- STEP 4: LINE ITEM TOTAL CALCULATION TRIGGER
 -- ============================================================================
@@ -207,13 +194,11 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_calculate_line_item_total ON invoice_line_items;
 CREATE TRIGGER trg_calculate_line_item_total
     BEFORE INSERT OR UPDATE ON invoice_line_items
     FOR EACH ROW
     EXECUTE FUNCTION calculate_line_item_total();
-
 -- ============================================================================
 -- STEP 5: PAYMENT TRACKING — UPDATE INVOICE ON PAYMENT
 -- ============================================================================
@@ -255,13 +240,11 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$ LANGUAGE plpgsql;
-
 DROP TRIGGER IF EXISTS trg_update_invoice_payment_totals ON payments;
 CREATE TRIGGER trg_update_invoice_payment_totals
     AFTER INSERT OR UPDATE OR DELETE ON payments
     FOR EACH ROW
     EXECUTE FUNCTION update_invoice_payment_totals();
-
 -- ============================================================================
 -- STEP 6: OVERDUE INVOICE DETECTION FUNCTION
 -- ============================================================================
@@ -281,7 +264,6 @@ BEGIN
     RETURN v_count;
 END;
 $$ LANGUAGE plpgsql;
-
 -- ============================================================================
 -- STEP 7: MILESTONE-TO-INVOICE CREATION FUNCTION
 -- ============================================================================
